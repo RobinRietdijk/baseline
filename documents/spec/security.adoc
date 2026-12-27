@@ -1,0 +1,31 @@
+= Security
+:goal: how the product must be protected against access by unauthorised people
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document defines {goal}.
+
+=== Document structure
+
+* <<specs,Specs>>, topic code `SEC`
+
+The format of the specs is defined in xref:README.adoc[Specification].
+
+[#specs]
+== Specs
+
+[id=PRJ.SEC.001,status=new,revision=2026-12-27,parents="PRJ.PROD.001"]
+=== PRJ.SEC.001: Access for known users only
+
+The product *must not* show any data to a person who has not signed in.
+
+This is an example of a spec that contributes to an overarching spec.
+
+.History
+[%collapsible]
+====
+2026-12-27:: First version
+====
