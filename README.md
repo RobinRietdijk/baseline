@@ -1,3 +1,25 @@
+<!-- baseline:start -->
+# Baseline
+
+A starting point for new projects, with or without code. The product specifications come first: they say what the finished product must
+do, and all work follows them.
+
+1. Make a repo from this one with [Use this template](https://github.com/RobinRietdijk/baseline/generate). Don't include other
+   branches, and call the main branch `main`.
+2. Open the new repo in Claude Code. You need Node.js 26 and pnpm, which check the specs and build their document.
+3. Run one command. Claude asks about the product until it is clear, confirms that with you, writes the first specs with you from broad
+   to detailed, and opens a pull request:
+
+```
+/setup-project
+```
+
+You can put a description behind the command. The setup removes itself and this part of the page. Everything below is
+the README of the new project, with `PROJECT_NAME`, `OWNER/REPOSITORY` and `PRJ` as the names to fill in.
+
+---
+<!-- baseline:end -->
+
 # PROJECT_NAME
 
 What the project is, in one or two sentences.

@@ -1,0 +1,144 @@
+---
+name: setup-project
+description: Sets up a new project from this baseline. Asks what the product is until it is clear, confirms that with the owner, and then writes the first specs together, from broad to detailed.
+argument-hint: "[description of the product]"
+disable-model-invocation: true
+---
+
+# Set up a new project
+
+The result is a repo with the name and the goal of the project, its first specs, and only the parts it needs. The product can be
+anything, also something without code, and there can be more than one. After the setup, the other skills take over.
+
+What the owner already wrote about the product: $ARGUMENTS
+
+Do the steps in order. Talk about the product, not about files. When a step was already done in an earlier conversation, continue with
+the first one that wasn't.
+
+## 1. Check the start
+
+- `git remote get-url origin` must be the repo of the new project. If it is `RobinRietdijk/baseline`, stop: the owner first makes a
+  repo from it at <https://github.com/RobinRietdijk/baseline/generate>, and runs this command there.
+- `git status` must be clean, and the default branch must be called `main`.
+- `node --version` must be 26 or higher, and `pnpm --version` must work. The check and the build of the specs need them, whatever the
+  product is. If one is missing, tell the owner how to install it.
+
+Change nothing in the repo before step 4.
+
+## 2. Ask until the product is clear
+
+If there is no description yet, ask one open question: what do you want to make, who is it for, and what can they do with it when it
+is finished? Let the owner answer in their own words.
+
+Then ask about what is still unclear, at most four questions at a time, and only what the owner hasn't answered yet. Build on the
+answers, and keep asking until you can explain each of these without guessing:
+
+- the users, and the problem that the product solves for them
+- the product, or the products and how they belong together
+- the main things the finished product must do, and how the owner will see that they work
+- what the product will not do
+- the limits, such as safety, privacy, laws, cost, size, speed, and what it must work with
+- choices the owner has already made, and why
+
+Say it when two answers contradict each other, or when an idea has a problem or a simpler alternative. The owner decides. "I don't know
+yet" is a good answer: remember it as an open point.
+
+## 3. Confirm the understanding
+
+Write down in your own words what you understood: the goal, the users, the main things the product must do, what it will not do, the
+limits, and the open points. Keep it short enough to read in one minute.
+
+Ask whether this is correct. Correct it and ask again, until the owner says yes. **Don't continue without that yes.** Everything after
+this step is based on it.
+
+## 4. Choose the names and start the work
+
+Propose these at once, and let the owner correct them:
+
+| Choice | Proposal |
+|---|---|
+| Name of the project | From the description. Only letters, digits, spaces and `. , ( ) -` |
+| Code at the start of every spec | 2 to 10 capitals, such as `SHOP`. It can't change later |
+| Address of the repo | From `git remote get-url origin`, such as `my-account/web-shop` |
+| Code in the project | From the description. The `code` skill is only for projects with code |
+| Reviews by Claude on pull requests | Ask. They are optional, and use the limits of the owner's Claude subscription |
+
+Then:
+
+1. Make the issue and the branch with the `git` skill, such as the issue `GH-1: Set up the project` and the branch
+   `feature/GH-1-set-up-project`. All commits below carry that code. Put the confirmed understanding in the issue.
+2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop` with the chosen names. Commit.
+3. **No reviews:** delete `.github/workflows/claude-review.yml`, `cicd/reviews/` and `.claude/skills/claude-reviews/`, and every
+   mention of them that `git grep -n -i -e claude-review -e cicd/reviews -e "reviews by claude"` still finds. Commit.
+4. **No code:** delete `.claude/skills/code/`, and take `code` out of the layout in `README.md`. Commit.
+5. Write the goal, in the style of the `docs` skill. Commit.
+   - `README.md`: what the project is, in one or two sentences.
+   - `documents/project/roadmap.md`: the project goal, and in *Now*, *Next* and *Later* the order in which the owner wants to have
+     things. Add what the product will not do, and the choices the owner made, under *Decisions*.
+
+## 5. Write the first specs, from broad to detailed
+
+Read `documents/spec/README.adoc` first. The specs describe the finished product, not the first version. Every round below goes the same
+way: propose a table with the short description and the demand of each spec, change it until the owner agrees, then write it down with
+"Adding or changing a spec" in the `docs` skill, run the check, and commit.
+
+1. **The product as a whole:** the overarching specs, on the page `product.adoc`. One for each main thing the product must do or guarantee,
+   usually three to seven.
+2. **The structure:** the main parts of the product, what each part is responsible for, and what they must exchange or keep apart. Say
+   what is required, not how it is built. The topics follow from this: three to six, each with a code and a page of its own.
+3. **The details, one topic at a time:** start with the topic that is most important or most uncertain. After each topic, ask whether the
+   owner wants to do the next one now or later.
+
+**Look back after every round.** Did the owner learn something that changes the goal, an earlier spec or the structure? Is something
+missing, contradictory or no longer needed? Say so, and change the broader spec before going into more detail. When the understanding from step
+3 changes, confirm it again, and update the issue and the roadmap.
+
+For every spec:
+
+- It is one demand that a test or a written check can prove.
+- Never choose a number, limit or behaviour silently. Ask, or leave the spec out and add it to the open points.
+- A few good specs are better than many guesses.
+- It gets the status *New* and today's date. The owner agrees here in the conversation, so all these specs go in the pull request
+  of the setup.
+
+Both pages with example specs are replaced: write the overarching specs over the example in `product.adoc`, and delete `security.adoc` when
+the product has no such topic. Start every topic at number `001`. Specs that the owner agreed on in this conversation and that change before
+the pull request is merged need no line in their history.
+
+Check the result, and fix what it reports:
+
+```bash
+pnpm install
+pnpm check-specs
+pnpm --filter spec-build exec playwright install chromium
+pnpm build-spec
+```
+
+Look at `out/spec/specification.pdf` yourself, and tell the owner where it is.
+
+## 6. Set up GitHub
+
+Say what you are going to set, and do it after the owner agrees. Fill in the address of the repo for `REPO`. If a command is refused,
+give the owner the step to do by hand, and continue.
+
+1. **Label** `run-checks`, which runs all checks on a pull request:
+   `gh api repos/REPO/labels -f name=run-checks -f color=0E8A16 -f description="Run all checks on this pull request"`
+2. **Rules for `main`:** nobody can push to it. A change needs a pull request with resolved conversations and a passed
+   `Validate / Result`, and is merged with a merge commit:
+   `gh api repos/REPO/rulesets --input cicd/setup/ruleset.json`
+   By hand: *Settings*, *Rules*, *Rulesets*, *Import a ruleset*. GitHub refuses it for a private repo on a free account. Then tell the owner
+   that only the `git` skill protects `main`, and that GitHub doesn't enforce it.
+3. **Reviews by Claude**, only when chosen: follow the setup in `cicd/reviews/README.md`. The owner makes and saves the token. Never ask for
+   it in the conversation.
+
+## 7. Finish
+
+1. Delete `cicd/setup/` and `.claude/skills/setup-project/`.
+2. Run `git grep -n -e PRJ -e PROJECT_NAME -e OWNER/REPOSITORY`, which must find nothing, then `pnpm test` and `pnpm check-specs`.
+3. Commit, push, and open the pull request with the `git` skill. List every open point under "Please check".
+4. Make an issue for every topic that still needs details, with what is already known and the open points.
+5. Tell the owner what to do next: read the specs and merge. The links to the spec in `README.md` work a few minutes after the merge.
+   Then propose the next issue: the most important topic without details, or the smallest version that the owner can try, with the
+   codes of the specs it meets.
+6. The baseline has no rules for one language or tool on purpose. When the project uses one, propose to add its formatter, linter,
+   tests and conventions to the `code` skill and the pipeline, or a skill of its own for other kinds of work.
