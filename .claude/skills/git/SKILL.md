@@ -26,6 +26,7 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 
 - Start from the latest `main`. Never commit or push to `main` directly: every change goes through a pull request.
 - One logical change per commit, because every commit stays in the history.
+- When a generated file belongs in the repo, commit it together with the source or script that makes it, so the two never disagree.
 - In the commit body, say why, with the measurement or test behind the change when there is one.
 
 ## Pull request
@@ -39,7 +40,7 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
   description: link the pull request, tick the to-dos that are done, and add new findings, decisions or remaining work.
 - End the description with `Roadmap: updated` or `Roadmap: no change`, so the owner sees it was checked.
 - Say what changed, why, and what you ran, with the output.
-- Say what was not tested.
+- Say what was not tested, and what somebody must do by hand after the merge, such as install, print or order something again.
 
 ## Merge
 
@@ -61,6 +62,8 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
   - **major:** no longer works with what was made from the version before.
   - **minor:** new or changed function that still works with it.
   - **patch:** small correction.
+- When the repo has several products or parts that are delivered separately, each has its own version, `<part>-v<major>.<minor>.<patch>`, such as
+  `app-v1.2.0`.
 - Use an annotated tag that says what was made from it, and add the version to `documents/project/history.md`.
 - `spec-latest` is not a version. GitHub moves it to the newest `main` after every merge. Never move it by hand.
 
