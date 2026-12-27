@@ -22,8 +22,8 @@ it, is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md).
 ## After the review
 
 - Read the review before asking the owner to merge. Check every point yourself before changing anything, because the reviewer can be
-  wrong. A reviewer always finds something, and fixing everything makes the code more complicated than needed.
-- When it says that the goal is not reached, change the code. Change the goal only after the owner agrees.
+  wrong. A reviewer always finds something, and fixing everything makes the result more complicated than needed.
+- When it says that the goal is not reached, change the work. Change the goal only after the owner agrees.
 - **Must fix:** fix the points that are right. A point about the text of a spec goes to the owner, with a proposed fix.
 - **Optional:** follow a point only when it makes things simpler, or when the owner wants it.
 - Answer in one comment on the pull request: what is fixed, and for every point that is not, one line with the reason. The owner can

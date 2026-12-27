@@ -1,8 +1,9 @@
 # Reviews by Claude
 
-Claude reviews a pull request like a developer in the team who knows the project and the issue, but was not there when the change was
-made. It looks for bugs, questions the decisions and the direction of the solution, and checks whether the goal is reached and the
-specs are followed. The review is a comment on the pull request. It is advice, and never blocks a merge.
+Claude reviews a pull request like a colleague in the team who knows the project and the issue, but was not there when the change was
+made. It looks for mistakes, questions the decisions and the direction of the solution, and checks whether the goal is reached and
+the specs and the git rules are followed. It works for any kind of project, with or without code. The review is a comment on the pull
+request. It is advice, and never blocks a merge.
 
 ## Use
 
@@ -12,7 +13,7 @@ starts by itself, because it uses the limits of the Claude subscription.
 - **Fresh eyes:** the reviewer doesn't know the conversation in which the change was made. So it judges the result, not the reasoning
   of the author.
 - **Any format works:** Claude looks for the issue by itself. Without an issue or a description, it says which goal it assumed.
-- **Access:** Claude can read all files of the repo, the pull request, and the issues. It can't change anything, or run the code.
+- **Access:** Claude can read all files of the repo, the pull request, and the issues. It can't change or run anything.
 
 No review appears when:
 
