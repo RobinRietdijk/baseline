@@ -45,8 +45,8 @@ Put the findings under two headings, and leave out a heading without findings:
 
 - **Must fix:** a bug or another mistake with real consequences, a goal that is not reached, or a change that goes against
   a spec or clearly breaks a rule of the team.
-- **Optional:** at most five other points that would make the change clearly better, such as a simpler solution, or an unclear part
-  that could lead to mistakes.
+- **Optional:** every other point that would make the change better, such as a simpler solution, or an unclear part that could lead to
+  mistakes. There is no limit, but each point must be useful on its own.
 
 Skip style, matters of taste and cases that are very unlikely to happen. Finding nothing is a good result: then say that, and don't
 search for something to report.
