@@ -21,6 +21,9 @@ No review appears when:
 - the pull request comes from a fork, because GitHub gives that no access to the token;
 - the label was added right after a push. Wait until the checks have started.
 
+The review is a job of the pipeline, under *Validate*. The required check, `Validate / Result`, doesn't wait for it, so a review that
+fails or is still running never blocks a merge. Adding the label also runs the other checks again.
+
 ## Set up
 
 1. Run `claude setup-token` on your computer. On GitHub, open *Settings*, *Secrets and variables*, *Actions*, and save the token as a
@@ -39,5 +42,13 @@ No review appears when:
 
 ## Remove
 
-The reviews are optional, and nothing else depends on them. To remove them, delete this folder,
-`.github/workflows/claude-review.yml` and `.claude/skills/claude-reviews/`, then the label and the secret.
+The reviews are optional. Do these steps in one commit, because the pipeline doesn't start when it refers to a file that is gone:
+
+1. Delete `.github/workflows/claude-review.yml`, `.claude/skills/claude-reviews/` and this folder.
+2. In `.github/workflows/pipeline-validate.yml`, delete the job `review` and the part `secrets` at the top.
+3. In `.github/workflows/pipeline.yml`, delete the parts `permissions` and `secrets` of the job `validate`, with their comment.
+4. In `.github/workflows/rules.yml`, delete the rule `manual_review_on_pull_request`.
+5. Delete every mention that this command still finds:
+   `git grep -n -i -e claude-review -e cicd/reviews -e "reviews by claude" -e manual_review -e CLAUDE_CODE_OAUTH_TOKEN`
+
+Then delete the label and the secret on GitHub, if they exist.

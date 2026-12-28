@@ -95,7 +95,7 @@ removed later.
 
 | Only if the owner said | Then remove |
 |---|---|
-| No reviews by Claude | `.github/workflows/claude-review.yml`, `cicd/reviews/` and `.claude/skills/claude-reviews/`, and every mention of them that `git grep -n -i -e claude-review -e cicd/reviews -e "reviews by claude"` still finds |
+| No reviews by Claude | The reviewer, with the steps under *Remove* in `cicd/reviews/README.md` |
 | No code in the project | `.claude/skills/code/`, and `code` in the layout in `README.md` |
 
 Commit each removal on its own.

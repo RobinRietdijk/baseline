@@ -1,27 +1,19 @@
 # Lets Claude review a pull request with fresh eyes: it knows the repo, but not the conversation in which the change was made.
-# It starts when a pull request gets the label review. The review is advice: it never blocks a merge.
+# pipeline-validate.yml starts it when a pull request gets the label review. The review is advice: it never blocks a merge.
+# How it works, and how to remove it, is in cicd/reviews/README.md.
 #
 # The review uses two separate machines, so that the text of a pull request can't make Claude change anything:
 # 1. review starts Claude. It can read the repo, the pull request and the issues, but it can't write to them.
 # 2. post puts the result on the pull request.
-#
-# This workflow stands on its own, so a project that doesn't want reviews can delete it. How it works is in cicd/reviews/README.md.
-#
-# It needs the secret CLAUDE_CODE_OAUTH_TOKEN, the token of the Claude subscription. It is valid for one year.
-# 'claude setup-token' makes a new one.
-name: Claude review
+name: Review
 
 on:
-  # GitHub starts this for every label. The jobs only run for the label review, and not for a pull request from a fork,
-  # because GitHub gives that no access to the token.
-  pull_request:
-    types: [labeled]
-
-# Only the newest review of a pull request continues, because reviews use the limits of the subscription.
-# Another label gets a group of its own, so that it can't stop a review.
-concurrency:
-  group: claude-review-${{ github.event.label.name == 'review' && github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        description: The token of the Claude subscription. It is valid for one year. 'claude setup-token' makes a new one.
+        # Without the token, the review says on the pull request that it could not be made.
+        required: false
 
 permissions: {}
 
@@ -32,10 +24,7 @@ env:
 jobs:
   # Lets Claude write the review.
   review:
-    name: Review
-    if: >-
-      github.event.label.name == 'review' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+    name: Write
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
@@ -120,9 +109,6 @@ jobs:
   # Takes the label off again, so that adding it once more starts a new review.
   remove-label:
     name: Remove the label
-    if: >-
-      github.event.label.name == 'review' &&
-      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
