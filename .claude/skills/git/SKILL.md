@@ -5,7 +5,7 @@ description: How this repo uses branches, commits, pull requests, merges and ver
 
 # Git in this repo
 
-The owner reviews every pull request, so keep each one small enough to read in one sitting.
+The owner reviews every pull request, so keep each one small enough to read in one sitting. Split larger work into a stack.
 
 ## Names
 
@@ -43,15 +43,31 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 - Say what was not tested, and what somebody must do by hand after the merge, such as install, print or order something again.
 - Reviews by Claude: the `claude-reviews` skill says when to ask for one and how to handle it.
 
+## Stacks
+
+When work builds on a pull request that isn't merged yet, or is too large to read in one sitting, split it into a stack: a series of pull
+requests that GitHub shows, checks and merges in order. Each one is a complete step that the owner can review on its own.
+
+- Start each branch from the one below it, and give each pull request the branch below it as its base. Only the lowest one has `main`.
+- Link them as a stack, with the numbers from the lowest to the highest:
+  `gh api repos/OWNER/REPOSITORY/stacks -F 'pull_requests[]=12' -F 'pull_requests[]=13'`.
+  Add a later one on top with `gh api repos/OWNER/REPOSITORY/stacks/<stack number>/add -F 'pull_requests[]=14'`.
+- Start each description with its place, such as `Part 2 of 3`, and tell the owner the order to review in.
+- Fix a point in the pull request it belongs to, not in one above it. Then rebase every branch above it, and push them with
+  `git push --force-with-lease`. A stack can only be merged when every branch starts from the end of the one below it.
+- The owner merges from the lowest up, or several at once from the highest one that is ready. GitHub then rebases the next one onto `main`. Get its
+  new commits before continuing: `git fetch`, then `git reset --hard origin/<branch>`, with no work of your own left on it.
+- When `main` moves ahead, use *Rebase stack* on the pull request, or rebase and push the branches yourself.
+
 ## Merge
 
 - The owner merges. Claude may merge its own pull request only when it is trivial.
 - **Trivial** means it only fixes spelling, wording, formatting or broken links in documentation, and changes no number,
   name, instruction or decision. A spec, code, a generated file or a skill is never trivial.
   When in doubt, it is not trivial.
-- Use "Create a merge commit". Never squash or rebase, so every small commit is kept as it was made and each pull request
+- Use "Create a merge commit". Never merge with squash or rebase, so every small commit is kept as it was made and each pull request
   shows up as one group in the history.
-- Before merging, bring the branch up to date with `main` and resolve every review conversation.
+- Before merging, bring the branch up to date with `main` (a stack with a rebase, see Stacks) and resolve every review conversation.
 - If the ruleset blocks a merge or push, stop and tell the owner what blocks it. Never work around it.
 - Delete the branch after the merge.
 
@@ -70,5 +86,5 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 
 ## Never without the owner's explicit OK
 
-- Force-push, or rewrite history that is already on `main`.
+- Force-push, except to rebase the branches of your own open stack. Never rewrite history that is already on `main`.
 - Delete unmerged work, or move or delete a tag.
