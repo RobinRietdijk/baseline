@@ -27,6 +27,18 @@ test('the name has no symbols that break the spec document', () => {
   }
 });
 
+test('the name has nothing that AsciiDoc shows as another symbol', () => {
+  for (const projectName of ['X (C)', 'X (R) y', 'X (TM)', 'x -- y', 'x--y', 'x... y']) {
+    assertMistake({ projectName }, 'shows them as other symbols');
+  }
+});
+
+test('no name has a placeholder in it', () => {
+  assertMistake({ specCode: 'PRJ' }, "'PRJ' can't have PRJ in it");
+  assertMistake({ projectName: 'My PRJ' }, "'My PRJ' can't have PRJ in it");
+  assertMistake({ repository: 'my-account/PRJ-shop' }, "'my-account/PRJ-shop' can't have PRJ in it");
+});
+
 test('the repository has an owner and a name', () => {
   for (const repository of ['', 'web-shop', 'https://github.com/a/b', 'a/b/c']) assertMistake({ repository }, 'the repository');
 });
@@ -36,10 +48,6 @@ test('all placeholders are filled in', () => {
     fillNames('PROJECT_NAME: PRJ.SEC.001, PRJ.SEC.002, github.com/OWNER/REPOSITORY/releases', NAMES),
     'Web shop: SHOP.SEC.001, SHOP.SEC.002, github.com/my-account/web-shop/releases',
   );
-});
-
-test('a name that looks like a placeholder is not filled in again', () => {
-  assert.equal(fillNames('PROJECT_NAME PRJ', { ...NAMES, projectName: 'PRJ tool' }), 'PRJ tool SHOP');
 });
 
 test('the main package gets the name of the repository', () => {

@@ -12,13 +12,24 @@ anything, also something without code, and there can be more than one. After the
 
 What the owner already wrote about the product: $ARGUMENTS
 
-Do the steps in order. Talk about the product, not about files. When a step was already done in an earlier conversation, continue with
-the first one that wasn't.
+Do the steps in order. Talk about the product, not about files.
+
+## Continue after an interruption
+
+First look for an open issue about setting up the project: `gh api 'repos/REPO/issues?state=open'`, with the address of the repo for `REPO`.
+
+- **There is one:** the setup was started before. The issue has the confirmed understanding and a list of what is done. Switch to its
+  branch, compare the list with the commits, tell the owner where you continue, and go on with the first to-do that isn't ticked.
+- **There is none:** nothing has been written yet. Start with step 1.
 
 ## 1. Check the start
 
 - `git remote get-url origin` must be the repo of the new project. If it is `RobinRietdijk/baseline`, stop: the owner first makes a
   repo from it at <https://github.com/RobinRietdijk/baseline/generate>, and runs this command there.
+- Claude must be able to write to the repo on GitHub: `gh api repos/REPO --jq '{push: .permissions.push, issues: .has_issues, private}'` must show
+  `true` for `push` and `issues`. If not, stop, and help the owner to sign in with `gh auth login`, to give Claude access, or to turn on issues.
+- If it shows that the repo isn't private, tell the owner before asking anything about the product: everybody can read the issues,
+  the specs and the pull requests. Continue when the owner agrees, or has made the repo private.
 - `git status` must be clean, and the default branch must be called `main`.
 - `node --version` must be 26 or higher, and `pnpm --version` must work. The check and the build of the specs need them, whatever the
   product is. If one is missing, tell the owner how to install it.
@@ -66,7 +77,12 @@ Propose these at once, and let the owner correct them:
 Then:
 
 1. Make the issue and the branch with the `git` skill, such as the issue `GH-1: Set up the project` and the branch
-   `feature/GH-1-set-up-project`. All commits below carry that code. Put the confirmed understanding in the issue.
+   `feature/GH-1-set-up-project`. All commits below carry that code. The issue has:
+   - the confirmed understanding and the choices from the table
+   - every step from here to the end as a to-do: the names, the parts to remove, the goal, each round of specs, GitHub, and all of
+     step 7, each with enough detail to do it without this page, because step 7 deletes it
+
+   Tick a to-do as soon as it is done and pushed, so that a later conversation knows where to continue.
 2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop` with the chosen names. Commit.
 3. Write the goal, in the style of the `docs` skill. Commit.
    - `README.md`: what the project is, in one or two sentences.
@@ -141,10 +157,10 @@ give the owner the step to do by hand, and continue.
 
 ## 7. Finish
 
-1. Delete `cicd/setup/` and `.claude/skills/setup-project/`.
-2. Run `git grep -n -e PRJ -e PROJECT_NAME -e OWNER/REPOSITORY`, which must find nothing, then `pnpm test` and `pnpm check-specs`.
-3. Commit, push, and open the pull request with the `git` skill. List every open point under "Please check".
-4. Make an issue for every topic that still needs details, with what is already known and the open points.
+1. Make an issue for every topic that still needs details, with what is already known and the open points.
+2. Check that the setup issue has the steps below as to-dos. Then delete `cicd/setup/` and `.claude/skills/setup-project/`.
+3. Run `git grep -n -e PRJ -e PROJECT_NAME -e OWNER/REPOSITORY`, which must find nothing, then `pnpm test` and `pnpm check-specs`.
+4. Commit, push, and open the pull request with the `git` skill. List every open point under "Please check".
 5. Tell the owner what to do next: read the specs and merge. The links to the spec in `README.md` work a few minutes after the merge.
    Then propose the next issue: the most important topic without details, or the smallest version that the owner can try, with the
    codes of the specs it meets.
