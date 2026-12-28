@@ -1,0 +1,100 @@
+= Specification
+
+ifdef::env-github[]
+This is the source text. The complete document with all specs is built from it, as a link:https://github.com/OWNER/REPOSITORY/releases/download/spec-latest/specification.pdf[PDF] and as a link:https://github.com/OWNER/REPOSITORY/releases/download/spec-latest/specification.html[web page], which opens in a browser after downloading.
+endif::[]
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document contains all specifications (specs) of PROJECT_NAME. Together, the specs define what the finished product must do. They are the source of truth: every feature that is built must be based on a spec.
+
+=== Document structure
+
+[cols="2,5,1"]
+|===
+| Chapter | Topic | Code
+
+| xref:product.adoc[Product]
+| The product as a whole, with the overarching specs
+| `PROD`
+
+| xref:security.adoc[Security]
+| Protection against unauthorised access
+| `SEC`
+|===
+
+=== Reading instructions
+
+The specs describe the finished product. The specs that apply to an earlier version are listed in the GitHub issue for that version.
+
+Every chapter with specs starts with a table that links to them. Each spec is shown as a card, with the following parts from top to bottom:
+
+* The code, the short description and the status.
+* The spec itself: what the product *must* or *must not* do.
+* The description: the reason for the spec and the meaning of its terms.
+* The date of the last change, the links to related specs, and the history.
+
+=== Status of a spec
+
+New:: Agreed, but not yet built and verified.
+Active:: Met by the current version of the product, and verified with a test or a written check.
+Changed:: Changed after it was active. The existing work must be updated and verified again.
+Dropped:: No longer applicable. The spec remains in the document, so that its code is not reused and the reason is preserved.
+
+[#format-of-a-spec]
+== Format of a spec
+
+=== Elements
+
+[cols="1,3"]
+|===
+| Element | Content
+
+| Code
+| `PRJ.<topic>.<number>`, such as `PRJ.SEC.001`. `PRJ` identifies this repository. Issues, tests and other work refer to this code. A code never changes and is never reused.
+
+| Short description
+| A title of a few words, in the heading next to the code.
+
+| Spec
+| One demand, in one or two sentences with *must* or *must not*. The text is testable and states what is required, not how it is built.
+
+| Description
+| The reason for the spec, the meaning of its terms and, where useful, an example.
+
+| Overarching specs
+| The codes of the higher-level specs to which this spec contributes, or _None_.
+
+| Status
+| _New_, _Active_, _Changed_ or _Dropped_, each with its own colour.
+
+| Revision
+| The date of the last change to the spec, written as `YYYY-MM-DD`.
+
+| History
+| One line per revision, with the change and the reason. The newest revision is at the top. Changes on the same day share one line.
+|===
+
+An overarching spec can only be active when all specs that link to it are active. A new spec that changes before it is built keeps the status _New_.
+
+=== Template
+
+The card, the overview tables, the contents and the links between specs are generated from this text:
+
+----
+[id=PRJ.TOPIC.001,status=new,revision=YYYY-MM-DD,parents="PRJ.TOPIC.000"]
+=== PRJ.TOPIC.001: Short description
+
+The product *must* ...
+
+The reason for the spec, and the meaning of its terms.
+
+.History
+[%collapsible]
+====
+YYYY-MM-DD:: First version
+====
+----

@@ -1,0 +1,31 @@
+= Product
+:goal: what the product must do as a whole
+
+[#document-overview]
+== Document Overview
+
+=== Goal of this document
+
+This document defines {goal}.
+
+=== Document structure
+
+* <<specs,Specs>>, topic code `PROD`
+
+The format of the specs is defined in xref:README.adoc[Specification].
+
+[#specs]
+== Specs
+
+[id=PRJ.PROD.001,status=new,revision=2026-12-27,parents=""]
+=== PRJ.PROD.001: Protection of data
+
+The product *must* protect the data of its users.
+
+This is an example of an overarching spec. Other specs work it out in detail.
+
+.History
+[%collapsible]
+====
+2026-12-27:: First version
+====
