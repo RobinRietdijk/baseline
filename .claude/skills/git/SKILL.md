@@ -59,6 +59,19 @@ requests that GitHub shows, checks and merges in order. Each one is a complete s
   new commits before continuing: `git fetch`, then `git reset --hard origin/<branch>`, with no work of your own left on it.
 - When `main` moves ahead, use *Rebase stack* on the pull request, or rebase and push the branches yourself.
 
+## Large files
+
+Git LFS keeps large and binary files out of the normal history. The types are in `.gitattributes`, so `git add` does it by itself.
+
+- Git LFS must be installed: `git lfs version`. Run `git lfs install --local` once in every clone, before adding a file.
+- Before adding a new type of binary file, or a file of more than 5 MB, run `git lfs track "*.<type>"`, and commit `.gitattributes` with it. Types are
+  sensitive to capitals: rename `PHOTO.JPG` to `photo.jpg`.
+- Text that people compare, such as code, SVG and CSV, stays in Git.
+- Before committing, `git lfs status` shows which files go to LFS. `git lfs fsck --pointers` finds files that should have gone there. The pipeline
+  checks both the types and the size.
+- A file with only a few lines that start with `version https://git-lfs` isn't damaged, but not downloaded yet: run `git lfs pull`.
+- A file that is already in the history without LFS stays there. Moving it rewrites the history, so ask the owner first.
+
 ## Merge
 
 - The owner merges. Claude may merge its own pull request only when it is trivial.
