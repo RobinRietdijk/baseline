@@ -60,21 +60,29 @@ Propose these at once, and let the owner correct them:
 | Name of the project | From the description. Only letters, digits, spaces and `. , ( ) -` |
 | Code at the start of every spec | 2 to 10 capitals, such as `SHOP`. It can't change later |
 | Address of the repo | From `git remote get-url origin`, such as `my-account/web-shop` |
-| Code in the project | From the description. The `code` skill is only for projects with code |
-| Reviews by Claude on pull requests | Ask. They are optional, and use the limits of the owner's Claude subscription |
+| Code in the project | Yes or no, from the description. Decides whether the `code` skill stays |
+| Reviews by Claude on pull requests | Yes or no. Ask, because they are optional, and use the limits of the owner's Claude subscription |
 
 Then:
 
 1. Make the issue and the branch with the `git` skill, such as the issue `GH-1: Set up the project` and the branch
    `feature/GH-1-set-up-project`. All commits below carry that code. Put the confirmed understanding in the issue.
 2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop` with the chosen names. Commit.
-3. **No reviews:** delete `.github/workflows/claude-review.yml`, `cicd/reviews/` and `.claude/skills/claude-reviews/`, and every
-   mention of them that `git grep -n -i -e claude-review -e cicd/reviews -e "reviews by claude"` still finds. Commit.
-4. **No code:** delete `.claude/skills/code/`, and take `code` out of the layout in `README.md`. Commit.
-5. Write the goal, in the style of the `docs` skill. Commit.
+3. Write the goal, in the style of the `docs` skill. Commit.
    - `README.md`: what the project is, in one or two sentences.
    - `documents/project/roadmap.md`: the project goal, and in *Now*, *Next* and *Later* the order in which the owner wants to have
      things. Add what the product will not do, and the choices the owner made, under *Decisions*.
+
+**Only when the project doesn't need a part**, remove it. Every part stays by default. Remove one only after the owner has said, in answer
+to the table above, that the project doesn't need it. When the owner said yes, or the answer isn't clear, keep it: a part can also be
+removed later.
+
+| Only if the owner said | Then remove |
+|---|---|
+| No reviews by Claude | `.github/workflows/claude-review.yml`, `cicd/reviews/` and `.claude/skills/claude-reviews/`, and every mention of them that `git grep -n -i -e claude-review -e cicd/reviews -e "reviews by claude"` still finds |
+| No code in the project | `.claude/skills/code/`, and `code` in the layout in `README.md` |
+
+Commit each removal on its own.
 
 ## 5. Write the first specs, from broad to detailed
 
@@ -82,10 +90,10 @@ Read `documents/spec/README.adoc` first. The specs describe the finished product
 way: propose a table with the short description and the demand of each spec, change it until the owner agrees, then write it down with
 "Adding or changing a spec" in the `docs` skill, run the check, and commit.
 
-1. **The product as a whole:** the overarching specs, on the page `product.adoc`. One for each main thing the product must do or guarantee,
-   usually three to seven.
+1. **The product as a whole:** the overarching specs, on the page `product.adoc`. One for each main thing the product must do or
+   guarantee, as many as the product needs.
 2. **The structure:** the main parts of the product, what each part is responsible for, and what they must exchange or keep apart. Say
-   what is required, not how it is built. The topics follow from this: three to six, each with a code and a page of its own.
+   what is required, not how it is built. The topics follow from this, each with a code and a page of its own.
 3. **The details, one topic at a time:** start with the topic that is most important or most uncertain. After each topic, ask whether the
    owner wants to do the next one now or later.
 
@@ -97,7 +105,7 @@ For every spec:
 
 - It is one demand that a test or a written check can prove.
 - Never choose a number, limit or behaviour silently. Ask, or leave the spec out and add it to the open points.
-- A few good specs are better than many guesses.
+- Write every spec that the owner can decide on now. Don't fill the gaps with guesses.
 - It gets the status *New* and today's date. The owner agrees here in the conversation, so all these specs go in the pull request
   of the setup.
 
