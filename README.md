@@ -12,6 +12,7 @@ What the project is, in one or two sentences.
 ## Repository layout
 
 ```
+.claude/skills/             how Claude works in this repo: specs, docs, git and code
 .github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
 cicd/                       the script that checks the specs
 documents/project/          roadmap, history and lessons

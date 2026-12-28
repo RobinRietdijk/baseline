@@ -1,0 +1,59 @@
+---
+name: code
+description: How code is written, named, commented and tested in this repo, in any language. Use before writing, changing or reviewing any code or script, adding or updating a dependency, or choosing a software version.
+---
+
+# Code in this repo
+
+The owner wants to understand the code by reading it. Readable code matters more than clever or short code.
+
+Which code is needed, and how it is proven, follows from the specs: use the `specs` skill first.
+
+## Readable code
+
+- Write small functions that do one thing. Someone who reads a function must understand it without comments.
+- Write names, comments and messages in simple English.
+- Give every function a documentation comment, as described below.
+- Keep comments inside functions rare. When code needs one to be understood, first try to make the code clearer.
+
+## Names
+
+A name says what the value is or what the function does. A call or signature must be clear without reading the body.
+
+- Give values that belong together matching names: `oldText` and `newText`, not `old` and `text`.
+- Avoid vague names such as `text`, `data` or `value` when a more precise one exists.
+- Avoid abbreviations, unless everyone knows them.
+- Put the unit in the name when the type doesn't show it.
+
+Before the work is done, read every name again as someone who doesn't know the code. Rename every name that isn't clear right away.
+
+## Documentation comments
+
+Every function has one, also a private function. Classes, types and modules get one too. Use the usual form of the language.
+
+- Start with one sentence that says what the function does. Say why only when the reason isn't obvious.
+- Say what the types don't show, such as units and limits. Don't repeat the types.
+- Say which errors it can give.
+- Add an example when the use isn't obvious.
+
+## Style
+
+Code follows the official style of its language, with no rules of our own. A formatter formats it, and the linter must give no warnings.
+Fix the cause of a warning. Silence one only when the linter is wrong, for that one line, with the reason next to it.
+
+## Tests
+
+Write the test together with the code.
+
+- **Unit tests** cover one function or a small piece of logic. Include the limits and wrong input.
+- **Integration tests** cover a whole scenario, from input to result, with the parts working together. They use a simulation or test data,
+  never the real devices, accounts or data of a user.
+- **Structure:** keep the start of a program small and put the logic where tests can reach it.
+- **Bugs:** first write a test that fails because of the bug, then fix the bug.
+
+## Versions
+
+- Use the latest LTS version of all software, or the latest stable version when there is no LTS. Look the version up, don't
+  trust memory.
+- Pin every version, and commit the lock file.
+- Update software in its own pull request, without other changes.
