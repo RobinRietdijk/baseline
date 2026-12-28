@@ -12,6 +12,7 @@ What the project is, in one or two sentences.
 ## Repository layout
 
 ```
+.github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
 cicd/                       the script that checks the specs
 documents/project/          roadmap, history and lessons
 documents/spec/             the source text of the spec

@@ -1,0 +1,105 @@
+# The rules that say when a job runs. Every job refers to them by name, so that the pipelines stay readable.
+# Names
+# - The name says when the rule applies, such as spec_change_on_pull_request.
+# - A job runs by itself, unless the name says 'manual' or 'never'.
+#
+# Use
+# - A job runs when at least one of its rules applies.
+# - The last rule of a job is always 'never'. It shows that the job does not run when no other rule applies.
+#
+#     my-job:
+#       if: >-
+#         fromJSON(inputs.rules).spec_change_on_pull_request == 'true' ||
+#         fromJSON(inputs.rules).never == 'true'
+name: Rules
+
+on:
+  workflow_call:
+    outputs:
+      never:
+        description: Never applies.
+        value: ${{ false }}
+
+      # Pull request
+      on_pull_request:
+        description: Every pull request.
+        value: ${{ github.event_name == 'pull_request' }}
+      manual_on_pull_request:
+        description: A pull request with the label run-checks, for as long as it has that label. GitHub has no button for this.
+        value: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-checks') }}
+      spec_change_on_pull_request:
+        description: A pull request that changes one of the SPEC_CHANGES below.
+        value: ${{ jobs.changes.outputs.specs }}
+      script_change_on_pull_request:
+        description: A pull request that changes one of the SCRIPT_CHANGES below.
+        value: ${{ jobs.changes.outputs.scripts }}
+
+      # Main
+      on_main:
+        description: Every merge to main.
+        value: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+      # Schedule: no job uses this rule yet.
+      scheduled:
+        description: A run that GitHub starts at a fixed time.
+        value: ${{ github.event_name == 'schedule' }}
+
+      # By hand: no job uses these rules yet.
+      manual_on_main:
+        description: Somebody starts the pipeline by hand on main.
+        value: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+      manual_on_branch:
+        description: Somebody starts the pipeline by hand on another branch.
+        value: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
+
+# The files that belong to each kind of change, one pattern per line.
+env:
+  # The specs, the build of their document, and everything that is used to check them.
+  SPEC_CHANGES: |-
+    documents/spec/
+    cicd/
+    .github/workflows/
+    package.json
+    pnpm-lock.yaml
+    pnpm-workspace.yaml
+  # The scripts of the pipeline, and everything that is used to test them.
+  SCRIPT_CHANGES: |-
+    cicd/
+    .github/workflows/
+    package.json
+    pnpm-lock.yaml
+    pnpm-workspace.yaml
+
+jobs:
+  # Compares a pull request with main, for the rules about changed files.
+  changes:
+    name: Find changed files
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      specs: ${{ steps.changes.outputs.specs }}
+      scripts: ${{ steps.changes.outputs.scripts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # GitHub merges a pull request with main to test it. The version before that merge shows what changed.
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Look for each kind of change
+        id: changes
+        if: github.event_name == 'pull_request'
+        run: |
+          # Prints the changed files that match the patterns, and saves whether there are any.
+          find_changes() {
+            local output_name=$1 patterns changed_files
+            mapfile -t patterns <<< "$2"
+            changed_files=$(git diff --name-only HEAD^1 HEAD -- "${patterns[@]}")
+            printf '%s:\n%s\n\n' "$output_name" "${changed_files:-No changes}"
+            if [ -n "$changed_files" ]; then
+              echo "$output_name=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$output_name=false" >> "$GITHUB_OUTPUT"
+            fi
+          }
+          find_changes specs "$SPEC_CHANGES"
+          find_changes scripts "$SCRIPT_CHANGES"
