@@ -78,6 +78,36 @@ jobs:
       - name: Run the tests
         run: pnpm test
 
+  # Checks that the title, the branch and the commits have the code of the issue. It can't run by hand, because only a pull request has a title.
+  names:
+    name: Names
+    if: >-
+      fromJSON(inputs.rules).on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The check needs all commits of the pull request.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      # GitHub merges a pull request with its base to test it: ^1 is the base, and ^2 is the branch.
+      # Everybody can choose the names, so they are never a part of the command itself.
+      - name: Check the names
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          DESCRIPTION: ${{ github.event.pull_request.body }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BRANCH: ${{ github.head_ref }}
+        run: >-
+          node cicd/git-names/check.ts --title="$TITLE" --description="$DESCRIPTION" --author="$AUTHOR" --branch="$BRANCH"
+          --base=HEAD^1 --head=HEAD^2
+
   # Checks that large and binary files are in Git LFS.
   large-files:
     name: Large files
@@ -111,7 +141,7 @@ jobs:
   # the name of a skipped job, and shows the expression instead.
   result:
     name: ${{ fromJSON(inputs.rules).manual == '' && 'Result' || 'Started by hand' }}
-    needs: [specs, spec-document, script-tests, large-files]
+    needs: [specs, spec-document, script-tests, names, large-files]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5

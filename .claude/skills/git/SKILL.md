@@ -19,8 +19,20 @@ Everything carries the code `GH-<issue number>`, such as `GH-43` for issue #43.
 
 Never name the owner or anyone else in files, commits, issues or pull requests. Write "the owner" where it matters.
 
-No issue for the work yet? Create one first. A trivial change (see Merge) needs none: leave the code out, as in `<message>` and
+No issue for the work yet? Create one first. A trivial change (see Merge) needs none: leave the code out everywhere, as in `<message>` and
 `feature/short-name`.
+
+The job *Names* checks this on every pull request. Without a code, it only accepts changes of documentation. Before opening a pull request, run
+`node cicd/git-names/check.ts --title "<title>"`, with `--base <branch below it>` in a stack. When a name is wrong:
+
+- **Title:** edit it. The check then runs again by itself.
+- **Commit:** correct the message with `git commit --amend` or a rebase, and push with `git push --force-with-lease`.
+- **Branch:** before the pull request, rename it with `git branch -m`. GitHub can't rename the branch of an open pull request without closing it,
+  so push the work to a new branch, open a new pull request that links to the old one, and close that.
+- **Impossible to correct**, such as the branch of a tool that chooses its own names: write a line in the description that starts with
+  `Names not checked:` and gives the reason. The check then accepts all names, so correct the others first. Tell the owner.
+
+Update pull requests by Dependabot keep the names that it gives them, and have no issue.
 
 ## Branch and commit
 
@@ -99,5 +111,5 @@ Git LFS keeps large and binary files out of the normal history. The types are in
 
 ## Never without the owner's explicit OK
 
-- Force-push, except to rebase the branches of your own open stack. Never rewrite history that is already on `main`.
+- Force-push, except to rebase the branches of your own open stack, or to correct the commits of your own open pull request. Never rewrite history that is already on `main`.
 - Delete unmerged work, or move or delete a tag.
