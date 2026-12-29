@@ -41,6 +41,7 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 - End the description with `Roadmap: updated` or `Roadmap: no change`, so the owner sees it was checked.
 - Say what changed, why, and what you ran, with the output.
 - Say what was not tested, and what somebody must do by hand after the merge, such as install, print or order something again.
+- Reviews by Claude: the `claude-reviews` skill says when to ask for one and how to handle it.
 
 ## Merge
 

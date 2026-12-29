@@ -9,6 +9,14 @@ on:
         description: The rules that apply, from rules.yml.
         type: string
         required: true
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        description: The token for the reviews by Claude. Only that job uses it.
+        required: false
+
+# The checks can only read the files. A job that needs more asks for it itself.
+permissions:
+  contents: read
 
 jobs:
   # Checks the structure of the pages with specs.
@@ -82,3 +90,22 @@ jobs:
       - name: Report that nothing had to be checked
         if: ${{ !contains(needs.*.result, 'success') }}
         run: echo "This pull request changes nothing that has a check, so no checks were started."
+
+  # Reviews by Claude: advice about a pull request, when it gets the label review. It is not in the needs of the job
+  # 'result', so it never blocks a merge.
+  review:
+    name: Review
+    if: >-
+      fromJSON(inputs.rules).manual_review_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    # Only the newest review of a pull request continues, because reviews use the limits of the subscription.
+    concurrency:
+      group: review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write
+    uses: ./.github/workflows/claude-review.yml
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
