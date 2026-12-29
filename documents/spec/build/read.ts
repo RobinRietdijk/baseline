@@ -44,9 +44,9 @@ export interface Page {
 /** The meaning of each status, by its name in lower case. */
 export type Statuses = Map<string, string>;
 
-/** Loads the AsciiDoc page with the given name, without its extension. Its images are put inside the HTML, so that the web page is one file. */
-function load(name: string) {
-  return loadFile(join(SPEC_FOLDER, `${name}.adoc`), { safe: 'safe', attributes: { 'data-uri': '' } });
+/** Loads the AsciiDoc page with the given name, without its extension, from a folder. Its images are put inside the HTML, so that the web page is one file. */
+function load(name: string, folder: string) {
+  return loadFile(join(folder, `${name}.adoc`), { safe: 'safe', attributes: { 'data-uri': '' } });
 }
 
 /** Returns the value, or stops the build when it is missing in the text. */
@@ -62,8 +62,11 @@ function toHtml(blocks: AbstractBlock[]): Promise<string[]> {
 
 /** Reads one spec. The first block is the spec, the last is the history, and everything between is the description. */
 async function readSpec(section: AbstractBlock): Promise<Spec> {
-  const blocks = await toHtml(section.getBlocks());
   const code = required(section.getId(), 'The code of a spec');
+  if (section.getBlocks().at(-1)?.getTitle() !== 'History') {
+    throw new Error(`${code}: the history must be the last part of a spec, and a spec can't have headings`);
+  }
+  const blocks = await toHtml(section.getBlocks());
   const attribute = (name: string) => required(section.getAttribute(name), `${code}: ${name}`);
   return {
     code,
@@ -94,16 +97,28 @@ async function readChapter(section: AbstractBlock): Promise<Chapter> {
   };
 }
 
-/** Reads the page with the given name, without its extension. */
-export async function readPage(name: string): Promise<Page> {
-  const document = await load(name);
+/** Reads the page with the given name, without its extension. The tests read their pages from another folder. */
+export async function readPage(name: string, folder = SPEC_FOLDER): Promise<Page> {
+  const document = await load(name, folder);
   const [overview, ...chapters] = await Promise.all(document.getSections().map(readChapter));
   return { name, title: required(document.getTitle(), `The title of ${name}`), goal: document.getAttribute('goal', ''), overview, chapters };
 }
 
+/**
+ * Returns the names of the topic pages, in the order in which the Document Overview of README.adoc links to them.
+ * Stops the build when a name has a symbol that does not work in a link, because that topic would be left out.
+ */
+export function findTopicNames(main: Page): string[] {
+  const overviewHtml = main.overview.subChapters.map(part => part.html).join('');
+  const names = [...overviewHtml.matchAll(/href="(?![a-z]+:)([^"#]+)\.html"/g)].map(link => link[1]);
+  const wrongName = names.find(name => !/^[\w-]+$/.test(name));
+  if (wrongName) throw new Error(`The page name '${wrongName}' can only have letters without accents, digits, - and _`);
+  return names;
+}
+
 /** Reads the statuses and their meaning from the list in README.adoc. */
 export async function readStatuses(): Promise<Statuses> {
-  const [list] = (await load('README')).findBy({ context: 'dlist' });
+  const [list] = (await load('README', SPEC_FOLDER)).findBy({ context: 'dlist' });
   // The types of Asciidoctor do not say that this kind of list has pairs of terms and a meaning.
   const items = (list as unknown as { getItems(): [ListItem[], ListItem][] }).getItems();
   return new Map(items.map(([[term], meaning]) => {

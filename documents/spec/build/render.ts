@@ -230,5 +230,8 @@ export async function renderTopic(topic: Page, topics: Page[], statuses: Statuse
   const parts = [overview, ...topic.chapters].map(partOfChapter);
   const content = { label: 'PROJECT_NAME specification', title: topic.title, parts, specAddress };
   const html = await renderDocument(content, specsIn(topics.flatMap(other => other.chapters)));
-  return html.replaceAll('href="README.html"', 'href="specification.html"');
+  return html
+    .replaceAll('href="README.html"', 'href="specification.html"')
+    // A link in the text of a spec can go to a spec of another topic.
+    .replace(/href="#(PRJ\.[^"]+)"/g, (_, code: string) => `href="${specAddress(code)}"`);
 }

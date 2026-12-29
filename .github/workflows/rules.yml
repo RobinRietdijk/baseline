@@ -69,9 +69,10 @@ env:
     package.json
     pnpm-lock.yaml
     pnpm-workspace.yaml
-  # The scripts of the pipeline, and everything that is used to test them.
+  # The scripts of the pipeline and of the spec document, and everything that is used to test them.
   SCRIPT_CHANGES: |-
     cicd/
+    documents/spec/build/
     .github/workflows/
     package.json
     pnpm-lock.yaml

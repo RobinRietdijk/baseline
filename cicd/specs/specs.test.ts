@@ -187,6 +187,12 @@ test('two links to one page in the Document Overview are a problem', () => {
   assertProblem(INDEX_PATH, '=== Document structure', 'See xref:safety.adoc[Safety].', 'more than one link to safety.adoc');
 });
 
+for (const pageFileName of ['safety rules.adoc', 'sécurité.adoc', 'safety.v2.adoc']) {
+  test(`the page name '${pageFileName}' is a problem, because the build leaves it out`, () => {
+    assertProblem(INDEX_PATH, 'xref:safety.adoc', `xref:${pageFileName}`, `the name of ${pageFileName} can only have`);
+  });
+}
+
 test('an incomplete row in the table is a problem', () => {
   assertProblem(INDEX_PATH, '| `SAFE`', '| SAFE', 'must have a title, a topic and a code');
 });
@@ -232,6 +238,33 @@ test('a spec can change without a line in its history', () => {
   assert.deepEqual(checkSpecs(pages), []);
 });
 
+test('a link to a spec on another page is not a problem', () => {
+  const pages = replaceOnPage(createCorrectPages(), SAFETY_PATH, 'The reason', 'See <<PRJ.PROD.001,the product>>. The reason');
+  assert.deepEqual(checkSpecs(pages), []);
+});
+
+test('a link to a spec that does not exist is a problem', () => {
+  assertProblem(SAFETY_PATH, 'The reason', 'See <<PRJ.PROD.009,the product>>. The reason', 'link to a missing spec: PRJ.PROD.009');
+});
+
+test('text after the history of a spec is a problem', () => {
+  assertProblem(SAFETY_PATH, 'First version\n====\n', 'First version\n====\n\nA note.\n', 'PRJ.SAFE.001: text after the history');
+});
+
+test('a comment after the history of a spec is not a problem', () => {
+  const pages = replaceOnPage(createCorrectPages(), SAFETY_PATH, 'First version\n====\n', 'First version\n====\n\n// A comment\n');
+  assert.deepEqual(checkSpecs(pages), []);
+});
+
+test('a sub-chapter after a spec is not a problem', () => {
+  const pages = replaceOnPage(createCorrectPages(), SAFETY_PATH, 'First version\n====\n', 'First version\n====\n\n=== Terms\n\nText.\n');
+  assert.deepEqual(checkSpecs(pages), []);
+});
+
+test('a heading inside a spec is a problem', () => {
+  assertProblem(SAFETY_PATH, '.History', '==== Terms\n\nText.\n\n.History', "PRJ.SAFE.001: the heading 'Terms' inside a spec");
+});
+
 /** Returns the messages about the links on a page with the given text, when README.adoc is the only file that exists. */
 function checkPageLinks(pageText: string): string[] {
   return checkLinks(SAFETY_PATH, pageText, filePath => filePath === INDEX_PATH).map(problem => problem.message);
@@ -251,6 +284,10 @@ test('a link to a web address is not checked', () => {
 
 test('a link to a chapter on the page is not a problem', () => {
   assert.deepEqual(checkPageLinks('[#specs]\n== Specs\n<<specs,Specs>>'), []);
+});
+
+test('a link to a spec is not checked as a chapter', () => {
+  assert.deepEqual(checkPageLinks('<<PRJ.PROD.001,the product>>'), []);
 });
 
 test('a link to a missing chapter is a problem', () => {

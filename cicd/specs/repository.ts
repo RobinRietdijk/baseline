@@ -8,10 +8,10 @@ const MAIN_FOLDER = join(import.meta.dirname, '../..');
 /** The text of every page, by the path of its file. */
 export type Pages = Map<string, string>;
 
-/** Runs a git command in the main folder and returns the lines of its output. */
-function runGit(...gitArguments: string[]): string[] {
-  const output = execFileSync('git', gitArguments, { cwd: MAIN_FOLDER, encoding: 'utf8' });
-  return output.split('\n').filter(line => line !== '');
+/** Returns the paths that 'git ls-files -z' gives. Without -z, git changes the letters with accents in them. */
+function runGitListFiles(...gitArguments: string[]): string[] {
+  const output = execFileSync('git', ['ls-files', '-z', ...gitArguments], { cwd: MAIN_FOLDER, encoding: 'utf8' });
+  return output.split('\0').filter(filePath => filePath !== '');
 }
 
 /** Returns whether a file exists. */
@@ -27,7 +27,7 @@ function readTextFile(filePath: string): string {
 
 /** Returns the paths of the files that match the patterns: those in git, and new ones that git does not ignore. */
 export function listFiles(...patterns: string[]): string[] {
-  const filePaths = runGit('ls-files', '--cached', '--others', '--exclude-standard', '--', ...patterns);
+  const filePaths = runGitListFiles('--cached', '--others', '--exclude-standard', '--', ...patterns);
   return [...new Set(filePaths)].filter(fileExists);
 }
 

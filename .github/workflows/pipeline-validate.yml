@@ -52,7 +52,7 @@ jobs:
       fromJSON(inputs.rules).never == 'true'
     uses: ./.github/workflows/build-spec-document.yml
 
-  # Tests the scripts in cicd/, such as the one that checks the specs.
+  # Tests the scripts in cicd/, such as the one that checks the specs, and the build of the spec document.
   script-tests:
     name: Script tests
     if: >-
