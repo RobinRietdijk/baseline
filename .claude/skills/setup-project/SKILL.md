@@ -147,14 +147,12 @@ Look at `out/spec/specification.pdf` yourself, and tell the owner where it is.
 Say what you are going to set, and do it after the owner agrees. Fill in the address of the repo for `REPO`. If a command is refused,
 give the owner the step to do by hand, and continue.
 
-1. **Label** `run-checks`, which runs all checks on a pull request:
-   `gh api repos/REPO/labels -f name=run-checks -f color=0E8A16 -f description="Run all checks on this pull request"`
-2. **Rules for `main`:** nobody can push to it. A change needs a pull request with resolved conversations and a passed
+1. **Rules for `main`:** nobody can push to it. A change needs a pull request with resolved conversations and a passed
    `Validate / Result`, and is merged with a merge commit:
    `gh api repos/REPO/rulesets --input cicd/setup/ruleset.json`
    By hand: *Settings*, *Rules*, *Rulesets*, *Import a ruleset*. GitHub refuses it for a private repo on a free account. Then tell the owner
    that only the `git` skill protects `main`, and that GitHub doesn't enforce it.
-3. **Reviews by Claude**, only when chosen: follow the setup in `cicd/reviews/README.md`. The owner makes and saves the token. Never ask for
+2. **Reviews by Claude**, only when chosen: follow the setup in `cicd/reviews/README.md`. The owner makes and saves the token. Never ask for
    it in the conversation.
 
 ## 7. Finish

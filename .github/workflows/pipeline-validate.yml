@@ -1,4 +1,4 @@
-# The child pipeline with all checks of a pull request. The main pipeline, pipeline.yml, starts it.
+# The child pipeline with all checks of a pull request. The main pipeline, pipeline.yml, starts it, also for one job by hand.
 # Every job does one task, so that each one can have its own rules and can be run again on its own.
 name: Validate
 
@@ -24,7 +24,8 @@ jobs:
     name: Specs
     if: >-
       fromJSON(inputs.rules).spec_change_on_pull_request == 'true' ||
-      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual == 'All checks' ||
+      fromJSON(inputs.rules).manual == 'Specs' ||
       fromJSON(inputs.rules).never == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -46,7 +47,8 @@ jobs:
     name: Spec document
     if: >-
       fromJSON(inputs.rules).spec_change_on_pull_request == 'true' ||
-      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual == 'All checks' ||
+      fromJSON(inputs.rules).manual == 'Spec document' ||
       fromJSON(inputs.rules).never == 'true'
     uses: ./.github/workflows/build-spec-document.yml
 
@@ -55,7 +57,8 @@ jobs:
     name: Script tests
     if: >-
       fromJSON(inputs.rules).script_change_on_pull_request == 'true' ||
-      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual == 'All checks' ||
+      fromJSON(inputs.rules).manual == 'Script tests' ||
       fromJSON(inputs.rules).never == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -77,6 +80,8 @@ jobs:
     name: Large files
     if: >-
       fromJSON(inputs.rules).on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual == 'All checks' ||
+      fromJSON(inputs.rules).manual == 'Large files' ||
       fromJSON(inputs.rules).never == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -98,8 +103,11 @@ jobs:
   # Combines all jobs above into one result.
   # The ruleset of the repo requires only this job, because it combines the checks above.
   # Add every new job to its needs.
+  # A run by hand only does a part of the checks, so this job then has another name. With the same name, it would replace the required
+  # check 'Validate / Result' on the pull request, and could hide a failure. Don't skip the job in a run by hand: GitHub doesn't work out
+  # the name of a skipped job, and shows the expression instead.
   result:
-    name: Result
+    name: ${{ fromJSON(inputs.rules).manual == '' && 'Result' || 'Started by hand' }}
     needs: [specs, spec-document, script-tests, large-files]
     if: always()
     runs-on: ubuntu-26.04
@@ -111,16 +119,16 @@ jobs:
           echo "At least one check failed or was cancelled. Open that job to see why."
           exit 1
 
-  # Reviews by Claude: advice about a pull request, when it gets the label review. It is not in the needs of the job
-  # 'result', so it never blocks a merge.
+  # Reviews by Claude: advice about a pull request, only by hand and not on main.
+  # It is not in the needs of the job 'result', so it never blocks a merge.
   review:
     name: Review
     if: >-
-      fromJSON(inputs.rules).manual_review_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual_on_branch == 'Review by Claude' ||
       fromJSON(inputs.rules).never == 'true'
-    # Only the newest review of a pull request continues, because reviews use the limits of the subscription.
+    # Only the newest review of a branch continues, because reviews use the limits of the subscription.
     concurrency:
-      group: review-${{ github.event.pull_request.number }}
+      group: review-${{ github.ref_name }}
       cancel-in-progress: true
     permissions:
       contents: read
@@ -129,3 +137,17 @@ jobs:
     uses: ./.github/workflows/claude-review.yml
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+  # Says why there is no review when somebody chooses it on main. Without this job, that run would look successful.
+  review-on-main:
+    name: No review on main
+    if: >-
+      fromJSON(inputs.rules).manual_on_main == 'Review by Claude' ||
+      fromJSON(inputs.rules).never == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Say why there is no review
+        run: |
+          echo "::error::Claude reviews a pull request, and main has none. Choose the branch of a pull request under 'Use workflow from'."
+          exit 1
