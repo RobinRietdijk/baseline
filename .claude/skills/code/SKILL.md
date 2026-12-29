@@ -48,6 +48,7 @@ Write the test together with the code.
 - **Unit tests** cover one function or a small piece of logic. Include the limits and wrong input.
 - **Integration tests** cover a whole scenario, from input to result, with the parts working together. They use a simulation or test data,
   never the real devices, accounts or data of a user.
+- **One thing per test:** a test covers one functionality, preferably with one check. Its name says which, so that a failure shows what is wrong.
 - **Structure:** keep the start of a program small and put the logic where tests can reach it.
 - **Bugs:** first write a test that fails because of the bug, then fix the bug.
 

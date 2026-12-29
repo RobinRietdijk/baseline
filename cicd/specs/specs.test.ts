@@ -185,10 +185,26 @@ test('a link goes to a file and chapter that exist', () => {
   assert.deepEqual(messages, ['broken link: b.adoc', 'link to a missing chapter: other']);
 });
 
-test('an image exists', () => {
-  const pageText = 'image::a.png[A] image:b.png[B] image::https://example.com/c.png[C]';
-  const messages = checkLinks(SAFETY_PATH, pageText, filePath => filePath === `${SPEC_FOLDER}/a.png`).map(problem => problem.message);
-  assert.deepEqual(messages, ['missing image: b.png']);
+/** Returns the messages about a page with the given text, when a.png is the only file that exists. */
+function checkImages(pageText: string): string[] {
+  const isExistingImage = (filePath: string) => filePath === `${SPEC_FOLDER}/a.png`;
+  return checkLinks(SAFETY_PATH, pageText, isExistingImage).map(problem => problem.message);
+}
+
+test('an image that exists is not a problem', () => {
+  assert.deepEqual(checkImages('image::a.png[A]'), []);
+});
+
+test('a missing image on its own line is a problem', () => {
+  assert.deepEqual(checkImages('image::b.png[B]'), ['missing image: b.png']);
+});
+
+test('a missing image inside a sentence is a problem', () => {
+  assert.deepEqual(checkImages('See image:b.png[B] here.'), ['missing image: b.png']);
+});
+
+test('an image with a web address is not checked', () => {
+  assert.deepEqual(checkImages('image::https://example.com/c.png[C]'), []);
 });
 
 test('code blocks do not count as text', () => {
