@@ -15,7 +15,8 @@ do, and all work follows them.
 /setup-project
 ```
 
-You can put a description behind the command. The setup removes itself and this part of the page. Everything below is
+You can put a description behind the command. The setup removes itself and this part of the page. Later, ask Claude to
+update the project from the baseline to get what improved here since then. Everything below is
 the README of the new project, with `PROJECT_NAME`, `OWNER/REPOSITORY` and `PRJ` as the names to fill in.
 
 ---
@@ -36,6 +37,7 @@ What the project is, and who it is for.
 
 ```
 .claude/skills/             how Claude works in this repo: specs, docs, git and code
+.baseline.json              the version of the baseline that this repo has, for the skill update-from-baseline
 .claude/settings.json       turns on the hook that stops a push to main
 .github/                    the templates for issues and pull requests
 .github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when

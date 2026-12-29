@@ -1,0 +1,120 @@
+/** Tests for update.ts. */
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { runGit } from './git.ts';
+import { readRecord } from './record.ts';
+import { commitFiles, createProject, createRepo, NAMES } from './test-repos.ts';
+import { updateProject } from './update.ts';
+
+const RULES = '# Rules for PROJECT_NAME\n\none\ntwo\nthree\nfour\nfive\n';
+const PROJECT_RULES = RULES.replace('PROJECT_NAME', 'Web shop');
+
+/** Makes a baseline with the rules, and a project made from it that has the given rules. */
+function createBoth(projectRules = PROJECT_RULES): { baseline: string; project: string } {
+  const baseline = createRepo({ 'rules.md': RULES, 'documents/spec/product.adoc': 'Example\n', 'part/a.md': 'a\n' });
+  const project = createProject(baseline, { 'rules.md': projectRules, 'documents/spec/product.adoc': 'Shop\n', 'part/a.md': 'a\n' });
+  return { baseline, project };
+}
+
+/** Returns the text of a file in a folder. */
+function read(folder: string, filePath: string): string {
+  return readFileSync(join(folder, filePath), 'utf8');
+}
+
+test('a change in the baseline comes into the project', () => {
+  const { baseline, project } = createBoth();
+  commitFiles(baseline, { 'rules.md': RULES.replace('five', 'FIVE') });
+  updateProject(project, baseline);
+  assert.equal(read(project, 'rules.md'), PROJECT_RULES.replace('five', 'FIVE'));
+});
+
+test('a change also comes in when the baseline has another kind of commit codes', () => {
+  const baseline = createRepo({ 'rules.md': RULES }, 'sha256');
+  const project = createProject(baseline, { 'rules.md': PROJECT_RULES });
+  commitFiles(baseline, { 'rules.md': RULES.replace('five', 'FIVE') });
+  updateProject(project, baseline);
+  assert.equal(read(project, 'rules.md'), PROJECT_RULES.replace('five', 'FIVE'));
+});
+
+test('a change of the project itself stays', () => {
+  const { baseline, project } = createBoth(PROJECT_RULES.replace('one', 'ONE'));
+  commitFiles(baseline, { 'rules.md': RULES.replace('five', 'FIVE') });
+  updateProject(project, baseline);
+  assert.equal(read(project, 'rules.md'), PROJECT_RULES.replace('one', 'ONE').replace('five', 'FIVE'));
+});
+
+test('a new file gets the names of the project', () => {
+  const { baseline, project } = createBoth();
+  commitFiles(baseline, { 'new.md': 'PRJ.SEC.001 in OWNER/REPOSITORY\n' });
+  updateProject(project, baseline);
+  assert.equal(read(project, 'new.md'), 'SHOP.SEC.001 in my-account/web-shop\n');
+});
+
+test('a file that the baseline deleted also goes away in the project', () => {
+  const { baseline, project } = createBoth();
+  rmSync(join(baseline, 'part/a.md'));
+  commitFiles(baseline, {});
+  updateProject(project, baseline);
+  assert.equal(existsSync(join(project, 'part/a.md')), false);
+});
+
+test('a file that the project deleted stays away', () => {
+  const { baseline, project } = createBoth();
+  rmSync(join(project, 'part/a.md'));
+  commitFiles(project, {});
+  commitFiles(baseline, { 'part/a.md': 'b\n' });
+  assert.deepEqual(updateProject(project, baseline), { hasNews: true, skipped: ['part/a.md'], conflicts: [] });
+  assert.equal(existsSync(join(project, 'part/a.md')), false);
+});
+
+test('a change in the same place is a conflict', () => {
+  const { baseline, project } = createBoth(PROJECT_RULES.replace('five', '5'));
+  commitFiles(baseline, { 'rules.md': RULES.replace('five', 'FIVE') });
+  assert.deepEqual(updateProject(project, baseline).conflicts, ['rules.md']);
+});
+
+test('the specs of the project stay when the example in the baseline changes', () => {
+  const { baseline, project } = createBoth();
+  commitFiles(baseline, { 'documents/spec/product.adoc': 'Other example\n' });
+  updateProject(project, baseline);
+  assert.equal(read(project, 'documents/spec/product.adoc'), 'Shop\n');
+});
+
+test('the setup does not come back', () => {
+  const { baseline, project } = createBoth();
+  commitFiles(baseline, { 'cicd/setup/names.ts': 'PRJ\n' });
+  updateProject(project, baseline);
+  assert.equal(existsSync(join(project, 'cicd/setup')), false);
+});
+
+test('the project remembers the new version', () => {
+  const { baseline, project } = createBoth();
+  const commit = commitFiles(baseline, { 'new.md': 'new\n' });
+  updateProject(project, baseline);
+  assert.deepEqual(readRecord(project), { commit, names: NAMES });
+});
+
+test('a second update only brings what is new since the first one', () => {
+  const { baseline, project } = createBoth();
+  commitFiles(baseline, { 'new.md': 'new\n' });
+  updateProject(project, baseline);
+  rmSync(join(project, 'new.md'));
+  commitFiles(project, {});
+  commitFiles(baseline, { 'newer.md': 'newer\n' });
+  updateProject(project, baseline);
+  assert.equal(existsSync(join(project, 'new.md')), false);
+});
+
+test('nothing changes when the project has the newest version', () => {
+  const { baseline, project } = createBoth();
+  assert.equal(updateProject(project, baseline).hasNews, false);
+  assert.equal(runGit(project, 'status', '--porcelain'), '');
+});
+
+test('the update stops when the project has changes that are not committed', () => {
+  const { baseline, project } = createBoth();
+  writeFileSync(join(project, 'rules.md'), 'changed\n');
+  assert.throws(() => updateProject(project, baseline), /not committed/);
+});

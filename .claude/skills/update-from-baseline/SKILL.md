@@ -1,0 +1,36 @@
+---
+name: update-from-baseline
+description: Brings later improvements of the baseline into this project without losing its own specs, names and choices. Use when the owner asks to update from the baseline, or asks what is new there.
+---
+
+# Update from the baseline
+
+This project was made from the baseline, `RobinRietdijk/baseline`. `.baseline.json` says which version it has, and which names were
+filled in. An update only brings in what changed in the baseline since that version, so everything that this project changed itself stays.
+
+1. `git status` must be clean. Get a new copy of the baseline, outside the repo. It must be complete, so don't use `--depth`:
+
+   ```bash
+   baseline=$(mktemp -d)
+   git clone --quiet https://github.com/RobinRietdijk/baseline "$baseline"
+   git -C "$baseline" log --first-parent --format='%h %s%n   %b' <commit in .baseline.json>..HEAD
+   ```
+
+2. Tell the owner in simple words what is new, and what it changes for this project. Say it when something looks useless or harmful
+   here. When there are no commits, the project already has everything. Continue when the owner agrees.
+3. Make the issue and the branch with the `git` skill, such as `GH-43: Update from the baseline`. Then run this in the main folder of
+   the project. It changes the files without a commit, and lists what needs attention:
+
+   ```bash
+   node "$baseline/cicd/setup/update-project.ts"
+   ```
+
+4. Solve the conflicts that it lists. The choices of this project win: its names, its specs, its logo and colours, and the parts that it
+   removed. Take the improvement when both fit together, and ask the owner when they contradict each other. For `pnpm-lock.yaml`, run
+   `pnpm install`.
+5. Read the whole change with `git diff --cached`. Undo what doesn't belong here, such as a new file of a part that this project removed.
+6. Run `pnpm install`, `pnpm test`, `pnpm check-specs` and `pnpm build-spec`. When a check became stricter, repair what it finds. A change
+   to a spec still needs the owner, as the `docs` skill says.
+7. Commit everything together with `.baseline.json`, and open the pull request. List what was left out or undone, and what the owner must
+   do by hand, such as a new setting on GitHub.
+8. Delete the copy: `rm -rf "$baseline"`.
