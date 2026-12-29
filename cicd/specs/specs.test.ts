@@ -257,9 +257,9 @@ test('a link to a missing chapter is a problem', () => {
   assert.deepEqual(checkPageLinks('[#specs]\n== Specs\n<<other,Other>>'), ['link to a missing chapter: other']);
 });
 
-/** Returns the messages about a page with the given text, when a.png is the only file that exists. */
+/** Returns the messages about the images on a page with the given text, when only documents/spec/a.png and images/a.png exist. */
 function checkImages(pageText: string): string[] {
-  const isExistingImage = (filePath: string) => filePath === `${SPEC_FOLDER}/a.png`;
+  const isExistingImage = (filePath: string) => [`${SPEC_FOLDER}/a.png`, 'images/a.png'].includes(filePath);
   return checkLinks(SAFETY_PATH, pageText, isExistingImage).map(problem => problem.message);
 }
 
@@ -273,6 +273,15 @@ test('a missing image on its own line is a problem', () => {
 
 test('a missing image inside a sentence is a problem', () => {
   assert.deepEqual(checkImages('See image:b.png[B] here.'), ['missing image: b.png']);
+});
+
+test('a missing image with spaces in its name is a problem', () => {
+  assert.deepEqual(checkImages('image::my b 1.png[B]'), ['missing image: my b 1.png']);
+});
+
+test('an image outside the folder of the specs is a problem', () => {
+  const message = 'image outside documents/spec, which the build cannot read: ../../images/a.png';
+  assert.deepEqual(checkImages('image::../../images/a.png[A]'), [message]);
 });
 
 test('an image with a web address is not checked', () => {
