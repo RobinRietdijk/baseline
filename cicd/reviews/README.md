@@ -16,8 +16,8 @@ subscription.
 - **Any format works:** Claude looks for the issue by itself. Without an issue or a description, it says which goal it assumed.
 - **Access:** Claude can read all files of the repo, the pull request, and the issues. It can't change or run anything.
 
-No review appears when the branch has no open pull request, when the pull request has merge conflicts, or when it comes from a fork. The
-run then fails, and says why.
+No review appears when you choose `main`, when the branch has no open pull request, when the pull request has merge conflicts, or when
+it comes from a fork. The run then fails, and says why.
 
 The review is a job of the pipeline, and shows up under *Manual*. The required check, `Validate / Result`, doesn't wait for it, so a review that
 fails or is still running never blocks a merge.
@@ -42,7 +42,7 @@ fails or is still running never blocks a merge.
 The reviews are optional. Do these steps in one commit, because the pipeline doesn't start when it refers to a file that is gone:
 
 1. Delete `.github/workflows/claude-review.yml`, `.claude/skills/claude-reviews/` and this folder.
-2. In `.github/workflows/pipeline-validate.yml`, delete the job `review` and the part `secrets` at the top.
+2. In `.github/workflows/pipeline-validate.yml`, delete the jobs `review` and `review-on-main`, and the part `secrets` at the top.
 3. In `.github/workflows/pipeline.yml`, delete the parts `permissions` and `secrets` of the job `validate`, with their comment.
 4. In the same file, delete `Review by Claude` from the list of jobs.
 5. Delete every mention that this command still finds:

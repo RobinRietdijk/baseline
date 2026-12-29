@@ -16,8 +16,18 @@ once, on the newest version of that branch. GitHub refuses a branch that is olde
 A run by hand shows up as *Manual* on the pull request of that branch. It never counts for the required check `Validate / Result`, so
 it can't block a merge, or hide a check that failed. To repeat a check that counts, open its run and choose *Re-run jobs*.
 
-To add a job to the list, put its name under `options` in [`pipeline.yml`](../.github/workflows/pipeline.yml), and add the rule `manual`
-with that name to the job. Labels never start a job.
+The rule of a job says where it may run by hand:
+
+| Rule | Where | Used by |
+| --- | --- | --- |
+| `manual` | `main` and every other branch | all checks |
+| `manual_on_branch` | every branch except `main` | the review by Claude |
+| `manual_on_main` | only `main` | the message that `main` can't be reviewed |
+
+GitHub shows the same list for every branch. A job that is chosen where it may not run fails, and says why.
+
+To add a job to the list, put its name under `options` in [`pipeline.yml`](../.github/workflows/pipeline.yml), and add one of these rules
+with that name to the job. The top of [`rules.yml`](../.github/workflows/rules.yml) shows how. Labels never start a job.
 
 ## Run the scripts yourself
 
