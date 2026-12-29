@@ -5,7 +5,7 @@ description: How to ask for and handle the reviews that Claude writes on pull re
 
 # Reviews by Claude
 
-The label `review` lets Claude review a pull request with fresh eyes: it knows the repo, but not the conversation behind the
+The job *Review by Claude* reviews a pull request with fresh eyes: it knows the repo, but not the conversation behind the
 change. The review is a comment on the pull request. It is advice, and never blocks a merge. How it works, and how to change or remove
 it, is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md).
 
@@ -15,9 +15,10 @@ it, is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md).
   checks the change against it, and knows only the pull request, the issue and the files of the repo. So leave nothing out that is
   only known from a conversation.
 - Say what is not done yet or was solved in another way than the issue asks, and why.
-- The owner decides when a review runs, because it uses the limits of their subscription. Add the label only when the owner asks for
-  it. Suggest a review when a change is large or risky.
-- After a push, wait until the other checks have started before adding the label, or GitHub can miss it.
+- The owner decides when a review runs, because it uses the limits of their subscription. Start one only when the owner asks
+  for it. Suggest a review when a change is large or risky.
+- The owner starts it on GitHub, under *Actions*, *Pipeline*, *Run workflow*. To start it yourself, with the branch of the pull request:
+  `gh api repos/OWNER/REPOSITORY/actions/workflows/pipeline.yml/dispatches -f ref=<branch> -f 'inputs[job]=Review by Claude'`
 
 ## After the review
 
@@ -28,4 +29,4 @@ it, is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md).
 - **Optional:** follow a point only when it makes things simpler, or when the owner wants it.
 - Answer in one comment on the pull request: what is fixed, and for every point that is not, one line with the reason. The owner can
   then decide otherwise.
-- Don't ask for a new review after the fixes. The owner adds the label again when they want one.
+- Don't ask for a new review after the fixes. The owner starts one when they want it.

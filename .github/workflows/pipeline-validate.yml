@@ -1,4 +1,4 @@
-# The child pipeline with all checks of a pull request. The main pipeline, pipeline.yml, starts it.
+# The child pipeline with all checks of a pull request. The main pipeline, pipeline.yml, starts it, also for one job by hand.
 # Every job does one task, so that each one can have its own rules and can be run again on its own.
 name: Validate
 
@@ -24,7 +24,8 @@ jobs:
     name: Specs
     if: >-
       fromJSON(inputs.rules).spec_change_on_pull_request == 'true' ||
-      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual == 'All checks' ||
+      fromJSON(inputs.rules).manual == 'Specs' ||
       fromJSON(inputs.rules).never == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -46,7 +47,8 @@ jobs:
     name: Spec document
     if: >-
       fromJSON(inputs.rules).spec_change_on_pull_request == 'true' ||
-      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual == 'All checks' ||
+      fromJSON(inputs.rules).manual == 'Spec document' ||
       fromJSON(inputs.rules).never == 'true'
     uses: ./.github/workflows/build-spec-document.yml
 
@@ -55,7 +57,8 @@ jobs:
     name: Script tests
     if: >-
       fromJSON(inputs.rules).script_change_on_pull_request == 'true' ||
-      fromJSON(inputs.rules).manual_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual == 'All checks' ||
+      fromJSON(inputs.rules).manual == 'Script tests' ||
       fromJSON(inputs.rules).never == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -77,6 +80,8 @@ jobs:
     name: Large files
     if: >-
       fromJSON(inputs.rules).on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual == 'All checks' ||
+      fromJSON(inputs.rules).manual == 'Large files' ||
       fromJSON(inputs.rules).never == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -97,11 +102,11 @@ jobs:
 
   # Combines all jobs above into one result.
   # The ruleset of the repo requires only this job, because it combines the checks above.
-  # Add every new job to its needs.
+  # Add every new job to its needs. A run of one job by hand has no result.
   result:
     name: Result
     needs: [specs, spec-document, script-tests, large-files]
-    if: always()
+    if: ${{ always() && fromJSON(inputs.rules).manual == '' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
@@ -111,16 +116,15 @@ jobs:
           echo "At least one check failed or was cancelled. Open that job to see why."
           exit 1
 
-  # Reviews by Claude: advice about a pull request, when it gets the label review. It is not in the needs of the job
-  # 'result', so it never blocks a merge.
+  # Reviews by Claude: advice about a pull request, only by hand. It is not in the needs of the job 'result', so it never blocks a merge.
   review:
     name: Review
     if: >-
-      fromJSON(inputs.rules).manual_review_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).manual == 'Review by Claude' ||
       fromJSON(inputs.rules).never == 'true'
-    # Only the newest review of a pull request continues, because reviews use the limits of the subscription.
+    # Only the newest review of a branch continues, because reviews use the limits of the subscription.
     concurrency:
-      group: review-${{ github.event.pull_request.number }}
+      group: review-${{ github.ref_name }}
       cancel-in-progress: true
     permissions:
       contents: read

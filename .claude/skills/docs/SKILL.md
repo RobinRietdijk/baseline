@@ -107,8 +107,8 @@ It only checks the structure of the pages with specs. It finds:
 - overarching specs that lead back to the same spec
 - an active overarching spec with a spec below it that isn't active
 
-GitHub runs the same check on a pull request that changes the specs or the check itself. To run it on any other pull request, add
-the label `run-checks`. The script is in [`cicd/`](../../../cicd/README.md). After changing it, also run its tests: `pnpm test`.
+GitHub runs the same check on a pull request that changes the specs or the check itself. To run it on any other branch, start the
+job *Specs* [by hand](../../../cicd/README.md#start-a-job-by-hand). The script is in [`cicd/`](../../../cicd/README.md). After changing it, also run its tests: `pnpm test`.
 
 Nothing checks the rest, so read every changed document yourself. Look at the writing style, the Document Overview, the numbers of
 the chapters, the links, the history of a changed spec, and whether the text is true.

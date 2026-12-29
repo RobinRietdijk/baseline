@@ -3,15 +3,31 @@
 # A child pipeline is a file named pipeline-*.yml in this folder. GitHub does not allow another folder.
 # The rules that a child pipeline follows are explained in rules.yml.
 name: Pipeline
+# The name of a run by hand says which job it is. Other runs get their usual name.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} on {1}', inputs.job, github.ref_name) || '' }}
 
 on:
-  # Every new or changed pull request. A label also starts it, for the rules manual_on_pull_request and manual_review_on_pull_request.
+  # Every new or changed pull request.
   pull_request:
-    types: [opened, reopened, synchronize, labeled]
   # Every merge to main.
   push:
     branches: [main]
-  # Add workflow_dispatch here for the first job that is started by hand, and schedule for the first scheduled job.
+  # One job by hand: on GitHub, under Actions, Pipeline, Run workflow. Choose the branch and the job there.
+  # A job in this list has the rule manual, with the same name.
+  workflow_dispatch:
+    inputs:
+      job:
+        description: The job to run
+        type: choice
+        required: true
+        options:
+          - All checks
+          - Specs
+          - Spec document
+          - Script tests
+          - Large files
+          - Review by Claude
+  # Add schedule here for the first scheduled job.
 
 permissions:
   contents: read
@@ -22,12 +38,15 @@ jobs:
     name: Rules
     uses: ./.github/workflows/rules.yml
 
-  # Checks whether a pull request can be merged.
+  # Checks whether a pull request can be merged, or runs one of its jobs by hand.
+  # A run by hand has another name, because it only does a part of the checks. With the same name, its result would replace the
+  # required check 'Validate / Result' on the pull request, and could hide a failure.
   validate:
-    name: Validate
+    name: ${{ github.event_name == 'workflow_dispatch' && 'Manual' || 'Validate' }}
     needs: rules
     if: >-
       needs.rules.outputs.on_pull_request == 'true' ||
+      needs.rules.outputs.manual != '' ||
       needs.rules.outputs.never == 'true'
     # Reviews by Claude: only that job uses the last two permissions and the token. The other checks can only read the files.
     permissions:

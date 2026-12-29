@@ -2,6 +2,7 @@
 # Names
 # - The name says when the rule applies, such as spec_change_on_pull_request.
 # - A job runs by itself, unless the name says 'manual' or 'never'.
+# - Every rule is 'true' or 'false', except manual. That one is the name of the job that somebody starts by hand.
 #
 # Use
 # - A job runs when at least one of its rules applies.
@@ -10,7 +11,10 @@
 #     my-job:
 #       if: >-
 #         fromJSON(inputs.rules).spec_change_on_pull_request == 'true' ||
+#         fromJSON(inputs.rules).manual == 'My job' ||
 #         fromJSON(inputs.rules).never == 'true'
+#
+# A job that can be started by hand also needs its name in the list of pipeline.yml. Labels never start a job.
 name: Rules
 
 on:
@@ -24,25 +28,12 @@ on:
       on_pull_request:
         description: Every pull request.
         value: ${{ github.event_name == 'pull_request' }}
-      manual_on_pull_request:
-        description: A pull request with the label run-checks, for as long as it has that label. GitHub has no button for this.
-        value: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-checks') }}
       spec_change_on_pull_request:
         description: A pull request that changes one of the SPEC_CHANGES below.
         value: ${{ jobs.changes.outputs.specs }}
       script_change_on_pull_request:
         description: A pull request that changes one of the SCRIPT_CHANGES below.
         value: ${{ jobs.changes.outputs.scripts }}
-
-      # Reviews by Claude
-      manual_review_on_pull_request:
-        description: >-
-          A pull request at the moment it gets the label review. It never runs by itself, because the reviews use the limits of the Claude
-          subscription. Not a pull request from a fork, because GitHub gives that no access to the token.
-        value: >-
-          ${{ github.event_name == 'pull_request' &&
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.action == 'labeled' && github.event.label.name == 'review' }}
 
       # Main
       on_main:
@@ -54,13 +45,12 @@ on:
         description: A run that GitHub starts at a fixed time.
         value: ${{ github.event_name == 'schedule' }}
 
-      # By hand: no job uses these rules yet.
-      manual_on_main:
-        description: Somebody starts the pipeline by hand on main.
-        value: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
-      manual_on_branch:
-        description: Somebody starts the pipeline by hand on another branch.
-        value: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
+      # By hand
+      manual:
+        description: >-
+          The job that somebody chose with the button Run workflow, by its name in the list of pipeline.yml, such as 'Specs'.
+          Empty when the pipeline started by itself.
+        value: ${{ github.event.inputs.job }}
 
 # The files that belong to each kind of change, one pattern per line.
 env:
