@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { removeCodeBlocks, type Pages } from './repository.ts';
-import { checkLinks, checkSpecs, countSpecs, INDEX_PATH, SPEC_FOLDER, type Problem } from './specs.ts';
+import { checkLinks, checkProof, checkSpecs, countSpecs, INDEX_PATH, SPEC_FOLDER, type Problem } from './specs.ts';
 
 const PRODUCT_PATH = `${SPEC_FOLDER}/product.adoc`;
 const SAFETY_PATH = `${SPEC_FOLDER}/safety.adoc`;
@@ -345,6 +345,42 @@ test('an image outside the folder of the specs is a problem', () => {
 
 test('an image with a web address is not checked', () => {
   assert.deepEqual(checkImages('image::https://example.com/c.png[C]'), []);
+});
+
+/** Returns the messages about proof when PRJ.SAFE.001 has the given status, and one test file has the given line. */
+function checkProofLine(status: string, lineText: string): string[] {
+  const pages = replaceOnPage(createCorrectPages(), SAFETY_PATH, 'status=new', `status=${status}`);
+  return checkProof(pages, [{ filePath: 'tests/stop', lineText }]).map(({ pagePath, message }) => `${pagePath}: ${message}`);
+}
+
+const MISSING_PROOF = `${SAFETY_PATH}: PRJ.SAFE.001: is active, but no test or written check has the line 'Proves: PRJ.SAFE.001'`;
+
+test('an active spec without a test or written check is a problem', () => {
+  assert.deepEqual(checkProofLine('active', ''), [MISSING_PROOF]);
+});
+
+for (const status of ['new', 'changed', 'dropped']) {
+  test(`a spec with the status ${status} needs no test or written check`, () => {
+    assert.deepEqual(checkProofLine(status, ''), []);
+  });
+}
+
+for (const lineText of ['Proves: PRJ.SAFE.001', '  // Proves: PRJ.SAFE.001', '# Proves: PRJ.SAFE.001', '<!-- Proves: PRJ.SAFE.001 -->']) {
+  test(`the line '${lineText}' proves a spec`, () => {
+    assert.deepEqual(checkProofLine('active', lineText), []);
+  });
+}
+
+test('one line can prove more than one spec', () => {
+  assert.deepEqual(checkProofLine('active', '// Proves: PRJ.PROD.001, PRJ.SAFE.001'), []);
+});
+
+test('a line that only names a spec proves nothing', () => {
+  assert.deepEqual(checkProofLine('active', '// Stops the motor, see PRJ.SAFE.001'), [MISSING_PROOF]);
+});
+
+test('proof of a spec that does not exist is a problem', () => {
+  assert.deepEqual(checkProofLine('new', '// Proves: PRJ.SAFE.009'), ['tests/stop: proves PRJ.SAFE.009, which does not exist']);
 });
 
 test('code blocks do not count as text', () => {

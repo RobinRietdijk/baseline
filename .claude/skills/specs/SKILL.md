@@ -21,9 +21,14 @@ drawing or code.
 Every spec needs a test or a written check before it can be *Active*.
 
 - Decide how to prove the spec before the work starts. A spec that can't be proven isn't clear enough: tell the owner.
-- **Test:** write the codes of the specs it proves above it, such as `PRJ.SEC.001`. Name a spec only when the test fails if the product
-  doesn't meet it.
-- **Written check:** where an automatic test isn't possible, write the steps and the result in the pull request, with the code of the spec.
+- **Test:** write a line above it with the codes of the specs it proves, such as `Proves: PRJ.SEC.001, PRJ.SEC.002`, in a comment of the
+  language. Name a spec only when the test fails if the product doesn't meet it.
+- **Written check:** where an automatic test isn't possible, write the steps and the result in `documents/project/checks.md`, with the
+  same line.
+- **Overarching spec:** it needs proof too. When the specs below it cover it completely, a written check that says so is enough.
+- `pnpm check-specs` reports an active spec without that line. It can't see whether the test or check really proves the spec, so read
+  that yourself.
+- When a spec changes, or the part that a written check is about, do the check again and update its result.
 - Never change or remove a test or check only to make it pass.
 
 ## Before the work is done

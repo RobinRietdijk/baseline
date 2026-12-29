@@ -3,7 +3,8 @@
 Scripts that GitHub runs to check pull requests. The workflows that start them are in [.github/workflows](../.github/workflows),
 because GitHub only looks there.
 
-- `specs/`: checks the structure of the pages in [documents/spec](../documents/spec/README.adoc). The files that end in `.test.ts`
+- `specs/`: checks the structure of the pages in [documents/spec](../documents/spec/README.adoc), and whether every active spec has a line
+  with `Proves:` and its code in a test or a [written check](../documents/project/checks.md). The files that end in `.test.ts`
   test the script itself.
 - `reviews/`: the instructions for the [reviews by Claude](reviews/README.md), which are optional.
 
