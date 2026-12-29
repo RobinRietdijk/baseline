@@ -135,6 +135,14 @@ test('the heading of a spec has the right level and its code', () => {
   assertProblem(SAFETY_PATH, '=== PRJ.SAFE.001', '==== PRJ.SAFE.001', 'must start with ===');
 });
 
+test('the code of a spec starts with the code of the project', () => {
+  const pages = createCorrectPages();
+  const specText = (pages.get(SAFETY_PATH) ?? '').split('== Specs\n')[1] ?? '';
+  pages.set(SAFETY_PATH, pages.get(SAFETY_PATH) + specText.replaceAll('PRJ.SAFE.001', 'OTHER.SAFE.002'));
+  const message = "OTHER.SAFE.002: the code of a spec must start with 'PRJ.', or the document does not show it as a spec";
+  assert.deepEqual(checkSpecs(pages), [{ pagePath: SAFETY_PATH, message }]);
+});
+
 test('a spec is on the page of its topic, and not in the Document Overview', () => {
   assertProblem(INDEX_PATH, '`SAFE`', '`MOVE`', 'must look like PRJ.MOVE.001');
   assertProblem(SAFETY_PATH, '[#specs]\n== Specs\n\n', '', 'in the Document Overview is not shown');

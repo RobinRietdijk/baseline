@@ -133,10 +133,13 @@ function checkChapters(pageText: string): string[] {
   return messages;
 }
 
-/** Finds headings of specs without their code or at the wrong level. */
+/** Finds specs with the code of another project, and headings of specs without their code or at the wrong level. */
 function checkSpecHeadings(pageText: string): string[] {
   const messages: string[] = [];
   for (const [, specCode, nextLine = ''] of pageText.matchAll(/^\[id=([^,\]]+).*\]\n(.*)/gm)) {
+    if (specCode?.startsWith('PRJ.') === false) {
+      messages.push(`${specCode}: the code of a spec must start with 'PRJ.', or the document does not show it as a spec`);
+    }
     if (!nextLine.startsWith(`=== ${specCode}: `)) {
       messages.push(`${specCode}: the next line must be '=== ${specCode}: Short description'`);
     }
