@@ -91,7 +91,7 @@ Then:
 3. Run `git lfs install --local`. Only if the product will have types of large or binary files that aren't in `.gitattributes` yet, add them
    there and commit.
 4. Write the goal, in the style of the `docs` skill. Commit.
-   - `README.md`: briefly what the project is.
+   - `README.md`: briefly what the project is, and who it is for.
    - `documents/project/roadmap.md`: the project goal, and in *Now*, *Next* and *Later* the order in which the owner wants to have
      things. Add what the product will not do, and the choices the owner made, under *Decisions*.
 5. Replace the logo, and match the colours to it, with the steps below. Commit.
