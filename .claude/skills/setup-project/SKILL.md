@@ -32,7 +32,7 @@ First look for an open issue about setting up the project: `gh api 'repos/REPO/i
   the specs and the pull requests. Continue when the owner agrees, or has made the repo private.
 - `git status` must be clean, and the default branch must be called `main`.
 - `node --version` must be 26 or higher, and `pnpm --version` must work. The check and the build of the specs need them, whatever the
-  product is. If one is missing, tell the owner how to install it.
+  product is. `git lfs version` must work too, for large files. If one is missing, tell the owner how to install it.
 
 Change nothing in the repo before step 4.
 
@@ -84,7 +84,9 @@ Then:
 
    Tick a to-do as soon as it is done and pushed, so that a later conversation knows where to continue.
 2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop` with the chosen names. Commit.
-3. Write the goal, in the style of the `docs` skill. Commit.
+3. Run `git lfs install --local`. Only if the product will have types of large or binary files that aren't in `.gitattributes` yet, add them
+   there and commit.
+4. Write the goal, in the style of the `docs` skill. Commit.
    - `README.md`: what the project is, in one or two sentences.
    - `documents/project/roadmap.md`: the project goal, and in *Now*, *Next* and *Later* the order in which the owner wants to have
      things. Add what the product will not do, and the choices the owner made, under *Decisions*.

@@ -72,12 +72,35 @@ jobs:
       - name: Run the tests
         run: pnpm test
 
-  # Combines all jobs above into one result, and says so when no job had to run.
-  # The ruleset of the repo requires only this job, because it is the only one that always runs.
+  # Checks that large and binary files are in Git LFS.
+  large-files:
+    name: Large files
+    if: >-
+      fromJSON(inputs.rules).on_pull_request == 'true' ||
+      fromJSON(inputs.rules).never == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for files of the types in .gitattributes that are not in Git LFS
+        run: git lfs fsck --pointers HEAD
+      - name: Look for other files of more than 5 MB
+        run: |
+          large_files=$(git ls-tree -r --long HEAD | awk '$4 > 5000000')
+          if [ -n "$large_files" ]; then
+            echo "$large_files"
+            echo "Put these files in Git LFS, as described in .claude/skills/git/SKILL.md."
+            exit 1
+          fi
+
+  # Combines all jobs above into one result.
+  # The ruleset of the repo requires only this job, because it combines the checks above.
   # Add every new job to its needs.
   result:
     name: Result
-    needs: [specs, spec-document, script-tests]
+    needs: [specs, spec-document, script-tests, large-files]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -87,9 +110,6 @@ jobs:
         run: |
           echo "At least one check failed or was cancelled. Open that job to see why."
           exit 1
-      - name: Report that nothing had to be checked
-        if: ${{ !contains(needs.*.result, 'success') }}
-        run: echo "This pull request changes nothing that has a check, so no checks were started."
 
   # Reviews by Claude: advice about a pull request, when it gets the label review. It is not in the needs of the job
   # 'result', so it never blocks a merge.
