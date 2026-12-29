@@ -1,6 +1,6 @@
 ---
 name: git
-description: How this repo uses branches, commits, pull requests, merges and version tags. Use before creating a branch, committing, pushing, opening or updating a pull request, merging, or tagging a version.
+description: How this repo uses issues, branches, commits, pull requests, merges and version tags. Use before creating or editing an issue, creating a branch, committing, pushing, opening or updating a pull request, merging, or tagging a version.
 ---
 
 # Git in this repo

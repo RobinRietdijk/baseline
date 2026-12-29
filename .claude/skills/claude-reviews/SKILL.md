@@ -11,10 +11,7 @@ it, is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md).
 
 ## Before the review
 
-- Start the description of the pull request with the goal: what must be true after the merge, and which limits apply. The reviewer
-  checks the change against it, and knows only the pull request, the issue and the files of the repo. So leave nothing out that is
-  only known from a conversation.
-- Say what is not done yet or was solved in another way than the issue asks, and why.
+- Write the description as the `git` skill says, under *Pull request*. The reviewer checks the change against its goal.
 - The owner decides when a review runs, because it uses the limits of their subscription. Start one only when the owner asks
   for it. Suggest a review when a change is large or risky.
 - The owner starts it on GitHub, under *Actions*, *Pipeline*, *Run workflow*. To start it yourself, with the branch of the pull request:
