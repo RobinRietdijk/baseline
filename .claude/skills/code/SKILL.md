@@ -57,4 +57,5 @@ Write the test together with the code.
 - Use the latest LTS version of all software, or the latest stable version when there is no LTS. Look the version up, don't
   trust memory.
 - Pin every version, and commit the lock file.
-- Update software in its own pull request, without other changes.
+- Update software in its own pull request, without other changes. Dependabot opens them every month for what it can update. The rest is in
+  [`cicd/README.md`](../../../cicd/README.md#update-the-versions). Add a new kind of package to `.github/dependabot.yml`.

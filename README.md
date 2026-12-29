@@ -36,7 +36,7 @@ What the project is, in one or two sentences.
 
 ```
 .claude/skills/             how Claude works in this repo: specs, docs, git and code
-.github/                    the templates for issues and pull requests
+.github/                    the templates for issues and pull requests, and the settings of Dependabot
 .github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
 cicd/                       the scripts that check the specs
 cicd/reviews/               the reviews by Claude on pull requests, which are optional
