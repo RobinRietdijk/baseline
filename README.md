@@ -4,10 +4,10 @@
 A starting point for new projects, with or without code. The product specifications come first: they say what the finished product must
 do, and all work follows them.
 
-1. Make a repo from this one with [Use this template](https://github.com/RobinRietdijk/baseline/generate). Don't include other
-   branches, and call the main branch `main`.
+1. Make a repo from this one, on GitHub or GitLab, with the steps below.
 2. Open the new repo in Claude Code. You need Node.js 26 and pnpm, which check the specs and build their document,
-   Git 2.54 or newer with Git LFS for large files, and a GitHub sign-in that lets Claude write to the repo, such as `gh auth login`.
+   Git 2.54 or newer with Git LFS for large files, and a sign-in that lets Claude write to the repo: `gh auth login` for GitHub, or `glab auth login` for
+   GitLab.
 3. Run one command. Claude asks about the product until it is clear, confirms that with you, writes the first specs with you from broad
    to detailed, and opens a pull request:
 
@@ -20,6 +20,28 @@ update the project from the baseline to get what improved here since then. Every
 the README of the new project, with `PROJECT_NAME`, `OWNER/REPOSITORY` and `PRJ` as the names to fill in. In all files, the parts between
 `github:start` and `github:end` are for a project on GitHub, and those with `gitlab` for one on GitLab. The setup keeps the right ones.
 The skills have no such parts: what they need to know about the website is in `.claude/skills/git/platform.md`, or `platform-gitlab.md` for GitLab.
+
+## A new repo on GitHub
+
+Use [Use this template](https://github.com/RobinRietdijk/baseline/generate). Don't include other branches, and call the main branch `main`.
+
+## A new repo on GitLab
+
+Copy the files to a new project. The last command makes the project, which is private. For the GitLab of a company or school, use its own address:
+
+```bash
+git clone https://github.com/RobinRietdijk/baseline web-shop
+cd web-shop
+rm -rf .git
+git init --initial-branch=main
+git add --all
+git commit --message "Start from the baseline"
+git remote add origin https://gitlab.com/my-account/web-shop.git
+git push --set-upstream origin main
+```
+
+The pipeline only works on GitHub. A project on GitLab has the same specs, skills, rules, templates and scripts, but no automatic checks, no published spec
+document, and no reviews by Claude that start on the website. Claude runs the checks and the reviews on your own computer instead.
 
 ---
 <!-- baseline:end -->

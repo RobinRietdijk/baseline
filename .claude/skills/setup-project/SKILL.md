@@ -14,13 +14,22 @@ What the owner already wrote about the product: $ARGUMENTS
 
 Do the steps in order. Talk about the product, not about files.
 
+## GitHub or GitLab
+
+`git remote get-url origin` shows where the repo is. Read the page for it, which has the commands of the steps below:
+
+- `github.com`: [`github.md`](github.md)
+- `gitlab.com`, or the GitLab of a company or school: [`gitlab.md`](gitlab.md)
+
+Ask the owner when the address doesn't make it clear. Another website isn't supported: say so, and stop.
+
 ## Continue after an interruption
 
 First check the repo: `git remote get-url origin` must be the repo of the new project. If it is `RobinRietdijk/baseline`, stop: the owner
-first makes a repo from it at <https://github.com/RobinRietdijk/baseline/generate>, and runs this command there.
+makes a repo of their own first, as the [README of the baseline](https://github.com/RobinRietdijk/baseline#readme) says, and runs this command there.
 
-Then look for the open issue of the setup: `gh api 'repos/REPO/issues?state=open'`, with the address of the repo for `REPO`. Its title ends
-with `Set up the project`, such as `GH-1: Set up the project`. An issue with another title is not the one.
+Then look for the open issue of the setup, with "Find the setup issue" on the page of the website. Its title ends with `Set up the project`, such as
+`GH-1: Set up the project`. An issue with another title is not the one.
 
 - **There is one:** the setup was started before. The issue has the confirmed understanding and a list of what is done. Switch to its
   branch, compare the list with the commits, tell the owner where you continue, and go on with the first to-do that isn't ticked.
@@ -28,9 +37,8 @@ with `Set up the project`, such as `GH-1: Set up the project`. An issue with ano
 
 ## 1. Check the start
 
-- Claude must be able to write to the repo on GitHub: `gh api repos/REPO --jq '{push: .permissions.push, issues: .has_issues, private}'` must show
-  `true` for `push` and `issues`. If not, stop, and help the owner to sign in with `gh auth login`, to give Claude access, or to turn on issues.
-- If it shows that the repo isn't private, tell the owner before asking anything about the product: everybody can read the issues,
+- Claude must be able to write to the repo and its issues: do "Check the access" on the page of the website.
+- If the repo isn't private, tell the owner before asking anything about the product: everybody can read the issues,
   the specs and the pull requests. Continue when the owner agrees, or has made the repo private.
 - `git status` must be clean, and the default branch must be called `main`.
 - `node --version` must be 26 or higher, and `pnpm --version` must work. The check and the build of the specs need them, whatever the
@@ -74,7 +82,7 @@ Propose these at once, and let the owner correct them:
 |---|---|
 | Name of the project | From the description. Only letters, digits, spaces and `. , ( ) -` |
 | Code at the start of every spec | 2 to 10 capitals, such as `SHOP`. It can't change later |
-| Address of the repo | From `git remote get-url origin`, such as `my-account/web-shop` |
+| Address of the repo | From `git remote get-url origin`, such as `my-account/web-shop`, with GitHub or GitLab |
 | Logo | An image of the owner, or one that Claude makes. Ask, because the logo of the baseline doesn't stay |
 | Code in the project | Yes or no, from the description. Decides whether the `code` skill stays |
 | Reviews by Claude on pull requests | Yes or no. Ask, because they are optional, and use the limits of the owner's Claude subscription |
@@ -82,15 +90,16 @@ Propose these at once, and let the owner correct them:
 Then:
 
 1. Make the issue and the branch with the `git` skill, such as the issue `GH-1: Set up the project` and the branch
-   `feature/GH-1-set-up-project`. Use exactly that title after the code, because a later conversation looks for it. All commits below
-   carry that code. The issue has:
+   `feature/GH-1-set-up-project`. On GitLab, use "Before the names are filled in" on its page instead. Use exactly that title after the code,
+   because a later conversation looks for it. All commits below carry that code. The issue has:
    - the confirmed understanding and the choices from the table
-   - every step from here to the end as a to-do: the names, the logo with its colours, the parts to remove, the goal, each round of specs, GitHub, and all of
-     step 7, each with enough detail to do it without this page, because step 7 deletes it
+   - every step from here to the end as a to-do: the names, the logo with its colours, the parts to remove, the goal, each round of specs, the settings of
+     the repo, and all of step 7, each with enough detail to do it without this page, because step 7 deletes it
 
    Tick a to-do as soon as it is done and pushed, so that a later conversation knows where to continue.
-2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop --host github` with the chosen names. It also
-   writes `.baseline.json`, which remembers the version of the baseline for later updates. When it warns that the version was chosen by its date, tell the
+2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop --host github` with the chosen names,
+   and `--host gitlab` for GitLab. That also changes the words, commands and templates, and removes the pipeline of GitHub. It also writes
+   `.baseline.json`, which remembers the version of the baseline for later updates. When it warns that the version was chosen by its date, tell the
    owner, and compare that version with the first commit of the project. Commit.
 3. Run `git lfs install --local`. Only if the product will have types of large or binary files that aren't in `.gitattributes` yet, add them
    there and commit.
@@ -181,23 +190,10 @@ pnpm build-spec
 
 Look at `out/spec/specification.pdf` yourself, also at the logo and the colours, and tell the owner where it is.
 
-## 6. Set up GitHub
+## 6. Set up the repo
 
-Say what you are going to set, and do it after the owner agrees. Fill in the address of the repo for `REPO`. If a command is refused,
+Say what you are going to set, and do it after the owner agrees. The steps are under "Set up the repo" on the page of the website. If a command is refused,
 give the owner the step to do by hand, and continue.
-
-1. **Rules for `main`:** nobody can push to it. A change needs a pull request with resolved conversations and a passed
-   `Validate / Result`, and is merged with a merge commit:
-   `gh api repos/REPO/rulesets --input cicd/setup/ruleset.json`
-   By hand: *Settings*, *Rules*, *Rulesets*, *Import a ruleset*. GitHub refuses it for a private repo on a free account. Then tell the owner
-   that only [the hook](../../../cicd/hooks/README.md) protects `main`, and only in a clone with Git 2.54 or newer where Claude Code ran.
-2. **Finished branches:** GitHub deletes the branch of a pull request after the merge:
-   `gh api -X PATCH repos/REPO -F delete_branch_on_merge=true`
-   By hand: *Settings*, *General*, *Automatically delete head branches*.
-3. **Reviews by Claude**, only when chosen: follow the setup in `cicd/reviews/README.md`. The owner makes and saves the token. Never ask for
-   it in the conversation.
-4. **Updates of versions:** the owner decides whether to use Renovate. Explain what it does, and follow the setup in
-   [`cicd/README.md`](../../../cicd/README.md#update-the-versions). Without it, nothing proposes updates.
 
 ## 7. Finish
 
@@ -205,7 +201,8 @@ give the owner the step to do by hand, and continue.
 2. Check that the setup issue has the steps below as to-dos. Then delete `cicd/setup/` and `.claude/skills/setup-project/`.
 3. Run `git grep -n -e PRJ -e PROJECT_NAME -e OWNER/REPOSITORY`, which must find nothing, then `pnpm test` and `pnpm check-specs`.
 4. Commit, push, and open the pull request with the `git` skill. List every open point under "Please check".
-5. Tell the owner that the project can get later improvements of the baseline by asking for it, and what to do next: read the specs and merge. The links to the spec in `README.md` work a few minutes after the merge.
+5. Tell the owner that the project can get later improvements of the baseline by asking for it, and what to do next: read the specs and merge.
+   On GitHub, the links to the spec in `README.md` work a few minutes after the merge. On GitLab, give the owner the PDF and the web page in `out/spec/`.
    Then propose the next issue: the most important topic without details, or the smallest version that the owner can try, with the
    codes of the specs it meets.
 6. The baseline has no rules for one language or tool on purpose. When the project uses one, propose to add its formatter, linter,
