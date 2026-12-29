@@ -36,9 +36,11 @@ What the project is, and who it is for.
 
 ```
 .claude/skills/             how Claude works in this repo: specs, docs, git and code
+.claude/settings.json       starts the hook that keeps Claude from pushing to main
 .github/                    the templates for issues and pull requests
 .github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
 cicd/                       the scripts that check the specs
+cicd/hooks/                 the hook itself, and what it doesn't stop
 cicd/reviews/               the reviews by Claude on pull requests, which are optional
 documents/project/          roadmap, history, lessons and written checks
 documents/spec/             the source text of the spec

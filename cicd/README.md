@@ -6,6 +6,7 @@ because GitHub only looks there.
 - `specs/`: checks the structure of the pages in [documents/spec](../documents/spec/README.adoc), and whether every active spec has a test or a
   [written check](../documents/project/checks.md). How tests name specs differs per project, and is in `test-marks.ts`. The files that end in `.test.ts`
   test the script itself.
+- `hooks/`: the [hook that keeps Claude from pushing to `main`](hooks/README.md). Claude Code starts it, not GitHub.
 - `reviews/`: the instructions for the [reviews by Claude](reviews/README.md), which are optional.
 
 ## Start a job by hand
