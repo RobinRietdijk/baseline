@@ -4,7 +4,7 @@ html { scroll-padding-top: 24px; scroll-behavior: smooth; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.55 Barlow, sans-serif; }
 [hidden] { display: none !important; }
 p { margin: 0 0 12px; }
-a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a { color: inherit; text-decoration-color: var(--rule); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
@@ -32,7 +32,7 @@ nav ul b { flex: none; width: 92px; font: 600 14px/1.45 "Barlow Semi Condensed",
 .part { margin-bottom: 72px; }
 .chapter + .chapter { margin-top: 56px; }
 .intro { max-width: 68ch; margin-bottom: 40px; }
-h2.title { margin: 0 0 24px; padding-bottom: 12px; border-bottom: 4px solid var(--accent); font-size: 34px; line-height: 1.15; }
+h2.title { margin: 0 0 24px; padding-bottom: 12px; border-bottom: 4px solid var(--rule); font-size: 34px; line-height: 1.15; }
 h3.title { margin: 0 0 20px; font-size: 26px; line-height: 1.2; }
 .title b { margin-right: 10px; color: var(--number); }
 .section { margin: 32px 0 8px; font-size: 21px; }

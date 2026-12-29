@@ -96,10 +96,20 @@ Then:
 **The logo** is on the cover of the spec document, and is the icon of its web page. It is the only file in `documents/spec/build/` with the name
 `logo`, and can be an `.svg`, `.png`, `.jpg`, `.jpeg` or `.webp`, in small letters.
 
-- **The owner has an image:** ask for the file. Convert another type of image to `.png`. Don't change how the image looks without asking.
+- **The owner has an image:** ask for the file. Convert another type of image to `.png`. Don't change how the image looks without asking. The web page
+  contains the whole image, so propose a smaller copy of a large one: 1800 pixels wide is enough for the cover.
 - **Claude makes one:** ask what it should show or feel like, and which colours the owner likes or doesn't want. Draw different ideas as SVG, and
   show them to the owner next to each other as pictures, large and as small as an icon. Change them until the owner picks one. Give the SVG a
   `viewBox`, simple shapes that stay clear when small, and no text that needs a font. Don't imitate the logo of an existing brand.
+
+The owner chooses from pictures, not from code or descriptions. Put the ideas on one web page in `out/`, which Git ignores, and make a picture of it. Look
+at the picture yourself first, then show it or tell the owner where it is:
+
+```bash
+pnpm install
+pnpm --filter spec-build exec playwright install chromium
+pnpm --filter spec-build exec playwright screenshot --full-page "file://$PWD/out/logo.html" "$PWD/out/logo.png"
+```
 
 Delete the `logo.svg` of the baseline, unless the new logo has the same name. An image other than SVG goes to Git LFS by itself: `git lfs status`
 must show it before the commit.
@@ -158,9 +168,7 @@ the pull request is merged need no line in their history.
 Check the result, and fix what it reports:
 
 ```bash
-pnpm install
 pnpm check-specs
-pnpm --filter spec-build exec playwright install chromium
 pnpm build-spec
 ```
 
