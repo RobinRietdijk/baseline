@@ -35,14 +35,16 @@ permissions:
 
 jobs:
   # Finds out once which rules apply. The child pipelines get the result.
-  # After an edit of a pull request, the checks only run again when the check of the names can have another result: with a new title, or
-  # when the line for an exception is added or removed. Otherwise this job is skipped, and all others with it. The last result still counts.
+  # After an edit of a pull request, the checks only run again when the check of the names can have another result: with a new title, another
+  # base, or a new description that has or had the text for an exception. Otherwise all jobs are skipped, and the last result still counts.
   rules:
     name: Rules
     if: >-
       github.event.action != 'edited' ||
       github.event.changes.title.from ||
-      contains(github.event.pull_request.body, 'Names not checked:') != contains(github.event.changes.body.from, 'Names not checked:')
+      github.event.changes.base.ref.from ||
+      github.event.changes.body && contains(github.event.pull_request.body, 'Names not checked:') ||
+      contains(github.event.changes.body.from, 'Names not checked:')
     uses: ./.github/workflows/rules.yml
 
   # Checks whether a pull request can be merged, or runs one of its jobs by hand.

@@ -9,10 +9,10 @@ import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { checkNames, EXCEPTION_START, findException } from './git-names.ts';
 
-/** Returns the lines that a git command prints. Stops with an error when the command fails. */
-function readGitLines(...gitArguments: string[]): string[] {
+/** Returns the parts of what a git command prints, which end with the separator. Stops with an error when the command fails. */
+function readGitOutput(separator: string, ...gitArguments: string[]): string[] {
   const output = execFileSync('git', gitArguments, { cwd: `${import.meta.dirname}/../..`, encoding: 'utf8', maxBuffer: Infinity });
-  return output.split('\n').filter(outputLine => outputLine !== '');
+  return output.split(separator).filter(outputPart => outputPart !== '');
 }
 
 const { values: options } = parseArgs({
@@ -34,9 +34,10 @@ if (exception !== undefined) {
 
 const mistakes = checkNames({
   title: options.title,
-  branchName: options.branch ?? readGitLines('branch', '--show-current')[0] ?? '',
-  commitTitles: readGitLines('log', '--no-merges', '--format=%s', `${options.base}..${options.head}`),
-  changedFiles: readGitLines('diff', '--name-only', `${options.base}...${options.head}`),
+  branchName: options.branch ?? readGitOutput('\n', 'branch', '--show-current')[0] ?? '',
+  commitTitles: readGitOutput('\n', 'log', '--no-merges', '--format=%s', `${options.base}..${options.head}`),
+  // Without -z, git changes the letters with accents in the names of files.
+  changedFiles: readGitOutput('\0', 'diff', '--name-only', '-z', `${options.base}...${options.head}`),
 });
 for (const mistake of mistakes) console.log(mistake);
 if (mistakes.length > 0) {

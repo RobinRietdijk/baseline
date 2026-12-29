@@ -62,13 +62,28 @@ test('a branch without a pull request has no title to check', () => {
   assert.deepEqual(checkChange({ title: '' }), []);
 });
 
-test('a revert made on GitHub has no mistakes', () => {
-  const title = `Revert "${CODE}: Stop the motor"`;
-  assert.deepEqual(checkChange({ title, branchName: `revert-12-feature/${CODE}-stop-motor`, commitTitles: [title] }), []);
+test('a title with the code of another issue is a mistake, and not the other names', () => {
+  const title = `${OTHER_CODE}: Stop the motor`;
+  assert.deepEqual(checkChange({ title }), [`the title '${title}' must start with '${CODE}: '`]);
 });
 
-test('a revert of a merge has the code in the name of the old branch', () => {
-  assert.deepEqual(checkChange({ commitTitles: [`Revert "Merge pull request #12 from me/feature/${CODE}-stop-motor"`] }), []);
+for (const oldBranchName of [`feature/${CODE}-stop-motor`, `revert-12-feature/${CODE}-stop-motor`, 'dependabot/npm_and_yarn/motor-2.0.0']) {
+  test(`a revert of the branch '${oldBranchName}' on GitHub has no mistakes`, () => {
+    const title = 'Revert "Old title"';
+    assert.deepEqual(checkChange({ title, branchName: `revert-13-${oldBranchName}`, commitTitles: [title] }), []);
+  });
+}
+
+for (const commitTitle of [`Revert "${OTHER_CODE}: Add a light"`, `Reapply "${OTHER_CODE}: Add a light"`, 'Revert "Merge pull request #12"']) {
+  test(`the commit '${commitTitle}' can be a part of other work`, () => {
+    assert.deepEqual(checkChange({ commitTitles: [`${CODE}: Add the button`, commitTitle] }), []);
+  });
+}
+
+test('other work on the branch of a revert needs a code', () => {
+  const change = { title: 'Revert "Old title"', branchName: 'revert-12-old', commitTitles: ['Revert "Old title"', 'Fix it'] };
+  const message = `there is no code such as ${CODE} in the names, but the change is not trivial, because it changes motor.txt`;
+  assert.deepEqual(checkChange(change), [message]);
 });
 
 test('a change of only documentation needs no code', () => {

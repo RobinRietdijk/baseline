@@ -27,6 +27,7 @@ The job *Names* checks this on every pull request. Without a code, it only accep
 
 - **Title:** edit it. The check then runs again by itself.
 - **Commit:** correct the message with `git commit --amend` or a rebase, and push with `git push --force-with-lease`.
+  In a stack, rebase the branches above it too (see Stacks).
 - **Branch:** before the pull request, rename it with `git branch -m`. GitHub can't rename the branch of an open pull request without closing it,
   so push the work to a new branch, open a new pull request that links to the old one, and close that.
 - **Impossible to correct**, such as the branch of a tool that chooses its own names: write a line in the description that starts with
