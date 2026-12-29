@@ -171,6 +171,7 @@ async function renderDocument(content: DocumentContent, allSpecs: Spec[]): Promi
 <title>${content.label}: ${content.title}</title>
 <link rel="icon" href="${logo}">
 <style>${await stylesheet('fonts.css')}</style>
+<style>${await stylesheet('colors.css')}</style>
 <style media="screen">${await stylesheet('screen.css')}</style>
 <style media="print">${await stylesheet('print.css')}
 @page { @bottom-left { content: "${content.label}: ${content.title}"; } }</style>

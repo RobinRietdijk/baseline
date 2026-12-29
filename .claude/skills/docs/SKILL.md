@@ -94,6 +94,7 @@ page and the PDF after changing a style or template.
 
 The logo on the cover, which is also the icon of the web page, is the file with the name `logo` in `documents/spec/build/`. To change it, replace that file. It can
 be an `.svg`, `.png`, `.jpg`, `.jpeg` or `.webp`, and there can only be one logo.
+Then match the first two colours in `colors.css`, in the same folder, to the new logo. All other colours of the web page and the PDF follow from them.
 
 ## Check
 

@@ -80,7 +80,7 @@ Then:
 1. Make the issue and the branch with the `git` skill, such as the issue `GH-1: Set up the project` and the branch
    `feature/GH-1-set-up-project`. All commits below carry that code. The issue has:
    - the confirmed understanding and the choices from the table
-   - every step from here to the end as a to-do: the names, the logo, the parts to remove, the goal, each round of specs, GitHub, and all of
+   - every step from here to the end as a to-do: the names, the logo with its colours, the parts to remove, the goal, each round of specs, GitHub, and all of
      step 7, each with enough detail to do it without this page, because step 7 deletes it
 
    Tick a to-do as soon as it is done and pushed, so that a later conversation knows where to continue.
@@ -91,7 +91,7 @@ Then:
    - `README.md`: what the project is, in one or two sentences.
    - `documents/project/roadmap.md`: the project goal, and in *Now*, *Next* and *Later* the order in which the owner wants to have
      things. Add what the product will not do, and the choices the owner made, under *Decisions*.
-5. Replace the logo, with the steps below. Commit.
+5. Replace the logo, and match the colours to it, with the steps below. Commit.
 
 **The logo** is on the cover of the spec document, and is the icon of its web page. It is the only file in `documents/spec/build/` with the name
 `logo`, and can be an `.svg`, `.png`, `.jpg`, `.jpeg` or `.webp`, in small letters.
@@ -101,9 +101,19 @@ Then:
   show them to the owner next to each other as pictures, large and as small as an icon. Change them until the owner picks one. Give the SVG a
   `viewBox`, simple shapes that stay clear when small, and no text that needs a font. Don't imitate the logo of an existing brand.
 
-Look at every image on the dark blue of the cover, `#10203a`, before showing or using it. When it is hard to see there, propose a version
-with a light background. Then delete the `logo.svg` of the baseline, unless the new logo has the same name. An image other than SVG goes to Git LFS by
-itself: `git lfs status` must show it before the commit.
+Delete the `logo.svg` of the baseline, unless the new logo has the same name. An image other than SVG goes to Git LFS by itself: `git lfs status`
+must show it before the commit.
+
+**The colours** of the web page and the PDF match the tone of the logo. Look at the image, and choose the two at the top of
+`documents/spec/build/colors.css`. All other colours follow from them, and text stays easy to read with every choice.
+
+- `--cover` is the background behind the logo. Take a dark or a light shade that fits the logo, and on which every part of it is easy to see. A dark
+  logo needs a light cover. When the image has a background of its own, use that colour.
+- `--accent` is for lines and numbers. Take a strong colour from the logo that is easy to see on both white and `--cover`. A logo without colours gets a
+  gray.
+
+Show the owner the logo on `--cover` with a line in `--accent`, and change the colours until the owner agrees. When Claude makes the logo, show each idea
+with its own colours, so that the owner picks them together.
 
 **Only when the project doesn't need a part**, remove it. Every part stays by default. Remove one only after the owner has said, in answer
 to the table above, that the project doesn't need it. When the owner said yes, or the answer isn't clear, keep it: a part can also be
@@ -154,7 +164,7 @@ pnpm --filter spec-build exec playwright install chromium
 pnpm build-spec
 ```
 
-Look at `out/spec/specification.pdf` yourself, also at the logo on the cover, and tell the owner where it is.
+Look at `out/spec/specification.pdf` yourself, also at the logo and the colours, and tell the owner where it is.
 
 ## 6. Set up GitHub
 
