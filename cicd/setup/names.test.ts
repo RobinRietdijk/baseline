@@ -12,42 +12,60 @@ function assertMistake(change: Partial<ProjectNames>, expectedMessage: string): 
   assert.ok(mistakes[0]?.includes(expectedMessage), `expected '${expectedMessage}', got: ${mistakes[0]}`);
 }
 
-test('correct names have no mistakes', () => {
+test('simple names have no mistakes', () => {
   assert.deepEqual(findMistakes(NAMES), []);
+});
+
+test('names with every allowed kind of symbol have no mistakes', () => {
   assert.deepEqual(findMistakes({ specCode: 'A1', projectName: 'Café 2.0 (beta)', repository: 'a/b.c_d' }), []);
 });
 
-test('the code of the specs has 2 to 10 capitals or digits', () => {
-  for (const specCode of ['', 'S', 'shop', '1SHOP', 'WEB-SHOP', 'ABCDEFGHIJK']) assertMistake({ specCode }, 'the code');
-});
+for (const specCode of ['', 'S', 'shop', '1SHOP', 'WEB-SHOP', 'ABCDEFGHIJK']) {
+  test(`the code '${specCode}' does not have 2 to 10 capitals or digits`, () => {
+    assertMistake({ specCode }, 'the code');
+  });
+}
 
-test('the name has no symbols that break the spec document', () => {
-  for (const projectName of ['', ' shop', "Robin's shop", 'A "shop"', 'A & B', '<b>', 'a\\', '*shop*']) {
+for (const projectName of ['', ' shop', "Robin's shop", 'A "shop"', 'A & B', '<b>', 'a\\', '*shop*']) {
+  test(`the name '${projectName}' has a symbol that breaks the spec document, or no text`, () => {
     assertMistake({ projectName }, 'the name');
-  }
-});
+  });
+}
 
-test('the name has nothing that AsciiDoc shows as another symbol', () => {
-  for (const projectName of ['X (C)', 'X (R) y', 'X (TM)', 'x -- y', 'x--y', 'x... y']) {
+for (const projectName of ['X (C)', 'X (R) y', 'X (TM)', 'x -- y', 'x--y', 'x... y']) {
+  test(`the name '${projectName}' has something that AsciiDoc shows as another symbol`, () => {
     assertMistake({ projectName }, 'shows them as other symbols');
-  }
+  });
+}
+
+test('the code of the specs has no placeholder in it', () => {
+  assertMistake({ specCode: 'PRJ' }, "'PRJ' can't have PRJ in it");
 });
 
-test('no name has a placeholder in it', () => {
-  assertMistake({ specCode: 'PRJ' }, "'PRJ' can't have PRJ in it");
+test('the name of the project has no placeholder in it', () => {
   assertMistake({ projectName: 'My PRJ' }, "'My PRJ' can't have PRJ in it");
+});
+
+test('the repository has no placeholder in it', () => {
   assertMistake({ repository: 'my-account/PRJ-shop' }, "'my-account/PRJ-shop' can't have PRJ in it");
 });
 
-test('the repository has an owner and a name', () => {
-  for (const repository of ['', 'web-shop', 'https://github.com/a/b', 'a/b/c']) assertMistake({ repository }, 'the repository');
+for (const repository of ['', 'web-shop', 'https://github.com/a/b', 'a/b/c']) {
+  test(`the repository '${repository}' is not an owner and a name`, () => {
+    assertMistake({ repository }, 'the repository');
+  });
+}
+
+test('the name of the project is filled in', () => {
+  assert.equal(fillNames('# PROJECT_NAME', NAMES), '# Web shop');
 });
 
-test('all placeholders are filled in', () => {
-  assert.equal(
-    fillNames('PROJECT_NAME: PRJ.SEC.001, PRJ.SEC.002, github.com/OWNER/REPOSITORY/releases', NAMES),
-    'Web shop: SHOP.SEC.001, SHOP.SEC.002, github.com/my-account/web-shop/releases',
-  );
+test('the code of the specs is filled in everywhere', () => {
+  assert.equal(fillNames('PRJ.SEC.001, PRJ.SEC.002', NAMES), 'SHOP.SEC.001, SHOP.SEC.002');
+});
+
+test('the repository is filled in', () => {
+  assert.equal(fillNames('github.com/OWNER/REPOSITORY/releases', NAMES), 'github.com/my-account/web-shop/releases');
 });
 
 test('the main package gets the name of the repository', () => {

@@ -71,6 +71,8 @@ When a spec is met, only its status changes to *Active*. The revision and the hi
 A new topic gets its own `.adoc` page. Copy the start of an existing page, and add the page to the table in
 `documents/spec/README.adoc`. The build only includes the pages in that table.
 
+Put the images of the specs in `documents/spec/` too, or in a folder in it. The build can't read them anywhere else.
+
 ## Building the spec document
 
 The text is in the `.adoc` pages in `documents/spec/`. GitHub builds the web page and the PDF from it:
@@ -102,8 +104,8 @@ pnpm check-specs
 It only checks the structure of the pages with specs. It finds:
 
 - everything that doesn't follow the format in `documents/spec/README.adoc`, or that the build would leave out or show wrongly
-- broken links between the pages
-- codes that are used twice, don't exist, or belong to another topic
+- broken links between the pages, and images that don't exist or are outside `documents/spec/`
+- codes that are used twice, don't exist, or belong to another topic or project
 - overarching specs that lead back to the same spec
 - an active overarching spec with a spec below it that isn't active
 

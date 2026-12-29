@@ -62,6 +62,8 @@ td { vertical-align: top; padding-right: 8pt; }
 td p { margin: 0; }
 pre { margin: 0; padding: 10pt; border-radius: 4pt; background: #f1f3f7; font: 9pt/1.5 monospace; white-space: pre-wrap; break-inside: avoid; }
 
+main img { max-width: 100%; max-height: 180mm; object-fit: contain; }
+
 article { margin: 0 1pt 12pt 0; border: 1pt solid #c8ced8; border-radius: 4pt; break-inside: avoid; }
 .head { display: flex; justify-content: space-between; align-items: center; padding: 6pt 11pt; background: #f1f3f7; border-radius: 3pt 3pt 0 0; }
 .head h4 { margin: 0; font-size: 12.5pt; line-height: 1.3; }

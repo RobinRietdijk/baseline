@@ -133,10 +133,13 @@ function checkChapters(pageText: string): string[] {
   return messages;
 }
 
-/** Finds headings of specs without their code or at the wrong level. */
+/** Finds specs with the code of another project, and headings of specs without their code or at the wrong level. */
 function checkSpecHeadings(pageText: string): string[] {
   const messages: string[] = [];
   for (const [, specCode, nextLine = ''] of pageText.matchAll(/^\[id=([^,\]]+).*\]\n(.*)/gm)) {
+    if (specCode?.startsWith('PRJ.') === false) {
+      messages.push(`${specCode}: the code of a spec must start with 'PRJ.', or the document does not show it as a spec`);
+    }
     if (!nextLine.startsWith(`=== ${specCode}: `)) {
       messages.push(`${specCode}: the next line must be '=== ${specCode}: Short description'`);
     }
@@ -255,16 +258,22 @@ function checkParentLoops(specs: Spec[]): Problem[] {
   }));
 }
 
-/** Finds links on a page to a file or chapter that does not exist. */
+/** Finds links on a page to a file or chapter that does not exist, and images that the build cannot show. */
 export function checkLinks(pagePath: string, pageText: string, fileExists: (filePath: string) => boolean): Problem[] {
   const isWebAddress = (link: string) => /^[a-z]+:/.test(link);
   const pathFromMainFolder = (link: string) => posix.join(posix.dirname(pagePath), link);
   const fileLinks = findFirstGroups(pageText, /(?:xref|link):([^[\s]+)\[/g).filter(link => !isWebAddress(link));
   const brokenLinks = fileLinks.filter(link => !fileExists(pathFromMainFolder(link)));
+  const images = findFirstGroups(pageText, /image::?([^:[\s](?:[^[\n]*[^[\s])?)\[/g).filter(image => !isWebAddress(image));
+  const isInSpecFolder = (image: string) => pathFromMainFolder(image).startsWith(`${SPEC_FOLDER}/`);
+  const outsideImages = images.filter(image => !isInSpecFolder(image));
+  const missingImages = images.filter(image => isInSpecFolder(image) && !fileExists(pathFromMainFolder(image)));
   const linkedChapters = findFirstGroups(pageText, /<<([^,>]+)/g);
   const missingChapters = linkedChapters.filter(chapterName => !pageText.includes(`[#${chapterName}]\n`));
   return [
     ...brokenLinks.map(link => ({ pagePath, message: `broken link: ${link}` })),
+    ...outsideImages.map(image => ({ pagePath, message: `image outside ${SPEC_FOLDER}, which the build cannot read: ${image}` })),
+    ...missingImages.map(image => ({ pagePath, message: `missing image: ${image}` })),
     ...missingChapters.map(chapterName => ({ pagePath, message: `link to a missing chapter: ${chapterName}` })),
   ];
 }
