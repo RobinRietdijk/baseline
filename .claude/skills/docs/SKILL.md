@@ -69,7 +69,8 @@ before the work on it starts.
 When a spec is met, only its status changes to *Active*. The revision and the history stay the same.
 
 A new topic gets its own `.adoc` page. Copy the start of an existing page, and add the page to the table in
-`documents/spec/README.adoc`. The build only includes the pages in that table.
+`documents/spec/README.adoc`. The build only includes the pages in that table. The name of the file can only have letters without accents, digits,
+`-` and `_`, such as `user-guide.adoc`.
 
 Put the images of the specs in `documents/spec/` too, or in a folder in it. The build can't read them anywhere else.
 
@@ -108,13 +109,14 @@ pnpm check-specs
 It only checks the structure of the pages with specs. It finds:
 
 - everything that doesn't follow the format in `documents/spec/README.adoc`, or that the build would leave out or show wrongly
-- broken links between the pages, and images that don't exist or are outside `documents/spec/`
+- broken links between the pages or to a spec, and images that don't exist or are outside `documents/spec/`
 - codes that are used twice, don't exist, or belong to another topic or project
 - overarching specs that lead back to the same spec
 - an active overarching spec with a spec below it that isn't active
 
 GitHub runs the same check on a pull request that changes the specs or the check itself. To run it on any other branch, start the
-job *Specs* [by hand](../../../cicd/README.md#start-a-job-by-hand). The script is in [`cicd/`](../../../cicd/README.md). After changing it, also run its tests: `pnpm test`.
+job *Specs* [by hand](../../../cicd/README.md#start-a-job-by-hand). The script is in [`cicd/`](../../../cicd/README.md). After changing it or the build of the
+spec document, also run the tests: `pnpm test`.
 
 Nothing checks the rest, so read every changed document yourself. Look at the writing style, the Document Overview, the numbers of
 the chapters, the links, the history of a changed spec, and whether the text is true.

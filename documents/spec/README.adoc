@@ -63,7 +63,7 @@ Dropped:: No longer applicable. The spec remains in the document, so that its co
 | One demand, in one or two sentences with *must* or *must not*. The text is testable and states what is required, not how it is built.
 
 | Description
-| The reason for the spec, the meaning of its terms and, where useful, an example.
+| The reason for the spec, the meaning of its terms and, where useful, an example. It can link to another spec, as shown in the template. It has no headings: a sub-chapter belongs above the first spec of its chapter.
 
 | Overarching specs
 | The codes of the higher-level specs to which this spec contributes, or _None_.
@@ -75,7 +75,7 @@ Dropped:: No longer applicable. The spec remains in the document, so that its co
 | The date of the last change to the spec, written as `YYYY-MM-DD`.
 
 | History
-| One line per revision, with the change and the reason. The newest revision is at the top. Changes on the same day share one line.
+| The last part of the spec. One line per revision, with the change and the reason. The newest revision is at the top. Changes on the same day share one line.
 |===
 
 An overarching spec can only be active when all specs that link to it are active. A new spec that changes before it is built keeps the status _New_.
@@ -90,7 +90,7 @@ The card, the overview tables, the contents and the links between specs are gene
 
 The product *must* ...
 
-The reason for the spec, and the meaning of its terms.
+The reason for the spec, and the meaning of its terms. See also <<PRJ.TOPIC.002,another spec>>.
 
 .History
 [%collapsible]

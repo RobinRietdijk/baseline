@@ -40,3 +40,5 @@ pnpm install
 pnpm test
 pnpm check-specs
 ```
+
+`pnpm test` also tests the build of the spec document, in `documents/spec/build/`.

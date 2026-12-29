@@ -148,6 +148,22 @@ function checkSpecHeadings(pageText: string): string[] {
   return [...messages, ...codesAtWrongLevel.map(specCode => `${specCode}: the heading of a spec must start with ===`)];
 }
 
+/** Finds text after the history of a spec, and headings below its start. The document shows both in the wrong place. */
+function checkSpecContents(pageText: string): string[] {
+  const messages: string[] = [];
+  // The text of a spec ends at the next spec or chapter. A sub-chapter belongs above the first spec.
+  const specTexts = pageText.matchAll(/^=== (PRJ\.[^:\s]+).*\n([\s\S]*?)(?=^\[id=|^(?:\[#.*\]\n)?== |(?![\s\S]))/gm);
+  for (const [, specCode, specText = ''] of specTexts) {
+    for (const heading of findFirstGroups(specText, /^={3,} (?!PRJ\.)(.+)/gm)) {
+      messages.push(`${specCode}: the heading '${heading}' below the start of a spec is shown in the wrong place. Sub-chapters go above the first spec`);
+    }
+    const textAfterHistory = specText.split(/^\.History\n\[%collapsible\]\n====\n[\s\S]*?^====$/m)[1] ?? '';
+    // The document leaves out lines that start with //, because they are comments.
+    if (/^(?!\/\/).*\S/m.test(textAfterHistory)) messages.push(`${specCode}: text after the history is shown in the wrong place`);
+  }
+  return messages;
+}
+
 /** Finds mistakes that only a page of a topic can have, such as a title that differs from the table on the index page. */
 function checkTopicPage(pagePath: string, pageText: string, topics: Topic[]): string[] {
   const topic = topics.find(({ pageFileName }) => pageFileName === posix.basename(pagePath));
@@ -172,6 +188,11 @@ function checkIndexPage(indexText: string, topics: Topic[]): string[] {
   for (const fileName of new Set(linkedFileNames)) {
     if (!topics.some(({ pageFileName }) => pageFileName === fileName)) {
       messages.push(`the row of ${fileName} in the table must have a title, a topic and a code`);
+    }
+  }
+  for (const fileName of new Set(linkedFileNames)) {
+    if (!/^[\w-]+\.adoc$/.test(fileName)) {
+      messages.push(`the name of ${fileName} can only have letters without accents, digits, - and _ before .adoc`);
     }
   }
   const listedStatuses = findFirstGroups(indexText, /^(\w.*?):: /gm).map(status => status.toLowerCase()).join(', ');
@@ -238,6 +259,15 @@ function checkParentCodes(pages: Pages, specs: Spec[]): Problem[] {
   });
 }
 
+/** Finds links in the text to specs that do not exist. */
+function checkSpecLinks(pages: Pages): Problem[] {
+  const existingCodes = [...pages.values()].flatMap(findSpecCodes);
+  return [...pages].flatMap(([pagePath, pageText]) => {
+    const missingCodes = findFirstGroups(pageText, /<<(PRJ\.[^,>]+)/g).filter(specCode => !existingCodes.includes(specCode));
+    return missingCodes.map(missingCode => ({ pagePath, message: `link to a missing spec: ${missingCode}` }));
+  });
+}
+
 /** Returns the codes of all specs above a spec: its overarching specs, the overarching specs of those, and so on. */
 function findCodesAbove(startSpec: Spec, specs: Spec[]): Set<string> {
   const codesAbove = new Set(startSpec.parentCodes);
@@ -258,7 +288,7 @@ function checkParentLoops(specs: Spec[]): Problem[] {
   }));
 }
 
-/** Finds links on a page to a file or chapter that does not exist, and images that the build cannot show. */
+/** Finds links on a page to a file or chapter that does not exist, and images that the build cannot show. Links to specs are not checked. */
 export function checkLinks(pagePath: string, pageText: string, fileExists: (filePath: string) => boolean): Problem[] {
   const isWebAddress = (link: string) => /^[a-z]+:/.test(link);
   const pathFromMainFolder = (link: string) => posix.join(posix.dirname(pagePath), link);
@@ -268,7 +298,7 @@ export function checkLinks(pagePath: string, pageText: string, fileExists: (file
   const isInSpecFolder = (image: string) => pathFromMainFolder(image).startsWith(`${SPEC_FOLDER}/`);
   const outsideImages = images.filter(image => !isInSpecFolder(image));
   const missingImages = images.filter(image => isInSpecFolder(image) && !fileExists(pathFromMainFolder(image)));
-  const linkedChapters = findFirstGroups(pageText, /<<([^,>]+)/g);
+  const linkedChapters = findFirstGroups(pageText, /<<(?!PRJ\.)([^,>]+)/g);
   const missingChapters = linkedChapters.filter(chapterName => !pageText.includes(`[#${chapterName}]\n`));
   return [
     ...brokenLinks.map(link => ({ pagePath, message: `broken link: ${link}` })),
@@ -293,6 +323,7 @@ export function checkSpecs(pages: Pages): Problem[] {
       ...checkStartOfPage(pageText),
       ...checkChapters(pageText),
       ...checkSpecHeadings(pageText),
+      ...checkSpecContents(pageText),
       ...(isIndexPage ? checkIndexPage(pageText, topics) : checkTopicPage(pagePath, pageText, topics)),
     ];
     return messages.map(message => ({ pagePath, message }));
@@ -302,6 +333,7 @@ export function checkSpecs(pages: Pages): Problem[] {
     ...specs.flatMap(spec => checkSpec(spec).map(message => ({ pagePath: spec.pagePath, message }))),
     ...checkSpecCodes(pages, specs),
     ...checkParentCodes(pages, specs),
+    ...checkSpecLinks(pages),
     ...checkParentLoops(specs),
     ...checkChapterNames(pages),
     ...checkOverarchingSpecs(specs),
