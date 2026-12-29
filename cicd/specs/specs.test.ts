@@ -185,6 +185,12 @@ test('a link goes to a file and chapter that exist', () => {
   assert.deepEqual(messages, ['broken link: b.adoc', 'link to a missing chapter: other']);
 });
 
+test('an image exists', () => {
+  const pageText = 'image::a.png[A] image:b.png[B] image::https://example.com/c.png[C]';
+  const messages = checkLinks(SAFETY_PATH, pageText, filePath => filePath === `${SPEC_FOLDER}/a.png`).map(problem => problem.message);
+  assert.deepEqual(messages, ['missing image: b.png']);
+});
+
 test('code blocks do not count as text', () => {
   assert.equal(removeCodeBlocks('a\n----\n== B\n----\nc\n'), 'a\n\nc\n');
 });

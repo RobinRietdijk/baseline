@@ -102,8 +102,8 @@ pnpm check-specs
 It only checks the structure of the pages with specs. It finds:
 
 - everything that doesn't follow the format in `documents/spec/README.adoc`, or that the build would leave out or show wrongly
-- broken links between the pages
-- codes that are used twice, don't exist, or belong to another topic
+- broken links between the pages, and images that don't exist
+- codes that are used twice, don't exist, or belong to another topic or project
 - overarching specs that lead back to the same spec
 - an active overarching spec with a spec below it that isn't active
 

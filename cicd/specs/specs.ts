@@ -258,16 +258,19 @@ function checkParentLoops(specs: Spec[]): Problem[] {
   }));
 }
 
-/** Finds links on a page to a file or chapter that does not exist. */
+/** Finds links on a page to a file or chapter that does not exist, and images that do not exist. */
 export function checkLinks(pagePath: string, pageText: string, fileExists: (filePath: string) => boolean): Problem[] {
   const isWebAddress = (link: string) => /^[a-z]+:/.test(link);
   const pathFromMainFolder = (link: string) => posix.join(posix.dirname(pagePath), link);
   const fileLinks = findFirstGroups(pageText, /(?:xref|link):([^[\s]+)\[/g).filter(link => !isWebAddress(link));
   const brokenLinks = fileLinks.filter(link => !fileExists(pathFromMainFolder(link)));
+  const images = findFirstGroups(pageText, /image::?([^:[\s][^[\s]*)\[/g).filter(image => !isWebAddress(image));
+  const missingImages = images.filter(image => !fileExists(pathFromMainFolder(image)));
   const linkedChapters = findFirstGroups(pageText, /<<([^,>]+)/g);
   const missingChapters = linkedChapters.filter(chapterName => !pageText.includes(`[#${chapterName}]\n`));
   return [
     ...brokenLinks.map(link => ({ pagePath, message: `broken link: ${link}` })),
+    ...missingImages.map(image => ({ pagePath, message: `missing image: ${image}` })),
     ...missingChapters.map(chapterName => ({ pagePath, message: `link to a missing chapter: ${chapterName}` })),
   ];
 }

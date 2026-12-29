@@ -44,9 +44,9 @@ export interface Page {
 /** The meaning of each status, by its name in lower case. */
 export type Statuses = Map<string, string>;
 
-/** Loads the AsciiDoc page with the given name, without its extension. */
+/** Loads the AsciiDoc page with the given name, without its extension. Its images are put inside the HTML, so that the web page is one file. */
 function load(name: string) {
-  return loadFile(join(SPEC_FOLDER, `${name}.adoc`), { safe: 'safe' });
+  return loadFile(join(SPEC_FOLDER, `${name}.adoc`), { safe: 'safe', attributes: { 'data-uri': '' } });
 }
 
 /** Returns the value, or stops the build when it is missing in the text. */
