@@ -17,7 +17,7 @@ same pull request.
 | meets a spec, with its test or check done | the status of the spec, and `documents/project/checks.md` for a written check |
 | makes a new version of a part | `documents/project/history.md` |
 | fails, or shows a new risk | `documents/project/lessons.md` |
-| finishes or starts a roadmap item, or changes a decision | `documents/project/roadmap.md`, at most one page |
+| finishes or starts a roadmap item, or changes a decision | `documents/project/roadmap.md`. Keep it short: details go in the issues |
 
 If the change doesn't do what a spec says, correct the change. Never change a spec to make finished work fit.
 

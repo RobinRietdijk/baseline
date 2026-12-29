@@ -23,7 +23,7 @@ the README of the new project, with `PROJECT_NAME`, `OWNER/REPOSITORY` and `PRJ`
 
 # PROJECT_NAME
 
-What the project is, in one or two sentences.
+What the project is, and who it is for.
 
 ## Where to find what
 
