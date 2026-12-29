@@ -7,7 +7,8 @@ name: Pipeline
 run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} on {1}', inputs.job, github.ref_name) || '' }}
 
 on:
-  # Every new or changed pull request. 'edited' is a change of the title or the description: see the job 'rules'.
+  # Every new or changed pull request. 'edited' is a new title, description or base, which can change the result of the check of the names.
+  # All checks then run again. When a run skips them, GitHub blocks the merge, because the required check is missing in the newest run.
   pull_request:
     types: [opened, synchronize, reopened, edited]
   # Every merge to main.
@@ -35,16 +36,8 @@ permissions:
 
 jobs:
   # Finds out once which rules apply. The child pipelines get the result.
-  # After an edit of a pull request, the checks only run again when the check of the names can have another result: with a new title, another
-  # base, or a new description that has or had the text for an exception. Otherwise all jobs are skipped, and the last result still counts.
   rules:
     name: Rules
-    if: >-
-      github.event.action != 'edited' ||
-      github.event.changes.title.from ||
-      github.event.changes.base.ref.from ||
-      github.event.changes.body && contains(github.event.pull_request.body, 'Names not checked:') ||
-      contains(github.event.changes.body.from, 'Names not checked:')
     uses: ./.github/workflows/rules.yml
 
   # Checks whether a pull request can be merged, or runs one of its jobs by hand.
