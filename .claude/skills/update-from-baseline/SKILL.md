@@ -11,9 +11,15 @@ filled in. An update only brings in what changed in the baseline since that vers
 1. `git status` must be clean. Get a new copy of the baseline, outside the repo. It must be complete, so don't use `--depth`:
 
    ```bash
-   baseline=$(mktemp -d)
-   git clone --quiet https://github.com/RobinRietdijk/baseline "$baseline"
-   git -C "$baseline" log --first-parent --format='%h %s%n   %b' <commit in .baseline.json>..HEAD
+   baseline=$(mktemp -d) && git clone --quiet https://github.com/RobinRietdijk/baseline "$baseline" && echo "$baseline"
+   ```
+
+   Write out the path that it prints in every command below, in place of `<copy>`. `<commit>` is the one in `.baseline.json`. Then look at what
+   changed since then. The second command shows new settings and new steps of the setup, which the update itself leaves out:
+
+   ```bash
+   git -C <copy> log --first-parent --format='%h %s%n   %b' <commit>..HEAD
+   git -C <copy> diff <commit>..HEAD -- cicd/setup/ruleset.json .claude/skills/setup-project/
    ```
 
 2. Tell the owner in simple words what is new, and what it changes for this project. Say it when something looks useless or harmful
@@ -22,7 +28,7 @@ filled in. An update only brings in what changed in the baseline since that vers
    the project. It changes the files without a commit, and lists what needs attention:
 
    ```bash
-   node "$baseline/cicd/setup/update-project.ts"
+   node <copy>/cicd/setup/update-project.ts
    ```
 
 4. Solve the conflicts that it lists. The choices of this project win: its names, its specs, its logo and colours, and the parts that it
@@ -32,5 +38,5 @@ filled in. An update only brings in what changed in the baseline since that vers
 6. Run `pnpm install`, `pnpm test`, `pnpm check-specs` and `pnpm build-spec`. When a check became stricter, repair what it finds. A change
    to a spec still needs the owner, as the `docs` skill says.
 7. Commit everything together with `.baseline.json`, and open the pull request. List what was left out or undone, and what the owner must
-   do by hand, such as a new setting on GitHub.
-8. Delete the copy: `rm -rf "$baseline"`.
+   do by hand, such as a new setting on GitHub from the changes in the setup.
+8. Delete the copy: `rm -rf <copy>`.

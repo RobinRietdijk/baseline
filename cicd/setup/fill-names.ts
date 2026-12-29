@@ -35,7 +35,10 @@ console.log(changedFiles.length > 0 ? `${changedFiles.length} files changed` : '
 
 const baselineFolder = mkdtempSync(join(tmpdir(), 'baseline-'));
 runGit(MAIN_FOLDER, 'clone', '--quiet', BASELINE, baselineFolder);
-const commit = findBaselineCommit(MAIN_FOLDER, baselineFolder);
+const { commit, isGuess } = findBaselineCommit(MAIN_FOLDER, baselineFolder);
 rmSync(baselineFolder, { recursive: true, force: true });
 writeRecord(MAIN_FOLDER, { commit, names });
 console.log(`${RECORD_FILE} says that this project was made from version ${commit} of the baseline`);
+if (isGuess) {
+  console.log('WARNING: no version has exactly the files of this project, so this one was chosen by its date. Check it before relying on updates.');
+}

@@ -24,22 +24,30 @@ export function writeRecord(folder: string, record: BaselineRecord): void {
   writeFileSync(join(folder, RECORD_FILE), `${JSON.stringify(record, null, 2)}\n`);
 }
 
+/** A version of the baseline that a project was made from. */
+export interface FoundVersion {
+  commit: string;
+  /** Whether the version was chosen by its date, because no version has the same files. It can then be another one. */
+  isGuess: boolean;
+}
+
 /**
  * Returns the commit of the baseline that a project was made from. Both folders have a repo, and the one with the baseline is up to date.
  * 'Use this template' copies the files but not the history. So the right commit is the one with exactly the files of the first commit
  * of the project. When there is none, it is the newest one from before that first commit.
  */
-export function findBaselineCommit(projectFolder: string, baselineFolder: string): string {
+export function findBaselineCommit(projectFolder: string, baselineFolder: string): FoundVersion {
   const projectCommits = runGit(projectFolder, 'rev-list', 'HEAD').split('\n');
   // A project that was made with 'git clone' has the commits of the baseline itself.
   const sharedCommit = projectCommits.find(commit => tryGit(baselineFolder, 'merge-base', '--is-ancestor', commit, 'HEAD'));
-  if (sharedCommit) return sharedCommit;
+  if (sharedCommit) return { commit: sharedCommit, isGuess: false };
 
   const firstCommit = projectCommits.at(-1) ?? 'HEAD';
   const files = withFilesOf(projectFolder, firstCommit, filesFolder => saveFiles(baselineFolder, filesFolder));
   const versions = runGit(baselineFolder, 'log', '--first-parent', '--format=%H %T').split('\n').map(line => line.split(' '));
   const sameFiles = versions.find(([, versionFiles]) => versionFiles === files)?.[0];
-  if (sameFiles) return sameFiles;
+  if (sameFiles) return { commit: sameFiles, isGuess: false };
   const date = runGit(projectFolder, 'log', '-1', '--format=%cI', firstCommit);
-  return runGit(baselineFolder, 'rev-list', '-1', '--first-parent', `--before=${date}`, 'HEAD') || runGit(baselineFolder, 'rev-parse', 'HEAD');
+  const newestBefore = runGit(baselineFolder, 'rev-list', '-1', '--first-parent', `--before=${date}`, 'HEAD');
+  return { commit: newestBefore || runGit(baselineFolder, 'rev-parse', 'HEAD'), isGuess: true };
 }
