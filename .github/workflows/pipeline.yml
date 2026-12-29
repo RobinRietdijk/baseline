@@ -39,10 +39,8 @@ jobs:
     uses: ./.github/workflows/rules.yml
 
   # Checks whether a pull request can be merged, or runs one of its jobs by hand.
-  # A run by hand has another name, because it only does a part of the checks. With the same name, its result would replace the
-  # required check 'Validate / Result' on the pull request, and could hide a failure.
   validate:
-    name: ${{ github.event_name == 'workflow_dispatch' && 'Manual' || 'Validate' }}
+    name: Validate
     needs: rules
     if: >-
       needs.rules.outputs.on_pull_request == 'true' ||

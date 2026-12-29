@@ -19,7 +19,7 @@ subscription.
 No review appears when you choose `main`, when the branch has no open pull request, when the pull request has merge conflicts, or when
 it comes from a fork. The run then fails, and says why.
 
-The review is a job of the pipeline, and shows up under *Manual*. The required check, `Validate / Result`, doesn't wait for it, so a review that
+The review is a job of the pipeline, and shows up under *Validate*. The required check, `Validate / Result`, doesn't wait for it, so a review that
 fails or is still running never blocks a merge.
 
 ## Set up
