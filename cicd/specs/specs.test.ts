@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { removeCodeBlocks, type Pages } from './repository.ts';
-import { checkLinks, checkSpecs, countSpecs, INDEX_PATH, SPEC_FOLDER } from './specs.ts';
+import { checkLinks, checkSpecs, countSpecs, INDEX_PATH, SPEC_FOLDER, type Problem } from './specs.ts';
 
 const PRODUCT_PATH = `${SPEC_FOLDER}/product.adoc`;
 const SAFETY_PATH = `${SPEC_FOLDER}/safety.adoc`;
@@ -107,31 +107,55 @@ function assertProblem(pagePath: string, oldText: string, newText: string, expec
   );
 }
 
-test('the correct pages have no problems', () => {
+test('correct pages have no problems', () => {
   assert.deepEqual(checkSpecs(createCorrectPages()), []);
+});
+
+test('every spec is counted', () => {
   assert.equal(countSpecs(createCorrectPages()), 2);
 });
 
-test('the build leaves out text that is not in a sub-chapter or a spec', () => {
+test('text before the Document Overview is a problem', () => {
   assertProblem(SAFETY_PATH, '[#document-overview]', 'Text.\n\n[#document-overview]', 'text before the Document Overview');
+});
+
+test('text directly under a chapter heading is a problem', () => {
   assertProblem(SAFETY_PATH, '== Specs\n', '== Specs\n\nText.\n', "text directly under chapter 'Specs'");
 });
 
-test('the Document Overview comes first, and every chapter has a name of its own', () => {
+test('a chapter before the Document Overview is a problem', () => {
   assertProblem(SAFETY_PATH, '[#document-overview]', '[#a]\n== A\n\n=== B\n\n[#document-overview]', 'must be the first chapter');
+});
+
+test('a missing heading in the Document Overview is a problem', () => {
   assertProblem(SAFETY_PATH, '=== Goal of this document', '=== Goal', 'missing heading: === Goal of this document');
+});
+
+test('a chapter without a name is a problem', () => {
   assertProblem(SAFETY_PATH, '[#specs]\n', '', "chapter 'Specs' has no name");
+});
+
+test('a chapter name that is used twice is a problem', () => {
   assertProblem(SAFETY_PATH, '[#specs]', '[#format]\n== Rules\n\n=== A\n\n[#specs]', "the name 'format'");
 });
 
-test('every topic has the title from the table and a goal', () => {
+test('a page without a title is a problem', () => {
   assertProblem(SAFETY_PATH, '= Safety\n', '', 'the first line must be the title');
+});
+
+test('a title that differs from the table is a problem', () => {
   assertProblem(SAFETY_PATH, '= Safety', '= Protection', "the title must be 'Safety'");
+});
+
+test('a topic without a goal is a problem', () => {
   assertProblem(SAFETY_PATH, ':goal: what the product must do\n', '', 'no goal');
 });
 
-test('the heading of a spec has the right level and its code', () => {
+test('a spec without its code in the heading is a problem', () => {
   assertProblem(SAFETY_PATH, '=== PRJ.SAFE.001: Stop', '=== Stop', 'the next line must be');
+});
+
+test('a spec with a heading of the wrong level is a problem', () => {
   assertProblem(SAFETY_PATH, '=== PRJ.SAFE.001', '==== PRJ.SAFE.001', 'must start with ===');
 });
 
@@ -143,35 +167,64 @@ test('the code of a spec starts with the code of the project', () => {
   assert.deepEqual(checkSpecs(pages), [{ pagePath: SAFETY_PATH, message }]);
 });
 
-test('a spec is on the page of its topic, and not in the Document Overview', () => {
+test('a spec with the code of another topic is a problem', () => {
   assertProblem(INDEX_PATH, '`SAFE`', '`MOVE`', 'must look like PRJ.MOVE.001');
+});
+
+test('a spec in the Document Overview is a problem', () => {
   assertProblem(SAFETY_PATH, '[#specs]\n== Specs\n\n', '', 'in the Document Overview is not shown');
+});
+
+test('a spec on the index page is a problem', () => {
   assertProblem(INDEX_PATH, '=== Template', '=== PRJ.PROD.002: Go', 'must be on the page of its topic');
 });
 
-test('every topic has one complete row in the table of the index page', () => {
+test('a page that is not in the table is a problem', () => {
   assertProblem(INDEX_PATH, 'xref:safety.adoc', 'xref:other.adoc', 'not in the table');
+});
+
+test('two links to one page in the Document Overview are a problem', () => {
   assertProblem(INDEX_PATH, '=== Document structure', 'See xref:safety.adoc[Safety].', 'more than one link to safety.adoc');
+});
+
+test('an incomplete row in the table is a problem', () => {
   assertProblem(INDEX_PATH, '| `SAFE`', '| SAFE', 'must have a title, a topic and a code');
 });
 
-test('the index page explains the same statuses as the script accepts, and has no other list like it', () => {
+test('a status with another name on the index page is a problem', () => {
   assertProblem(INDEX_PATH, 'Changed::', 'Modified::', 'must be the statuses');
+});
+
+test('another list like the statuses on the index page is a problem', () => {
   assertProblem(INDEX_PATH, '=== Document structure', 'Product:: A machine.', 'must be the statuses');
 });
 
-test('the status, the dates and the overarching specs of a spec are correct', () => {
+test('an unknown status is a problem', () => {
   assertProblem(SAFETY_PATH, 'status=new', 'status=done', "unknown status 'done'");
+});
+
+test('a revision with a date that does not exist is a problem', () => {
   assertProblem(SAFETY_PATH, 'revision=2026-01-02', 'revision=2026-02-30', 'date 2026-02-30 does not exist');
+});
+
+test('a date that does not exist in the history is a problem', () => {
   assertProblem(SAFETY_PATH, '2026-01-01::', '2026-02-30::', 'date 2026-02-30 does not exist');
+});
+
+test('an overarching spec that does not exist is a problem', () => {
   assertProblem(SAFETY_PATH, 'parents="PRJ.PROD.001"', 'parents="PRJ.PROD.009"', 'PRJ.PROD.009 does not exist');
+});
+
+test('a spec that does not follow the template is a problem', () => {
   assertProblem(SAFETY_PATH, '.History', 'History', 'does not follow the template');
 });
 
-test('overarching specs do not lead back to the same spec', () => {
-  const loopMessage = 'PRJ.SAFE.001: its overarching specs lead back to itself';
-  assertProblem(SAFETY_PATH, 'parents="PRJ.PROD.001"', 'parents="PRJ.SAFE.001"', loopMessage);
-  assertProblem(PRODUCT_PATH, 'parents=""', 'parents="PRJ.SAFE.001"', loopMessage);
+test('a spec that is its own overarching spec is a problem', () => {
+  assertProblem(SAFETY_PATH, 'parents="PRJ.PROD.001"', 'parents="PRJ.SAFE.001"', 'PRJ.SAFE.001: its overarching specs lead back to itself');
+});
+
+test('two specs that are above each other are a problem', () => {
+  assertProblem(PRODUCT_PATH, 'parents=""', 'parents="PRJ.SAFE.001"', 'PRJ.SAFE.001: its overarching specs lead back to itself');
 });
 
 test('a spec can change without a line in its history', () => {
@@ -179,10 +232,29 @@ test('a spec can change without a line in its history', () => {
   assert.deepEqual(checkSpecs(pages), []);
 });
 
-test('a link goes to a file and chapter that exist', () => {
-  const pageText = '[#specs]\n== Specs\n<<specs,Specs>> <<other,Other>> xref:README.adoc[a] xref:b.adoc[b] link:https://example.com[c]';
-  const messages = checkLinks(SAFETY_PATH, pageText, filePath => filePath === INDEX_PATH).map(problem => problem.message);
-  assert.deepEqual(messages, ['broken link: b.adoc', 'link to a missing chapter: other']);
+/** Returns the messages about the links on a page with the given text, when README.adoc is the only file that exists. */
+function checkPageLinks(pageText: string): string[] {
+  return checkLinks(SAFETY_PATH, pageText, filePath => filePath === INDEX_PATH).map(problem => problem.message);
+}
+
+test('a link to a file that exists is not a problem', () => {
+  assert.deepEqual(checkPageLinks('xref:README.adoc[a]'), []);
+});
+
+test('a link to a missing file is a problem', () => {
+  assert.deepEqual(checkPageLinks('xref:b.adoc[b]'), ['broken link: b.adoc']);
+});
+
+test('a link to a web address is not checked', () => {
+  assert.deepEqual(checkPageLinks('link:https://example.com[c]'), []);
+});
+
+test('a link to a chapter on the page is not a problem', () => {
+  assert.deepEqual(checkPageLinks('[#specs]\n== Specs\n<<specs,Specs>>'), []);
+});
+
+test('a link to a missing chapter is a problem', () => {
+  assert.deepEqual(checkPageLinks('[#specs]\n== Specs\n<<other,Other>>'), ['link to a missing chapter: other']);
 });
 
 /** Returns the messages about a page with the given text, when a.png is the only file that exists. */
@@ -218,10 +290,21 @@ test('two specs cannot have the same code', () => {
   assert.deepEqual(checkSpecs(pages), [{ pagePath: SAFETY_PATH, message: 'PRJ.SAFE.001: code is used twice' }]);
 });
 
-test('an overarching spec is only active when the specs below it are active or dropped', () => {
+/** Returns the problems when the overarching spec is active and the spec below it has the given status. */
+function checkBelowActiveSpec(statusBelow: string): Problem[] {
   const pages = replaceOnPage(createCorrectPages(), PRODUCT_PATH, 'status=new', 'status=active');
+  return checkSpecs(replaceOnPage(pages, SAFETY_PATH, 'status=new', `status=${statusBelow}`));
+}
+
+test('an active overarching spec with a new spec below it is a problem', () => {
   const message = "PRJ.PROD.001: can't be active, because PRJ.SAFE.001 is new";
-  assert.deepEqual(checkSpecs(pages), [{ pagePath: PRODUCT_PATH, message }]);
-  assert.deepEqual(checkSpecs(replaceOnPage(pages, SAFETY_PATH, 'status=new', 'status=active')), []);
-  assert.deepEqual(checkSpecs(replaceOnPage(pages, SAFETY_PATH, 'status=new', 'status=dropped')), []);
+  assert.deepEqual(checkBelowActiveSpec('new'), [{ pagePath: PRODUCT_PATH, message }]);
+});
+
+test('an active overarching spec can have an active spec below it', () => {
+  assert.deepEqual(checkBelowActiveSpec('active'), []);
+});
+
+test('an active overarching spec can have a dropped spec below it', () => {
+  assert.deepEqual(checkBelowActiveSpec('dropped'), []);
 });
