@@ -27,7 +27,7 @@ nav .sub { font-weight: 500; }
 nav .group ul { display: none; margin-bottom: 8px; }
 nav .open ul, nav.searching ul { display: block; }
 nav ul a { color: var(--soft); }
-nav ul b { flex: none; width: 92px; font: 600 14px/1.45 "Barlow Semi Condensed", sans-serif; color: var(--ink); }
+nav ul b { flex: none; min-width: 92px; font: 600 14px/1.45 "Barlow Semi Condensed", sans-serif; color: var(--ink); }
 
 .part { margin-bottom: 72px; }
 .chapter + .chapter { margin-top: 56px; }
