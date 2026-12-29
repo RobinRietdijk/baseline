@@ -1,8 +1,14 @@
 /** Finds commands that push to the branch main. */
+import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 
-/** Returns the branch that 'git push' without a branch goes to, for a folder. It is empty when that is not known. */
-export type PushTarget = (folder: string) => string;
+/** What the hook must ask git about the repo in a folder. */
+export interface GitQuestions {
+  /** Returns the branch that 'git push' without a branch goes to. It is empty when that is not known. */
+  findPushTarget: (folder: string) => string;
+  /** Returns whether a branch with this name exists, here or on the remote. */
+  isBranch: (folder: string, name: string) => boolean;
+}
 
 /** What can stand in front of the real command, such as 'sudo', 'timeout 30', 'then' or 'NAME=value'. */
 const BEFORE_COMMAND = /^(?:\w+=.*|sudo|command|exec|env|time|nohup|nice|timeout|if|then|else|elif|while|until|do|!|&|-.*|\d+[smh]?)$/;
@@ -12,14 +18,27 @@ const PUSH_OPTIONS_WITH_VALUE = new Set(['-o', '--push-option', '--repo', '--rec
 /** Options that push every branch, so also main. */
 const PUSH_EVERYTHING = /^--(?:all|branches|mirror)$/;
 
-/** Splits a text of the shell into commands, and each command into words. Text between quotes stays one word. */
+/** A redirect, such as '2>&1' or '>'. The file of the second kind is the next word. */
+const REDIRECT = /(?:\d+|&)?(?:[<>]&(?:\d+|-)|<<<|>>|>\||<>|>&|[<>])/;
+/** A word, of which parts can be between quotes. */
+const WORD = /(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s;|&(){}`"'\\<>])+/;
+/** What separates two commands. */
+const SEPARATOR = /[;|&(){}`\n]/;
+const SHELL_PARTS = new RegExp(`(?<redirect>${REDIRECT.source})|(?<word>${WORD.source})|(?<separator>${SEPARATOR.source})`, 'g');
+
+/** Splits a text of the shell into commands, and each command into words. Text between quotes stays one word, and redirects are left out. */
 function splitCommands(shellText: string): string[][] {
   // The lines of a here-document are text, not commands.
   const text = shellText.replace(/<<-?\s*(['"]?)(\w+)\1(.*)\n[\s\S]*?^\s*\2[ \t]*$/gm, '$3').replace(/\\\r?\n/g, ' ');
   const commands: string[][] = [[]];
-  for (const [part] of text.matchAll(/(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s;|&(){}`"'\\])+|[;|&(){}`\n]/g)) {
-    if (/^[;|&(){}`\n]$/.test(part)) commands.push([]);
-    else commands.at(-1)?.push(part.replace(/"((?:\\.|[^"\\])*)"|'([^']*)'|\\(.)/g, (_, double, single, other) => double ?? single ?? other));
+  let isRedirectFile = false;
+  for (const { groups = {} } of text.matchAll(SHELL_PARTS)) {
+    const { redirect, word } = groups;
+    if (word === undefined && redirect === undefined) commands.push([]);
+    if (word !== undefined && !isRedirectFile) {
+      commands.at(-1)?.push(word.replace(/"((?:\\.|[^"\\])*)"|'([^']*)'|\\(.)/g, (_, double, single, other) => double ?? single ?? other));
+    }
+    isRedirectFile = redirect !== undefined && !/&(?:\d+|-)$/.test(redirect);
   }
   return commands;
 }
@@ -43,7 +62,8 @@ function goesToMain(pushWords: string[], defaultTarget: string): boolean {
   if (options.some(option => PUSH_EVERYTHING.test(option))) return true;
   const hasRemote = !pushWords.some(word => /^--repo(?:=|$)/.test(word));
   const branches = hasRemote ? others.slice(1) : others;
-  if (branches.length === 0) return defaultTarget === 'main';
+  // With --tags and no branch, only the tags are pushed.
+  if (branches.length === 0) return defaultTarget === 'main' && !options.includes('--tags');
   return branches.some(branch => {
     // 'a:b' pushes the branch a to b, and ':' pushes every branch that is on both sides.
     const target = branch.replace(/^\+/, '').split(':').at(-1)?.replace(/^refs\/heads\//, '') ?? '';
@@ -52,28 +72,40 @@ function goesToMain(pushWords: string[], defaultTarget: string): boolean {
   });
 }
 
+/** Returns the folder that a path in the shell means, seen from another folder. */
+function resolveFolder(folder: string, path: string): string {
+  return resolve(folder, path.replace(/^~(?=$|[\\/])/, homedir()));
+}
+
+/** Returns the branch that 'git checkout' or 'git switch' with these words goes to, or an empty text when it only changes files. */
+function findNewBranch(words: string[], isBranch: (name: string) => boolean): string {
+  const name = words.find(word => !word.startsWith('-')) ?? '';
+  const isNew = words.some(word => /^(?:-[bBcC]|--create|--force-create|--orphan)$/.test(word));
+  return !words.includes('--') && (isNew || isBranch(name)) ? name : '';
+}
+
 /**
  * Returns whether a text of the shell has a 'git push' that goes to main. It follows 'cd' and a change of branch in the same text.
  * It only reads the text, so it doesn't see a push inside a script, an alias or a variable.
  */
-export function pushesToMain(shellText: string, startFolder: string, findPushTarget: PushTarget): boolean {
+export function pushesToMain(shellText: string, startFolder: string, git: GitQuestions): boolean {
   let folder = startFolder;
   let newBranch = '';
   for (const words of splitCommands(shellText)) {
     const start = words.findIndex(word => !BEFORE_COMMAND.test(word));
     const [command = '', ...rest] = start < 0 ? [] : words.slice(start);
-    if (command === 'cd' && rest[0]) folder = resolve(folder, rest[0]);
+    if (command === 'cd' && rest[0]) folder = resolveFolder(folder, rest[0]);
     if (!/^(?:.*[\\/])?git(?:\.exe)?$/.test(command)) continue;
 
     const subcommandAt = rest.findIndex((word, i) => !word.startsWith('-') && !GIT_OPTIONS_WITH_VALUE.has(rest[i - 1] ?? ''));
     const gitOptions = rest.slice(0, subcommandAt);
     const [subcommand, ...subcommandWords] = subcommandAt < 0 ? [] : rest.slice(subcommandAt);
     const otherFolder = gitOptions[gitOptions.indexOf('-C') + 1];
-    const gitFolder = gitOptions.includes('-C') && otherFolder ? resolve(folder, otherFolder) : folder;
-    if ((subcommand === 'checkout' || subcommand === 'switch') && !subcommandWords.includes('--')) {
-      newBranch = subcommandWords.find(word => !word.startsWith('-')) ?? newBranch;
+    const gitFolder = gitOptions.includes('-C') && otherFolder ? resolveFolder(folder, otherFolder) : folder;
+    if (subcommand === 'checkout' || subcommand === 'switch') {
+      newBranch = findNewBranch(subcommandWords, name => git.isBranch(gitFolder, name)) || newBranch;
     }
-    if (subcommand === 'push' && goesToMain(subcommandWords, newBranch || findPushTarget(gitFolder))) return true;
+    if (subcommand === 'push' && goesToMain(subcommandWords, newBranch || git.findPushTarget(gitFolder))) return true;
   }
   return false;
 }

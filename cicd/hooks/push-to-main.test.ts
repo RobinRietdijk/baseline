@@ -1,15 +1,19 @@
 /** Tests for push-to-main.ts. */
 import assert from 'node:assert/strict';
+import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { pushesToMain } from './push-to-main.ts';
 
 const REPO = resolve('/work/repo');
-const OTHER_REPO = resolve('/work/other');
+const REPOS_ON_MAIN = [resolve('/work/other'), resolve(homedir(), 'other')];
 
-/** Returns whether the command pushes to main, when the repo is on the given branch and the other repo is on main. */
+/** Returns whether the command pushes to main, when the repo is on the given branch and the other repos are on main. */
 function check(command: string, currentBranch: string): boolean {
-  return pushesToMain(command, REPO, folder => (folder === OTHER_REPO ? 'main' : currentBranch));
+  return pushesToMain(command, REPO, {
+    findPushTarget: folder => (REPOS_ON_MAIN.includes(folder) ? 'main' : currentBranch),
+    isBranch: (_, name) => name === 'main' || name === 'feature/a',
+  });
 }
 
 const STOPPED_ON_A_BRANCH = [
@@ -43,6 +47,10 @@ const STOPPED_ON_A_BRANCH = [
   'git switch main\ngit push',
   'cd ../other && git push',
   'git -C ../other push',
+  'cd ~/other && git push',
+  'git push origin main 2>&1 | tail -5',
+  'git push origin main>push.log',
+  'git push --tags origin main',
 ];
 for (const command of STOPPED_ON_A_BRANCH) {
   test(`on a branch, this pushes to main: ${JSON.stringify(command)}`, () => {
@@ -50,7 +58,21 @@ for (const command of STOPPED_ON_A_BRANCH) {
   });
 }
 
-const STOPPED_ON_MAIN = ['git push', 'git push origin', 'git push origin HEAD', 'git push -u origin @', 'git commit -m "a" && git push'];
+const STOPPED_ON_MAIN = [
+  'git push',
+  'git push origin',
+  'git push origin HEAD',
+  'git push -u origin @',
+  'git commit -m "a" && git push',
+  'git push 2>&1',
+  'git push origin 2>&1 | tail -5',
+  'git push > push.log 2>&1',
+  'git push &> push.log',
+  'git push --follow-tags',
+  'git checkout package.json && git push',
+  'git checkout . && git push',
+  'git checkout -- feature/a && git push',
+];
 for (const command of STOPPED_ON_MAIN) {
   test(`on main, this pushes to main: ${command}`, () => {
     assert.equal(check(command, 'main'), true);
@@ -78,7 +100,15 @@ for (const command of ALLOWED_ON_A_BRANCH) {
   });
 }
 
-const ALLOWED_ON_MAIN = ['git push origin feature/a', 'git checkout -b feature/a && git push -u origin HEAD', 'git switch -c feature/a && git push'];
+const ALLOWED_ON_MAIN = [
+  'git push origin feature/a',
+  'git push origin feature/a > main',
+  'git checkout -b feature/b && git push -u origin HEAD',
+  'git switch -c feature/b && git push',
+  'git checkout feature/a && git push',
+  'git push --tags',
+  'git push origin --tags',
+];
 for (const command of ALLOWED_ON_MAIN) {
   test(`on main, this doesn't push to main: ${command}`, () => {
     assert.equal(check(command, 'main'), false);

@@ -9,6 +9,7 @@ Claude Code starts `protect-main.ts` before every command, as [`.claude/settings
 - `main` by its name in every usual form, such as `git push origin main`, `HEAD:main` and `--delete main`
 - a push of every branch, such as `--all` and `--mirror`
 - a push without a branch, when git would send it to `main`
+- a push of only tags, which is allowed
 - a push behind other commands, such as `git checkout main && git push`
 
 ## What it doesn't stop
@@ -21,3 +22,6 @@ It is a safety net against mistakes, not a lock. The ruleset is the only real lo
 - anything in a folder that isn't trusted in Claude Code, or when Node.js can't start. Claude Code then runs the command without the hook
 
 `push-to-main.test.ts` has all forms that were tried.
+
+A `pre-push` hook of git itself would also see a push inside a script. It isn't used, because Claude would then no longer run the other hooks of the repo, such
+as those of Git LFS. Without those, large files stay behind when Claude pushes.
