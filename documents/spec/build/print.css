@@ -28,7 +28,7 @@ nav a { display: flex; align-items: baseline; }
 .page { flex: 1; display: flex; align-items: baseline; font-style: normal; font-weight: 400; }
 .page::before { content: ""; flex: 1; margin: 0 6pt; border-bottom: 1pt dotted var(--soft); }
 nav .top b { flex: none; width: 16pt; }
-nav ul b { flex: none; width: 82pt; margin-left: 16pt; font: 600 10.5pt "Barlow Semi Condensed"; }
+nav ul b { flex: none; min-width: 82pt; margin-right: 6pt; margin-left: 16pt; font: 600 10.5pt "Barlow Semi Condensed"; }
 
 .part { break-before: page; }
 .intro { margin-bottom: 14pt; }

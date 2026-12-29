@@ -16,7 +16,11 @@ Do the steps in order. Talk about the product, not about files.
 
 ## Continue after an interruption
 
-First look for an open issue about setting up the project: `gh api 'repos/REPO/issues?state=open'`, with the address of the repo for `REPO`.
+First check the repo: `git remote get-url origin` must be the repo of the new project. If it is `RobinRietdijk/baseline`, stop: the owner
+first makes a repo from it at <https://github.com/RobinRietdijk/baseline/generate>, and runs this command there.
+
+Then look for the open issue of the setup: `gh api 'repos/REPO/issues?state=open'`, with the address of the repo for `REPO`. Its title ends
+with `Set up the project`, such as `GH-1: Set up the project`. An issue with another title is not the one.
 
 - **There is one:** the setup was started before. The issue has the confirmed understanding and a list of what is done. Switch to its
   branch, compare the list with the commits, tell the owner where you continue, and go on with the first to-do that isn't ticked.
@@ -24,8 +28,6 @@ First look for an open issue about setting up the project: `gh api 'repos/REPO/i
 
 ## 1. Check the start
 
-- `git remote get-url origin` must be the repo of the new project. If it is `RobinRietdijk/baseline`, stop: the owner first makes a
-  repo from it at <https://github.com/RobinRietdijk/baseline/generate>, and runs this command there.
 - Claude must be able to write to the repo on GitHub: `gh api repos/REPO --jq '{push: .permissions.push, issues: .has_issues, private}'` must show
   `true` for `push` and `issues`. If not, stop, and help the owner to sign in with `gh auth login`, to give Claude access, or to turn on issues.
 - If it shows that the repo isn't private, tell the owner before asking anything about the product: everybody can read the issues,
@@ -78,7 +80,8 @@ Propose these at once, and let the owner correct them:
 Then:
 
 1. Make the issue and the branch with the `git` skill, such as the issue `GH-1: Set up the project` and the branch
-   `feature/GH-1-set-up-project`. All commits below carry that code. The issue has:
+   `feature/GH-1-set-up-project`. Use exactly that title after the code, because a later conversation looks for it. All commits below
+   carry that code. The issue has:
    - the confirmed understanding and the choices from the table
    - every step from here to the end as a to-do: the names, the logo with its colours, the parts to remove, the goal, each round of specs, GitHub, and all of
      step 7, each with enough detail to do it without this page, because step 7 deletes it
