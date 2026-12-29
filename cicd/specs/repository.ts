@@ -43,7 +43,9 @@ export function listFiles(...patterns: string[]): string[] {
  */
 export function findLines(searchText: string, excludedFolders: string[]): FileLine[] {
   const excludedPaths = excludedFolders.map(folderPath => `:(exclude)${folderPath}`);
-  const gitArguments = ['grep', '-z', '-I', '--no-color', '--untracked', '--fixed-strings', '-e', searchText, '--', '.', ...excludedPaths];
+  // The settings of a user can add colours and the numbers of lines and columns.
+  const outputOptions = ['-z', '--no-color', '--no-line-number', '--no-column'];
+  const gitArguments = ['grep', ...outputOptions, '-I', '--untracked', '--fixed-strings', '-e', searchText, '--', '.', ...excludedPaths];
   const { status, stdout, stderr } = spawnSync('git', gitArguments, { cwd: MAIN_FOLDER, encoding: 'utf8', maxBuffer: Infinity });
   // Git gives 1 when it finds nothing, and a higher number after an error.
   if (status !== 0 && status !== 1) throw new Error(`git grep failed: ${stderr}`);

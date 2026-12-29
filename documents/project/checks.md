@@ -10,7 +10,7 @@ This document records the checks that prove that a spec is met, for specs that a
 
 Each check has its own sub-chapter in chapter 2, with the following parts:
 
-- **Specs:** a line that starts with `Proves:`, followed by the codes of the specs. The check of the specs looks for this line.
+- **Specs:** a line of its own that starts with `Proves:`, followed by the codes of the specs. It has no label or bold text, because the check of the specs looks for exactly this form.
 - **Steps:** what was done, in enough detail to repeat it.
 - **Result:** what was observed, the date, and the version of the product.
 

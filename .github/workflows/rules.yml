@@ -61,10 +61,9 @@ on:
 
 # The files that belong to each kind of change, one pattern per line.
 env:
-  # The specs, the build of their document, and everything that is used to check them.
+  # The specs, and everything that is used to build their document.
   SPEC_CHANGES: |-
     documents/spec/
-    cicd/
     .github/workflows/
     package.json
     pnpm-lock.yaml
