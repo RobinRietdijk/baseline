@@ -39,4 +39,7 @@ them from the main folder:
 pnpm install
 pnpm test
 pnpm check-specs
+pnpm spec-progress
 ```
+
+`pnpm spec-progress` prints the percentage of the specs that is met. Dropped specs do not count.

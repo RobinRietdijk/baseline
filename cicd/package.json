@@ -5,6 +5,7 @@
   "engines": { "node": ">=26" },
   "scripts": {
     "check-specs": "tsc && node specs/check.ts",
+    "spec-progress": "tsc && node specs/progress.ts",
     "test": "tsc && node --test"
   },
   "devDependencies": {

@@ -20,7 +20,7 @@ The format of the specs is defined in xref:README.adoc[Specification].
 [id=PRJ.SEC.001,status=new,revision=2026-12-27,parents="PRJ.PROD.001"]
 === PRJ.SEC.001: Access for known users only
 
-The product *must not* show any data to a person who has not signed in.
+The product *must not* show any private data to a person who has not signed in.
 
 This is an example of a spec that contributes to an overarching spec.
 

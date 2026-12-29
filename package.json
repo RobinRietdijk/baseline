@@ -6,6 +6,7 @@
   "scripts": {
     "test": "pnpm --filter cicd test",
     "check-specs": "pnpm --filter cicd check-specs",
+    "spec-progress": "pnpm --filter cicd spec-progress",
     "build-spec": "pnpm --filter spec-build build"
   }
 }
