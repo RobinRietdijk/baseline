@@ -1,9 +1,18 @@
 /** Makes the web pages from the text in the AsciiDoc pages. */
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readdir, readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
 import { type Chapter, type Page, type Spec, type Statuses } from './read.ts';
 
 const BUILD_FOLDER = import.meta.dirname;
+
+/** The types of image that the logo can have, by the end of its file name. */
+const LOGO_TYPES: Record<string, string> = {
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+};
 
 /** A main chapter of a document: one chapter, or a whole topic when the document has all specs. */
 interface Part {
@@ -135,7 +144,18 @@ async function stylesheet(name: string): Promise<string> {
 
 /** Returns the logo as an address that contains the image itself, so that the web page is one file. */
 async function logoAddress(): Promise<string> {
-  return `data:image/svg+xml;base64,${await readFile(join(BUILD_FOLDER, 'logo.svg'), 'base64')}`;
+  const logoFiles = (await readdir(BUILD_FOLDER)).filter(name => name.startsWith('logo.'));
+  const [logoFile = ''] = logoFiles;
+  const type = LOGO_TYPES[extname(logoFile)];
+  if (logoFiles.length !== 1 || !type) {
+    const names = Object.keys(LOGO_TYPES).map(extension => `logo${extension}`).join(', ');
+    throw new Error(`${BUILD_FOLDER} must have one logo, with one of these names: ${names}. Found: ${logoFiles.join(', ') || 'none'}`);
+  }
+  const image = await readFile(join(BUILD_FOLDER, logoFile));
+  if (image.toString('latin1', 0, 30).startsWith('version https://git-lfs')) {
+    throw new Error(`${logoFile} is not downloaded yet. Run 'git lfs pull' first.`);
+  }
+  return `data:${type};base64,${image.toString('base64')}`;
 }
 
 /** Returns the complete web page of a document. */

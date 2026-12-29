@@ -24,7 +24,7 @@ a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 header { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: clamp(32px, 4vw, 56px) max(32px, (100% - 1240px) / 2 + 32px); border-bottom: 8px solid #e8935a; background: #10203a; color: #fff; }
-header img { flex: none; width: clamp(110px, 20vw, 230px); }
+header img { flex: none; width: clamp(110px, 20vw, 230px); max-height: 230px; object-fit: contain; }
 header h1 { margin: 0 0 12px; font-size: clamp(42px, 6vw, 80px); line-height: 1; font-weight: 700; letter-spacing: -.01em; }
 header p { margin: 0 0 8px; font-size: 19px; font-weight: 500; }
 
