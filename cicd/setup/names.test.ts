@@ -56,6 +56,14 @@ for (const repository of ['', 'web-shop', 'https://github.com/a/b', 'a/b/c']) {
   });
 }
 
+test('a repository on GitLab can be in a group inside another group', () => {
+  assert.deepEqual(findMistakes({ ...NAMES, repository: 'company/team/web-shop', host: 'gitlab' }), []);
+});
+
+test('a repository on GitLab needs a group or an account', () => {
+  assertMistake({ repository: 'web-shop', host: 'gitlab' }, 'the repository');
+});
+
 test('the name of the project is filled in', () => {
   assert.equal(fillNames('# PROJECT_NAME', NAMES), '# Web shop');
 });
@@ -70,6 +78,22 @@ test('the repository is filled in', () => {
 
 test('the main package gets the name of the repository', () => {
   assert.equal(fillNames('"name": "baseline-project"', NAMES), '"name": "web-shop"');
+});
+
+test('the main package gets the last part of an address with groups', () => {
+  assert.equal(fillNames('"name": "baseline-project"', { ...NAMES, repository: 'company/team/web-shop' }), '"name": "web-shop"');
+});
+
+test('a project without a host gets the text for GitHub', () => {
+  assert.equal(fillNames('a pull request for GH-43', NAMES), 'a pull request for GH-43');
+});
+
+test('a project on GitLab gets the text for GitLab', () => {
+  assert.equal(fillNames('a pull request for GH-43', { ...NAMES, host: 'gitlab' }), 'a merge request for GL-43');
+});
+
+test('a name of the project that looks like a code of an issue stays the same on GitLab', () => {
+  assert.equal(fillNames('# PROJECT_NAME', { ...NAMES, projectName: 'Motor GH-5', host: 'gitlab' }), '# Motor GH-5');
 });
 
 test('the note about the baseline is removed', () => {

@@ -41,9 +41,9 @@ export function createRepo(files: Files, format = 'sha1'): string {
 }
 
 /** Makes a project with the files, that was made from the current version of the baseline. */
-export function createProject(baselineFolder: string, files: Files): string {
+export function createProject(baselineFolder: string, files: Files, names = NAMES): string {
   const projectFolder = createRepo(files);
-  writeRecord(projectFolder, { commit: runGit(baselineFolder, 'rev-parse', 'HEAD'), names: NAMES });
+  writeRecord(projectFolder, { commit: runGit(baselineFolder, 'rev-parse', 'HEAD'), names });
   commitFiles(projectFolder, {});
   return projectFolder;
 }

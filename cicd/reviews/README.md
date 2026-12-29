@@ -7,21 +7,51 @@ request. It is advice, and never blocks a merge.
 
 ## Use
 
+<!-- github:start -->
 On GitHub, open *Actions*, *Pipeline*, *Run workflow*. Choose the branch of the pull request under *Use workflow from*, and the job
 *Review by Claude*. Doing it again gives a new review. A review never starts by itself, because it uses the limits of the Claude
 subscription.
 
+Claude can start it with the branch of the pull request:
+`gh api repos/OWNER/REPOSITORY/actions/workflows/pipeline.yml/dispatches -f ref=<branch> -f 'inputs[job]=Review by Claude'`
+
+<!-- github:end -->
+<!-- gitlab:start
+Ask Claude to review a pull request, with its number. Doing it again gives a new review. A review never starts by itself, because it uses the limits of
+the Claude subscription. Claude then starts a second Claude, which only knows the repo, with these commands in the main folder of the repo:
+
+```bash
+git status --short   # must print nothing
+git fetch origin
+git switch --detach origin/<branch of the pull request>
+mkdir -p out
+{ cat cicd/reviews/prompt.md; echo; echo "The number of the pull request is <number>."; } | claude --print \
+  --safe-mode --restricted --strict-mcp-config --no-session-persistence --permission-mode dontAsk \
+  --tools "Read,Grep,Glob,Bash" --allowedTools "Bash(glab mr view *),Bash(glab mr diff *),Bash(glab issue view *)" > out/review.md
+git switch -
+```
+
+Read `out/review.md`. When it starts with `REVIEW FAILED:`, there is no review: solve the reason and start again. Otherwise add a first line that says that
+Claude wrote it, because it is posted under the name of the person who is signed in. Then post it:
+`glab mr note create <number> --message "$(cat out/review.md)"`
+
+Only review the pull request of somebody that you trust this way, because the review runs on your own computer.
+
+gitlab:end -->
 - **Fresh eyes:** the reviewer doesn't know the conversation in which the change was made. So it judges the result, not the reasoning
   of the author.
 - **Any format works:** Claude looks for the issue by itself. Without an issue or a description, it says which goal it assumed.
 - **Access:** Claude can read all files of the repo, the pull request, and the issues. It can't change or run anything.
 
+<!-- github:start -->
 No review appears when you choose `main`, when the branch has no open pull request, when the pull request has merge conflicts, or when
 it comes from a fork. The run then fails, and says why.
 
 The review is a job of the pipeline, and shows up under *Validate*. The required check, `Validate / Result`, doesn't wait for it, so a review that
 fails or is still running never blocks a merge.
 
+<!-- github:end -->
+<!-- github:start -->
 ## Set up
 
 1. Run `claude setup-token` on your computer. On GitHub, open *Settings*, *Secrets and variables*, *Actions*, and save the token as a
@@ -29,17 +59,21 @@ fails or is still running never blocks a merge.
    replace it.
 2. Merge the workflows to `main`. GitHub only shows the button *Run workflow* for a workflow that is there.
 
+<!-- github:end -->
 ## Change
 
 | What | Where |
 | --- | --- |
 | The instructions of the reviewer | [`prompt.md`](prompt.md) |
+<!-- github:start -->
 | The model | the top of [`claude-review.yml`](../../.github/workflows/claude-review.yml) |
 | The version of Claude Code | the top of the same file. Renovate proposes [updates](../README.md#update-the-versions) |
+<!-- github:end -->
 | How Claude prepares for a review and handles the findings | [the skill `claude-reviews`](../../.claude/skills/claude-reviews/SKILL.md) |
 
 ## Remove
 
+<!-- github:start -->
 The reviews are optional. Do these steps in one commit, because the pipeline doesn't start when it refers to a file that is gone:
 
 1. Delete `.github/workflows/claude-review.yml`, `.claude/skills/claude-reviews/` and this folder.
@@ -51,3 +85,11 @@ The reviews are optional. Do these steps in one commit, because the pipeline doe
    `git grep -n -i -e claude-review -e cicd/reviews -e "by claude" -e "claude code for" -e "version of claude code" -e "for the reviews" -e CLAUDE_MODEL -e CLAUDE_CODE_OAUTH_TOKEN`
 
 Then delete the secret on GitHub, if it exists.
+<!-- github:end -->
+<!-- gitlab:start
+The reviews are optional. Do these steps in one commit:
+
+1. Delete `.claude/skills/claude-reviews/` and this folder.
+2. Delete every mention that this command still finds:
+   `git grep -n -i -e claude-review -e cicd/reviews -e "by claude"`
+gitlab:end -->

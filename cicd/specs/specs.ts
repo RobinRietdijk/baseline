@@ -111,8 +111,8 @@ function checkSpec(spec: Spec): string[] {
 function checkStartOfPage(pageText: string): string[] {
   const messages: string[] = [];
   if (!/^= \S/.test(pageText)) messages.push('the first line must be the title of the page');
-  const textWithoutGitHubNote = pageText.replace(/^ifdef::.*?^endif::\[\]$/gms, '');
-  const [textBeforeOverview = '', textAfterOverview] = textWithoutGitHubNote.split(OVERVIEW_HEADING);
+  const textWithoutHostNotes = pageText.replace(/^ifdef::.*?^endif::\[\]$/gms, '');
+  const [textBeforeOverview = '', textAfterOverview] = textWithoutHostNotes.split(OVERVIEW_HEADING);
   if (textAfterOverview === undefined || /^==+ /m.test(textBeforeOverview)) {
     messages.push(`the Document Overview must be the first chapter, with the name [#${OVERVIEW_NAME}]`);
   } else if (/^(?!= |:\w+: )\S/m.test(textBeforeOverview)) {

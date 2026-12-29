@@ -1,0 +1,62 @@
+/** Tests for fill-folder.ts, also with the files of the baseline itself. */
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fillFolder, SETUP_FOLDERS } from './fill-folder.ts';
+import { listGitPaths } from './git.ts';
+import { type Host } from './host.ts';
+import { createRepo, NAMES } from './test-repos.ts';
+
+const MAIN_FOLDER = join(import.meta.dirname, '../..');
+/** Places where GitHub is right in every project: the baseline is there, and so are the sources of a font and of packages. */
+const GITHUB_IS_RIGHT = [/github\.com\/RobinRietdijk\/baseline/, /\/LICENSE:/, /^pnpm-lock\.yaml:/];
+
+/** Makes a repo with a template of GitHub and a pipeline, and fills it in for GitLab. */
+function fillSmallProject(): string {
+  const folder = createRepo({
+    '.github/ISSUE_TEMPLATE/bug.md': '---\nname: Bug\n---\n\n## What goes wrong\n',
+    '.github/pull_request_template.md': '## Goal\n',
+    '.github/workflows/pipeline.yml': 'name: Pipeline\n',
+  });
+  fillFolder(folder, { ...NAMES, host: 'gitlab' });
+  return folder;
+}
+
+/** Copies the current files of the baseline, fills them in, and returns all lines with their path in front, except those of the setup. */
+function fillBaseline(host: Host): string[] {
+  const paths = listGitPaths(MAIN_FOLDER, 'ls-files', '-z', '--cached', '--others', '--exclude-standard');
+  const textPaths = paths.filter(path => existsSync(join(MAIN_FOLDER, path)) && !path.endsWith('.woff2'));
+  const folder = createRepo(Object.fromEntries(textPaths.map(path => [path, readFileSync(join(MAIN_FOLDER, path), 'utf8')])));
+  fillFolder(folder, { ...NAMES, host });
+  return listGitPaths(folder, 'ls-files', '-z', '--cached', '--others', '--exclude-standard')
+    .filter(path => existsSync(join(folder, path)) && !SETUP_FOLDERS.some(setupFolder => path.startsWith(setupFolder)))
+    .flatMap(path => readFileSync(join(folder, path), 'utf8').split('\n').map(line => `${path}: ${line}`));
+}
+
+test('GitLab gets the template for a pull request under the name that it fills in by itself', () => {
+  assert.equal(readFileSync(join(fillSmallProject(), '.gitlab/merge_request_templates/Default.md'), 'utf8'), '## Goal\n');
+});
+
+test('GitLab gets a template for issues without the lines that only GitHub understands', () => {
+  assert.equal(readFileSync(join(fillSmallProject(), '.gitlab/issue_templates/bug.md'), 'utf8'), '## What goes wrong\n');
+});
+
+test('GitLab gets nothing of the pipeline of GitHub', () => {
+  assert.equal(existsSync(join(fillSmallProject(), '.github')), false);
+});
+
+test('nothing in a project on GitLab is about GitHub', () => {
+  const wrongLines = fillBaseline('gitlab').filter(line => /github|dependabot|\bgh (?:api|pr|issue|auth)\b|\bpull$|pull request|\bGH-/i.test(line));
+  assert.deepEqual(wrongLines.filter(line => !GITHUB_IS_RIGHT.some(place => place.test(line))), []);
+});
+
+test('nothing in a project on GitHub is about GitLab', () => {
+  assert.deepEqual(fillBaseline('github').filter(line => /gitlab|\bglab\b|merge request|\bGL-/i.test(line)), []);
+});
+
+for (const host of ['github', 'gitlab'] as const) {
+  test(`no mark of a part for one host is left in a project on ${host}`, () => {
+    assert.deepEqual(fillBaseline(host).filter(line => /(?:github|gitlab):(?:start|end)/.test(line)), []);
+  });
+}

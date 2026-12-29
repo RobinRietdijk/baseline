@@ -5,7 +5,7 @@ description: How to ask for and handle the reviews that Claude writes on pull re
 
 # Reviews by Claude
 
-The job *Review by Claude* reviews a pull request with fresh eyes: it knows the repo, but not the conversation behind the
+A review by Claude looks at a pull request with fresh eyes: it knows the repo, but not the conversation behind the
 change. The review is a comment on the pull request. It is advice, and never blocks a merge. How it works, and how to change or remove
 it, is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md).
 
@@ -14,8 +14,7 @@ it, is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md).
 - Write the description as the `git` skill says, under *Pull request*. The reviewer checks the change against its goal.
 - The owner decides when a review runs, because it uses the limits of their subscription. Start one only when the owner asks
   for it. Suggest a review when a change is large or risky.
-- The owner starts it on GitHub, under *Actions*, *Pipeline*, *Run workflow*. To start it yourself, with the branch of the pull request:
-  `gh api repos/OWNER/REPOSITORY/actions/workflows/pipeline.yml/dispatches -f ref=<branch> -f 'inputs[job]=Review by Claude'`
+- How to start one is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md#use).
 
 ## After the review
 

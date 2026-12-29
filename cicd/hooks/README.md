@@ -1,8 +1,15 @@
 # The hook that protects main
 
+<!-- github:start -->
 Every change goes to `main` through a pull request. The ruleset of the repo enforces that, but GitHub refuses a ruleset for a private repo on a free
 account. This hook also works without a ruleset.
 
+<!-- github:end -->
+<!-- gitlab:start
+Every change goes to `main` through a pull request. GitLab enforces that when `main` is protected and nobody is allowed to push to it. This hook also
+stops a push to `main` when that protection is missing, or was turned off.
+
+gitlab:end -->
 Git starts `pre-push` before every push, and tells it which branches will change. So it doesn't matter how the push was written, or whether it is in
 a script. Only the first push of `main` to an empty repo is allowed.
 
@@ -15,7 +22,7 @@ same clone. The other hooks, such as those of Git LFS, keep working.
 
 ## What it doesn't stop
 
-It is a safety net against mistakes, not a lock. The ruleset is the only real lock. The hook doesn't stop:
+It is a safety net against mistakes, not a lock. <!-- github:start -->The ruleset<!-- github:end --><!-- gitlab:start The protection of `main` in GitLab gitlab:end --> is the only real lock. The hook doesn't stop:
 
 - a push with Git 2.53 or older, which cloud sessions can have
 - a push with `--no-verify`
