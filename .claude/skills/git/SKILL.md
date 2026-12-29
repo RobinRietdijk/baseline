@@ -29,18 +29,23 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 - When a generated file belongs in the repo, commit it together with the source or script that makes it, so the two never disagree.
 - In the commit body, say why, with the measurement or test behind the change when there is one.
 
+## Issue
+
+Use the headings of a template in `.github/ISSUE_TEMPLATE/`: `feature.md` for something new or a change, and `bug.md` for something that is
+wrong. GitHub only fills them in on its website. When you make the issue with a command, take the text from the file, without the part between the lines
+with `---`. The issue of the setup of a project has its own list.
+
 ## Pull request
 
 - Before opening or updating it, use the docs skill to bring the documents up to date.
-- Start the description with the goal: what must be true after the merge, and which limits apply. The reviewer checks the change
-  against it, and knows only the pull request, the issue and the files of the repo. So leave nothing out that is only known from a conversation.
-- Say what is not done yet or was solved in another way than the issue asks, and why.
+- Use the headings of `.github/pull_request_template.md` for the description. GitHub only fills them in on its website, so read the file when
+  you use a command. Each heading says what belongs there. Leave out a heading that has nothing to say, and the comments.
+- The reviewer checks the change against the goal, and knows only the pull request, the issue and the files of the repo. So leave
+  nothing out that is only known from a conversation.
 - GitHub links `GH-43` to the issue, but does not close it. Write `Closes #43` when the issue is finished, `Part of #43` when it is not.
 - Keep the issue in step with the pull request. Each time you open the pull request or push to it, edit the issue's
   description: link the pull request, tick the to-dos that are done, and add new findings, decisions or remaining work.
 - End the description with `Roadmap: updated` or `Roadmap: no change`, so the owner sees it was checked.
-- Say what changed, why, and what you ran, with the output.
-- Say what was not tested, and what somebody must do by hand after the merge, such as install, print or order something again.
 - Reviews by Claude: the `claude-reviews` skill says when to ask for one and how to handle it.
 
 ## Stacks
