@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findTopicNames, readPage } from './read.ts';
-import { createSpecText, writePages } from './test-pages.ts';
+import { createSpecText, writePages } from './pages-for-tests.ts';
 
 test('the last block of a spec is its history', async () => {
   const folder = await writePages({ safety: createSpecText('PRJ.SAFE.001', 'The reason.') });

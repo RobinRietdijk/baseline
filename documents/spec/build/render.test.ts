@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readPage } from './read.ts';
 import { renderAllSpecs, renderTopic } from './render.ts';
-import { createSpecText, writePages } from './test-pages.ts';
+import { createSpecText, writePages } from './pages-for-tests.ts';
 
 /** Returns the index page and two topics. The spec about safety links to the one about the product. */
 async function readLinkedPages() {

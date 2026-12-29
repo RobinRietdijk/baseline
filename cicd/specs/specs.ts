@@ -148,14 +148,14 @@ function checkSpecHeadings(pageText: string): string[] {
   return [...messages, ...codesAtWrongLevel.map(specCode => `${specCode}: the heading of a spec must start with ===`)];
 }
 
-/** Finds headings inside a spec and text after its history, which the document shows in the wrong place. */
+/** Finds text after the history of a spec, and headings below its start. The document shows both in the wrong place. */
 function checkSpecContents(pageText: string): string[] {
   const messages: string[] = [];
-  // The text of a spec ends at the next spec, chapter or sub-chapter.
-  const specTexts = pageText.matchAll(/^=== (PRJ\.[^:\s]+).*\n([\s\S]*?)(?=^\[id=|^\[#|^={2,3} |(?![\s\S]))/gm);
+  // The text of a spec ends at the next spec or chapter. A sub-chapter belongs above the first spec.
+  const specTexts = pageText.matchAll(/^=== (PRJ\.[^:\s]+).*\n([\s\S]*?)(?=^\[id=|^(?:\[#.*\]\n)?== |(?![\s\S]))/gm);
   for (const [, specCode, specText = ''] of specTexts) {
-    for (const heading of findFirstGroups(specText, /^={4,} (?!PRJ\.)(.+)/gm)) {
-      messages.push(`${specCode}: the heading '${heading}' inside a spec is shown in the wrong place`);
+    for (const heading of findFirstGroups(specText, /^={3,} (?!PRJ\.)(.+)/gm)) {
+      messages.push(`${specCode}: the heading '${heading}' below the start of a spec is shown in the wrong place. Sub-chapters go above the first spec`);
     }
     const textAfterHistory = specText.split(/^\.History\n\[%collapsible\]\n====\n[\s\S]*?^====$/m)[1] ?? '';
     // The document leaves out lines that start with //, because they are comments.

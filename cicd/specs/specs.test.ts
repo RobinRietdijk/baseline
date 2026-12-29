@@ -256,13 +256,35 @@ test('a comment after the history of a spec is not a problem', () => {
   assert.deepEqual(checkSpecs(pages), []);
 });
 
-test('a sub-chapter after a spec is not a problem', () => {
-  const pages = replaceOnPage(createCorrectPages(), SAFETY_PATH, 'First version\n====\n', 'First version\n====\n\n=== Terms\n\nText.\n');
+test('text after the history is also a problem when an anchor is above it', () => {
+  assertProblem(SAFETY_PATH, 'First version\n====\n', 'First version\n====\n\n[#note]\nA note.\n', 'PRJ.SAFE.001: text after the history');
+});
+
+test('text after the history is also a problem when the description has an anchor', () => {
+  const pages = replaceOnPage(createCorrectPages(), SAFETY_PATH, 'The reason', '[#reason]\nThe reason');
+  const messages = checkSpecs(replaceOnPage(pages, SAFETY_PATH, 'First version\n====\n', 'First version\n====\n\nA note.\n'));
+  assert.deepEqual(messages.map(problem => problem.message), ['PRJ.SAFE.001: text after the history is shown in the wrong place']);
+});
+
+for (const marks of ['===', '====']) {
+  test(`a heading with ${marks} inside a spec is a problem`, () => {
+    assertProblem(SAFETY_PATH, '.History', `${marks} Terms\n\nText.\n\n.History`, "PRJ.SAFE.001: the heading 'Terms' below the start of a spec");
+  });
+}
+
+test('a sub-chapter after a spec is a problem, because the document shows it above the spec', () => {
+  const newText = 'First version\n====\n\n=== Terms\n\nText.\n';
+  assertProblem(SAFETY_PATH, 'First version\n====\n', newText, "PRJ.SAFE.001: the heading 'Terms' below the start of a spec");
+});
+
+test('a sub-chapter above the first spec is not a problem', () => {
+  const pages = replaceOnPage(createCorrectPages(), SAFETY_PATH, '== Specs\n', '== Specs\n\n=== Terms\n\nText.\n');
   assert.deepEqual(checkSpecs(pages), []);
 });
 
-test('a heading inside a spec is a problem', () => {
-  assertProblem(SAFETY_PATH, '.History', '==== Terms\n\nText.\n\n.History', "PRJ.SAFE.001: the heading 'Terms' inside a spec");
+test('a chapter after a spec is not a problem', () => {
+  const newText = 'First version\n====\n\n[#terms]\n== Terms\n\n=== Words\n\nText.\n';
+  assert.deepEqual(checkSpecs(replaceOnPage(createCorrectPages(), SAFETY_PATH, 'First version\n====\n', newText)), []);
 });
 
 /** Returns the messages about the links on a page with the given text, when README.adoc is the only file that exists. */
