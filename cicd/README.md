@@ -10,7 +10,8 @@ because GitHub only looks there.
 ## Start a job by hand
 
 On GitHub, open *Actions*, *Pipeline*, *Run workflow*. Choose the branch under *Use workflow from* and the job from the list. It runs
-once, on the newest version of that branch. *All checks* runs all jobs of *Validate* except the review.
+once, on the newest version of that branch. GitHub refuses a branch that is older than this list: bring it up to date with `main` first.
+*All checks* runs all jobs of *Validate* except the review.
 
 A run by hand shows up as *Manual* on the pull request of that branch. It never counts for the required check `Validate / Result`, so
 it can't block a merge, or hide a check that failed. To repeat a check that counts, open its run and choose *Re-run jobs*.

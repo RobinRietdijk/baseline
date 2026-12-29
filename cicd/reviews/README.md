@@ -46,6 +46,6 @@ The reviews are optional. Do these steps in one commit, because the pipeline doe
 3. In `.github/workflows/pipeline.yml`, delete the parts `permissions` and `secrets` of the job `validate`, with their comment.
 4. In the same file, delete `Review by Claude` from the list of jobs.
 5. Delete every mention that this command still finds:
-   `git grep -n -i -e claude-review -e cicd/reviews -e "reviews\? by claude" -e CLAUDE_CODE_OAUTH_TOKEN`
+   `git grep -n -i -e claude-review -e cicd/reviews -e "by claude" -e CLAUDE_CODE_OAUTH_TOKEN`
 
 Then delete the secret on GitHub, if it exists.
