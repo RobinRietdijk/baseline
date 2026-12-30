@@ -13,6 +13,9 @@ gitlab:end -->
 Git starts `pre-push` before every push, and tells it which branches will change. So it doesn't matter how the push was written, or whether it is in
 a script. Only the first push of `main` to an empty repo is allowed.
 
+A hook of Claude Code that reads the text of a command was tried first, and rejected. The shell can write a push in too many ways: it missed common forms,
+such as a push with a comment or a redirect, and every push inside a script.
+
 Git doesn't take over hooks from a repo by itself. When a session starts in the folder of the repo, Claude Code runs `turn-on.sh`, as
 [`.claude/settings.json`](../../.claude/settings.json) says. It adds the hook to the settings of this clone. From then on, it also stops a push by a person in the
 same clone. The other hooks, such as those of Git LFS, keep working.
