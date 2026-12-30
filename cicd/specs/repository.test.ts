@@ -13,6 +13,10 @@ test('an excluded folder is not searched', () => {
   assert.equal(readFilesWith([UNIQUE_TEXT], ['cicd/specs']).size, 0);
 });
 
+test('an excluded type of file is not searched', () => {
+  assert.equal(readFilesWith([UNIQUE_TEXT], ['*.ts']).size, 0);
+});
+
 test('without a text to search for, no file is found', () => {
   assert.equal(readFilesWith([], []).size, 0);
 });

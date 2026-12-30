@@ -32,13 +32,13 @@ export function listFiles(...patterns: string[]): string[] {
 }
 
 /**
- * Returns the text of every file that contains one of the search texts, except files in the excluded folders. It skips files that are not
- * text, and new files that git ignores. Stops with an error when git can't search.
+ * Returns the text of every file that contains one of the search texts, except files in the excluded places: folders, or
+ * patterns such as '*.md'. It skips files that are not text, and new files that git ignores. Stops with an error when git can't search.
  */
-export function readFilesWith(searchTexts: string[], excludedFolders: string[]): Pages {
+export function readFilesWith(searchTexts: string[], excludedPlaces: string[]): Pages {
   if (searchTexts.length === 0) return new Map();
   const patterns = searchTexts.flatMap(searchText => ['-e', searchText]);
-  const excludedPaths = excludedFolders.map(folderPath => `:(exclude)${folderPath}`);
+  const excludedPaths = excludedPlaces.map(place => `:(exclude)${place}`);
   const gitArguments = ['grep', '-z', '-I', '--files-with-matches', '--untracked', '--fixed-strings', ...patterns, '--', '.', ...excludedPaths];
   const { status, stdout, stderr } = spawnSync('git', gitArguments, { cwd: MAIN_FOLDER, encoding: 'utf8', maxBuffer: Infinity });
   // Git gives 1 when it finds nothing, and a higher number after an error.

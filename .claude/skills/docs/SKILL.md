@@ -99,7 +99,7 @@ Then match the first two colours in `colors.css`, in the same folder, to the new
 
 ## Check
 
-After a change in `documents/spec/`, run this from the main folder, and fix what it reports:
+After a change in `documents/spec/`, in the written checks, or in the tests that name specs, run this from the main folder, and fix what it reports:
 
 ```bash
 pnpm install

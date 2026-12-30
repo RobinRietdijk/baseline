@@ -39,7 +39,7 @@ Every spec needs a test or a written check before it can be *Active*.
   tool in the written check.
 - **Overarching spec:** it needs proof too. When the specs below it cover it completely, a written check that says so is enough.
 - `pnpm check-specs` reports an active spec without proof. It can't see whether the test or check really proves the spec, so read that
-  yourself.
+  yourself. A test that is skipped or switched off proves nothing, but the check still counts it. A mark in a `.md` or `.adoc` file never counts.
 - When a spec changes, or the part that a written check is about, do the check again and update its result.
 - Never change or remove a test or check only to make it pass.
 
@@ -49,9 +49,10 @@ This differs per project, because it depends on the language and the test tool. 
 list is empty, or a part in another language gets its first tests, agree on it with the owner before writing them:
 
 1. Look up what the language and the test tool offer. Propose what is usual there. An annotation, attribute or marker on the test is best,
-   because the test tool can then also show it or select tests with it. Otherwise use the name of the test, or a comment above it.
+   because the test tool can then also show it or select tests with it. Otherwise use the name of the test when that is free text, such as
+   `test('PRJ.SEC.001: ...')`, or a comment above the test. The code must be written exactly as in the spec, so the name of a function can't hold it.
 2. Show the owner one test in the proposed form, and in an alternative when there is a real choice.
-3. After the owner agrees, put the text right before the code in `cicd/specs/test-marks.ts`, and the form with an example here, in place of these steps.
+3. After the owner agrees, put the text right before the code in `cicd/specs/test-marks.ts`, and the form with an example here, above these steps.
 
 ## Before the work is done
 
