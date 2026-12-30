@@ -18,8 +18,6 @@ points are different in a repo that already exists:
   and choose that as the default branch under *Settings*, *Repository*. First look for the old name in workflows, scripts and links, and tell the
   owner what must change with it, also in other services: a workflow with `branches: [master]` stops without an error.
   When the repo already has another branch `main`, ask the owner which of the two the work goes to, before anything is renamed.
-- **There is no pnpm project in the main folder, but there is one of npm or Yarn:** the baseline needs pnpm there. Tell the owner that the repo must
-  move to pnpm, and stop when they don't want that.
 - **A repo on GitLab has a `.gitlab-ci.yml` of its own:** that isn't the pipeline of the baseline. Don't skip "The pipeline" in
   [`gitlab.md`](gitlab.md) because of it: the pipeline of the baseline must be added to it, and its own jobs stay. Leave *Pipelines must succeed* as
   it is.
@@ -50,19 +48,15 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
    node <copy>/cicd/setup/add-to-repo.ts --code SHOP --name "Web shop" --repository my-account/web-shop --host github
    ```
 
-4. Fix what `.gitignore` leaves out. A line such as `build/` also hides `documents/spec/build/`. Add the exception `!/documents/spec/build/` at the
-   end.
+4. Fix what `.gitignore` leaves out. When a line of the project also hides a file of the baseline, add an exception for it at the end, such as
+   `!/documents/`.
 5. Write every file that the script didn't change in the issue, as a to-do of its own. Then commit and push the added files. Leave out a new
    `.gitattributes` until the owner has decided in point 8, and make it a to-do too. The versions of the baseline are only in the copy, so an
    interruption can lose them. A new copy shows them again with `node <copy>/cicd/setup/list-different.ts`. It must be complete, so don't clone it
    with `--depth`. The new `.gitattributes` isn't in that list, but `git -C <copy> show <commit>:.gitattributes` shows it, with the commit in
    `.baseline.json`.
-6. **Only for a project with npm or Yarn in the main folder:** move it to pnpm.
-   - Look for `npm`, `npx`, `yarn` and the name of the lock file in workflows, Dockerfiles, scripts and documents, and change them too. A deployment
-     that only runs on `main` or for a new version otherwise fails after the merge. Tell the owner what must change in other services, such as the one
-     that hosts the product.
-   - Copy the list under `workspaces` in `package.json` to `pnpm-workspace.yaml`, because pnpm doesn't read it there.
-   - Run `pnpm import`, delete the old lock file, and run `pnpm install`.
+6. Let the tools of the project skip `cicd/`, such as its linter, its tests and its workspaces: a pattern such as `**/*.test.ts` also finds the tests
+   of the baseline. The scripts there have packages and commands of their own, so the project keeps its own package manager.
 7. Combine every file in the to-dos with the version of the baseline, and tick it. The text and the choices of the project win:
 
    | File | How |
@@ -71,9 +65,6 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
    | `CLAUDE.md` and `.claude/` | Keep all instructions of the project. Tell the owner about every rule that contradicts one of the baseline, and let them choose |
    | `.gitignore` | Add the lines that are missing |
    | `.gitattributes` | Add the lines that are missing. See the next step for the types in Git LFS |
-   | `package.json` | Keep everything. Add `packageManager` and the scripts. When the project has a script `test`, call the one of the baseline `test:baseline`, and change `pnpm test` to it in `pipeline-validate.yml` and in the texts of the baseline |
-   | `pnpm-workspace.yaml` | Keep the packages of the project, and add those of the baseline |
-   | `pnpm-lock.yaml` | Keep the one of the project, and run `pnpm install` |
    | A folder with other capitals, such as `Documents` | Everything in the baseline expects small letters. Ask the owner to rename it, and then add the files of the baseline to it |
    | Another file | Show the owner both, and propose what to keep |
 
@@ -94,8 +85,9 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
    describe --tags`, limit that to its own tags, such as with `--match 'v*'`.
 10. Remove the parts that the owner doesn't need, as step 4 of the setup says. Write the goal and the logo with it too, but keep what the README
    already says.
-11. Run `pnpm install`, the tests of the baseline, `pnpm check-specs`, `pnpm build-spec`, `git lfs fsck --pointers HEAD` and all checks of the project
-   itself. They must all pass. `git diff --stat --diff-filter=a main` must only show existing files that you changed on purpose.
+11. Run `pnpm -C cicd install`, `pnpm -C cicd test`, `pnpm -C cicd check-specs`, `pnpm -C cicd build-spec`, `git lfs fsck --pointers HEAD` and all
+    checks of the project itself. They must all pass. `git diff --stat --diff-filter=a main` must only show existing files that you changed on
+    purpose.
 
 Open a pull request with only this. The example specs are still in it, and on GitHub the merge publishes them until the next pull request: say so in
 the description. List every existing file that changed, and why.

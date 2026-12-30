@@ -50,8 +50,6 @@ export function fillNames(text: string, names: ProjectNames): string {
     PROJECT_NAME: names.projectName,
     'OWNER/REPOSITORY': names.repository,
   };
-  const packageName = names.repository.split('/').at(-1)?.toLowerCase() ?? '';
   return fitTextToHost(text.replace(BASELINE_NOTE, ''), names.host ?? 'github')
-    .replace('"name": "baseline-project"', () => `"name": "${packageName}"`)
     .replace(PLACEHOLDERS, placeholder => nameOfPlaceholder[placeholder] ?? placeholder);
 }

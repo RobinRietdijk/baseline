@@ -34,14 +34,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The version of pnpm is in package.json.
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          # The version of pnpm is in this file.
+          package_json_file: cicd/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26.15.1
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm -C cicd install --frozen-lockfile
       - name: Check the specs
-        run: pnpm check-specs
+        run: pnpm -C cicd check-specs
 
   # Builds the web page and the PDF with all specs. They are attached to the run, under Artifacts.
   spec-document:
@@ -69,14 +71,16 @@ jobs:
           persist-credentials: false
           # The tests of the spec document use the logo, which can be in Git LFS.
           lfs: true
-      # The version of pnpm is in package.json.
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          # The version of pnpm is in this file.
+          package_json_file: cicd/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26.15.1
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm -C cicd install --frozen-lockfile
       - name: Run the tests
-        run: pnpm test
+        run: pnpm -C cicd test
 
   # Checks that large and binary files are in Git LFS.
   large-files:

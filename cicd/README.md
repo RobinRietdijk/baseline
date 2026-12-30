@@ -13,6 +13,7 @@ gitlab:end -->
 - `specs/`: checks the structure of the pages in [documents/spec](../documents/spec/README.adoc), and whether every active spec has a test or a
   [written check](../documents/project/checks.md). How tests name specs differs per project, and is in `test-marks.ts`. The files that end in `.test.ts`
   test the script itself.
+- `spec-document/`: builds the web page and the PDF with all specs.
 - `hooks/`: the [hook that stops a push to `main`](hooks/README.md). Git starts it on your own computer.
 - `reviews/`: the instructions for the [reviews by Claude](reviews/README.md), which are optional.
 
@@ -76,7 +77,7 @@ Renovate can't update the texts and the model below. Look at them when a new ver
 
 | What | Where |
 | --- | --- |
-| Texts that name the version of Node.js | `git grep -n -e "Node.js [0-9]" -e "or higher"` finds them, and `engines` in every `package.json` |
+| Texts that name the version of Node.js | `git grep -n -e "Node.js [0-9]" -e "or higher"` finds them, and `engines` in [`package.json`](package.json) |
 | The model for the reviews | `CLAUDE_MODEL` in `claude-review.yml` |
 
 <!-- github:end -->
@@ -84,15 +85,16 @@ Renovate can't update the texts and the model below. Look at them when a new ver
 ## Before every pull request
 
 ```bash
-pnpm install
-pnpm check-specs
-pnpm test
+pnpm -C cicd install
+pnpm -C cicd check-specs
+pnpm -C cicd test
 git lfs fsck --pointers HEAD
 git ls-tree -r --long HEAD | awk '$4 > 5000000'
 ```
 
-- The scripts are in TypeScript, and every command of pnpm first checks the types. They need Node.js 26 and pnpm. `pnpm test` also tests
-  the build of the spec document, in `documents/spec/build/`. When the specs or that build changed, also run `pnpm build-spec`, and look at the result.
+- The scripts are in TypeScript, and every command of pnpm first checks the types. Their packages are in this folder, apart from those of the project
+  itself. They need Node.js 26 and pnpm. `pnpm -C cicd test` also tests the build of the spec document, in `cicd/spec-document/`. When the specs or
+  that build changed, also run `pnpm -C cicd build-spec`, and look at the result.
 - `git lfs fsck` finds files of the types in `.gitattributes` that should have gone to Git LFS. The last command must print nothing: it finds other files of
   more than 5 MB, which belong there too.
 
@@ -115,8 +117,8 @@ Before merging a pull request, run the checks above on its branch, and read the 
 
 Two kinds of leaks don't get a pull request right away:
 
-- **A package that only another package uses:** `pnpm audit` shows them. Tick the box of the lock file (*lock file maintenance*) in the issue to get the
-  newest versions of those packages.
+- **A package that only another package uses:** `pnpm -C cicd audit` shows them. Tick the box of the lock file (*lock file maintenance*) in the issue
+  to get the newest versions of those packages.
 - **Node.js:** nothing warns about it. Its fix comes with the small updates of the month. When you hear about a leak, tick the box of its update in the issue.
 
 **Set up.** Nothing happens until the owner does this:
@@ -130,23 +132,24 @@ Two kinds of leaks don't get a pull request right away:
 
 **Without Renovate**, or for what it leaves out, look for new versions when the owner asks for it, and update them in a pull request of their own:
 
-- `pnpm outdated --recursive` shows new versions of the packages. Keep the first number of `@types/node` the same as that of Node.js.
-- `pnpm view pnpm version` shows the latest pnpm. Its version is `packageManager` in the main `package.json`. Run `pnpm install` after a change.
-- The latest LTS version of Node.js is on [nodejs.org](https://nodejs.org). After a new main version, also change `engines` in every `package.json`
+- `pnpm -C cicd outdated` shows new versions of the packages. Keep the first number of `@types/node` the same as that of Node.js.
+- `pnpm -C cicd view pnpm version` shows the latest pnpm. Its version is `packageManager` in [`package.json`](package.json). Run `pnpm -C cicd install` after
+  a change.
+- The latest LTS version of Node.js is on [nodejs.org](https://nodejs.org). After a new main version, also change `engines` in `package.json`
   and the texts that `git grep -n -e "Node.js [0-9]" -e "or higher"` finds.
-- `pnpm audit` finds known leaks in the packages, also in those that other packages use.
+- `pnpm -C cicd audit` finds known leaks in the packages, also in those that other packages use.
 gitlab:end -->
 <!-- github:start -->
 ## Run the scripts yourself
 
-The scripts are in TypeScript, and every command first checks the types. They need Node.js 26 and pnpm. Run
-them from the main folder:
+The scripts are in TypeScript, and every command first checks the types. They need Node.js 26 and pnpm. All
+commands and packages are in this folder, apart from those of the project itself. Run them from the main folder:
 
 ```bash
-pnpm install
-pnpm test
-pnpm check-specs
+pnpm -C cicd install
+pnpm -C cicd test
+pnpm -C cicd check-specs
 ```
 
-`pnpm test` also tests the build of the spec document, in `documents/spec/build/`.
+`pnpm -C cicd test` also tests the build of the spec document, in `cicd/spec-document/`.
 <!-- github:end -->

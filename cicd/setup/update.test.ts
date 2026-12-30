@@ -81,7 +81,7 @@ test('a file that the project deleted stays away', () => {
   rmSync(join(project, 'part/a.md'));
   commitFiles(project, {});
   commitFiles(baseline, { 'part/a.md': 'b\n' });
-  assert.deepEqual(updateProject(project, baseline), { hasNews: true, skipped: ['part/a.md'], conflicts: [] });
+  assert.deepEqual(updateProject(project, baseline), { hasNews: true, skipped: ['part/a.md'], conflicts: [], oldPnpmFiles: [] });
   assert.equal(existsSync(join(project, 'part/a.md')), false);
 });
 
@@ -89,6 +89,39 @@ test('a change in the same place is a conflict', () => {
   const { baseline, project } = createBoth(PROJECT_RULES.replace('five', '5'));
   commitFiles(baseline, { 'rules.md': RULES.replace('five', 'FIVE') });
   assert.deepEqual(updateProject(project, baseline).conflicts, ['rules.md']);
+});
+
+test('the logo of the project moves along when the baseline moves its folder', () => {
+  const folders = { old: 'documents/spec/build', new: 'cicd/spec-document' };
+  const styles = { 'a.css': 'a\nb\nc\n', 'b.css': 'd\ne\nf\n' };
+  const filesIn = (folder: string, files: Record<string, string>) => Object.fromEntries(Object.entries(files).map(([name, text]) => [`${folder}/${name}`, text]));
+  const baseline = createRepo(filesIn(folders.old, { ...styles, 'logo.svg': 'example\n' }));
+  const project = createProject(baseline, filesIn(folders.old, { ...styles, 'logo.svg': 'own\n' }));
+  rmSync(join(baseline, folders.old), { recursive: true });
+  commitFiles(baseline, filesIn(folders.new, { ...styles, 'logo.svg': 'example\n' }));
+  assert.deepEqual(updateProject(project, baseline).conflicts, []);
+  assert.equal(read(project, `${folders.new}/logo.svg`), 'own\n');
+});
+
+/** Updates a project that has a package of its own, to a baseline that moved the files of pnpm to cicd/. */
+function updateWithOwnPackage(): { project: string; oldPnpmFiles: string[] } {
+  const baseline = createRepo({ 'pnpm-workspace.yaml': 'packages:\n  - cicd\n' });
+  const project = createProject(baseline, { 'pnpm-workspace.yaml': 'packages:\n  - cicd\n  - app\n' });
+  rmSync(join(baseline, 'pnpm-workspace.yaml'));
+  commitFiles(baseline, { 'cicd/pnpm-workspace.yaml': 'packages:\n  - cicd\n' });
+  return { project, oldPnpmFiles: updateProject(project, baseline).oldPnpmFiles };
+}
+
+test('the files of pnpm of the project stay when the baseline moves its own', () => {
+  assert.equal(read(updateWithOwnPackage().project, 'pnpm-workspace.yaml'), 'packages:\n  - cicd\n  - app\n');
+});
+
+test('the files of pnpm of the baseline arrive in their new place without those of the project', () => {
+  assert.equal(read(updateWithOwnPackage().project, 'cicd/pnpm-workspace.yaml'), 'packages:\n  - cicd\n');
+});
+
+test('the files of pnpm that the baseline moved are listed', () => {
+  assert.deepEqual(updateWithOwnPackage().oldPnpmFiles, ['pnpm-workspace.yaml']);
 });
 
 test('the specs of the project stay when the example in the baseline changes', () => {
