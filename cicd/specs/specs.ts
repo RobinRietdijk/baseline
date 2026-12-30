@@ -158,12 +158,25 @@ function checkSpecHeadings(pageText: string): string[] {
   return [...messages, ...codesAtWrongLevel.map(specCode => `${specCode}: the heading of a spec must start with ===`)];
 }
 
+/** Finds a demand that ends with a colon but has no list below it, and a list of a demand without a description after it. */
+function checkListInDemand(specText: string): string[] {
+  const [demand = '', ...blocksBelow] = specText.trim().split(/\n{2,}/);
+  // The colon can be inside bold or italic text.
+  if (!/:[*_]*$/.test(demand)) return [];
+  const isPartOfList = (block: string) => /^\s*(?:[*-]+|\.+|\d+\.) \S|^\S.*:: ?/.test(block);
+  const [blockBelow = ''] = blocksBelow;
+  if (!isPartOfList(blockBelow)) return ['a demand that ends with a colon must have a list below it'];
+  const blockAfterList = blocksBelow.find(block => !isPartOfList(block)) ?? '';
+  return blockAfterList.startsWith('.History') ? ['there is no description below the list of the demand'] : [];
+}
+
 /** Finds text after the history of a spec, and headings below its start. The document shows both in the wrong place. */
 function checkSpecContents(pageText: string): string[] {
   const messages: string[] = [];
   // The text of a spec ends at the next spec or chapter. A sub-chapter belongs above the first spec.
   const specTexts = pageText.matchAll(/^=== (PRJ\.[^:\s]+).*\n([\s\S]*?)(?=^\[id=|^(?:\[#.*\]\n)?== |(?![\s\S]))/gm);
   for (const [, specCode, specText = ''] of specTexts) {
+    messages.push(...checkListInDemand(specText).map(message => `${specCode}: ${message}`));
     for (const heading of findFirstGroups(specText, /^={3,} (?!PRJ\.)(.+)/gm)) {
       messages.push(`${specCode}: the heading '${heading}' below the start of a spec is shown in the wrong place. Sub-chapters go above the first spec`);
     }

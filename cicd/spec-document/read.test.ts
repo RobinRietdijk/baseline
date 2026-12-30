@@ -26,7 +26,7 @@ test('a list that belongs to the demand is not in the description', async () => 
   assert.doesNotMatch((await readSpecWithDemand(DEMAND_WITH_LIST)).description, /a tank/);
 });
 
-test('the description starts after the list of the demand', async () => {
+test('text after the list of the demand stays in the description', async () => {
   assert.match((await readSpecWithDemand(DEMAND_WITH_LIST)).description, /The reason/);
 });
 
