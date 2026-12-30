@@ -1,2 +1,7 @@
 out/
 node_modules/
+
+# Passwords and keys. An example without real values can be committed.
+.env
+.env.*
+!.env.example
