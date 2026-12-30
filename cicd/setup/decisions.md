@@ -31,6 +31,7 @@ When the owner makes a new decision about the baseline, add it here in the pull 
 
 - Nothing checks the codes of issues, such as `GH-43`. They are an agreement, and a tiny fix needs no issue.
 - How tests name the specs differs per project, because languages differ. An annotation is best. A spec that no test can prove gets a written check.
+- A topic can have a page without specs, because a planned topic is normal while the specs grow.
 - Every test covers one thing, so that a failure shows what is wrong.
 
 ## Pipeline and reviews
