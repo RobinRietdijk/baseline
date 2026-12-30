@@ -137,6 +137,19 @@ function partSection(part: Part, number: number, allSpecs: Spec[], specAddress: 
   </section>`;
 }
 
+/** The symbols that Asciidoctor writes as a code with a name. It writes all others as a number, such as &#8217;. */
+const SYMBOLS: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"' };
+
+/** Returns the text of a piece of HTML as a string for a stylesheet, which shows the codes of HTML as they are. */
+function toCssString(html: string): string {
+  const text = html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#(\d+);/g, (_, number) => String.fromCodePoint(Number(number)))
+    .replace(/&\w+;/g, code => SYMBOLS[code] ?? code);
+  // These symbols can end the string or the stylesheet.
+  return `"${text.replace(/[\\"<]/g, symbol => `\\${symbol.charCodeAt(0).toString(16)} `)}"`;
+}
+
 /** Reads a stylesheet and puts its fonts inside it, so that the web page is one file. */
 async function stylesheet(name: string): Promise<string> {
   let css = await readFile(join(BUILD_FOLDER, name), 'utf8');
@@ -179,7 +192,7 @@ async function renderDocument(content: DocumentContent, allSpecs: Spec[]): Promi
 <style>${await stylesheet('colors.css')}</style>
 <style media="screen">${await stylesheet('screen.css')}</style>
 <style media="print">${await stylesheet('print.css')}
-@page { @bottom-left { content: "${content.label}: ${content.title}"; } }</style>
+@page { @bottom-left { content: ${toCssString(`${content.label}: ${content.title}`)}; } }</style>
 </head>
 <body>
 <header>
