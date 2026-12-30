@@ -104,6 +104,17 @@ Git LFS keeps large and binary files out of the normal history. The types are in
 - A file with only a few lines that start with `version https://git-lfs` isn't damaged, but not downloaded yet: run `git lfs pull`.
 - A file that is already in the history without LFS stays there. Moving it rewrites the history, so ask the owner first.
 
+## Secrets
+
+A secret is everything that gives access, such as a password, a key, a token or a certificate with its private key.
+
+- Never put a secret in a file that Git keeps, a commit, an issue, a pull request or the output of a check. Also not for a moment: the history keeps it.
+- Keep it outside the repo, or in a file that Git ignores, such as `.env`. The pipeline gets it from the settings of the website. When people need to know
+  which ones there are, commit a `.env.example` with only the names.
+- Before committing, look at `git diff --cached` for secrets. Add a new kind of file with secrets to `.gitignore` before making the file.
+- **When one was committed or posted:** tell the owner right away, and don't repeat the secret. It must be replaced where it was made, also when the
+  commit is only on a branch or was removed again. If it wasn't pushed yet, take it out of the commit before pushing.
+
 ## Merge
 
 - The owner merges. Claude may merge its own pull request only when it is trivial.
@@ -115,6 +126,10 @@ Git LFS keeps large and binary files out of the normal history. The types are in
 - Before merging, bring the branch up to date with `main` (a stack with a rebase, see Stacks) and resolve every review conversation.
 - If a rule of the repo blocks a merge or push, stop and tell the owner what blocks it. Never work around it.
 - Delete the branch after the merge, unless that already happened.
+- Also delete the branch of a pull request that is closed without a merge, because nothing else does. Keep it when the owner wants to continue with
+  it, when another open pull request starts from it, or when it has commits that the pull request doesn't show. The closed pull request keeps
+  its commits, so the branch can come back.
+- When Claude isn't allowed to delete a branch, give the owner its name and the link to the list of branches.
 
 ## Version tags
 
@@ -131,4 +146,5 @@ Git LFS keeps large and binary files out of the normal history. The types are in
 ## Never without the owner's explicit OK
 
 - Force-push, except to rebase the branches of your own open stack. Never rewrite history that is already on `main`.
-- Delete unmerged work, or move or delete a tag.
+- Delete unmerged work, except the branch of a closed pull request, as described under Merge.
+- Move or delete a tag.

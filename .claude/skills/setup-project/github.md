@@ -11,6 +11,11 @@
 `gh api repos/REPO --jq '{push: .permissions.push, issues: .has_issues, private}'` must show `true` for `push` and `issues`. If not, stop, and
 help the owner to sign in with `gh auth login`, to give Claude access, or to turn on issues. The repo is private when `private` is `true`.
 
+## The text of a license
+
+`gh api licenses` lists the common ones, and `gh api licenses/mit --jq .body` shows the text of one. For another license, such as one of Creative Commons, use the
+text on its own website.
+
 ## Set up the repo
 
 1. **Rules for `main`:** nobody can push to it. A change needs a pull request with resolved conversations and a passed

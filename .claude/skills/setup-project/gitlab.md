@@ -44,6 +44,11 @@ git switch -c feature/GL-1-set-up-project
 
 Use the number that the first command shows. After `fill-names.ts`, read the `git` skill again, because it has changed.
 
+## The text of a license
+
+`glab api templates/licenses` lists the common ones, and `glab api templates/licenses/mit --jq .content` shows the text of one. For another license, such as one
+of Creative Commons, use the text on its own website.
+
 ## Set up the repo
 
 1. **Rules for `main`:** nobody can push to it. A change needs a merge request with resolved conversations, and is merged with a merge commit. GitLab

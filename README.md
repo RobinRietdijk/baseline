@@ -22,6 +22,8 @@ Everything below is the README of the new project, with `PROJECT_NAME`, `OWNER/R
 between `github:start` and `github:end` are for a project on GitHub, and those with `gitlab` for one on GitLab. The setup keeps the right ones. The
 skills have no such parts: what they need to know about the website is in `.claude/skills/git/platform.md`, or `platform-gitlab.md` for GitLab.
 
+The choices of the owner about the baseline itself are in [`cicd/setup/decisions.md`](cicd/setup/decisions.md). A new project doesn't get them.
+
 ## A new repo on GitHub
 
 Use [Use this template](https://github.com/RobinRietdijk/baseline/generate). Don't include other branches, and call the main branch `main`.
