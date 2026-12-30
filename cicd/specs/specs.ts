@@ -158,15 +158,30 @@ function checkSpecHeadings(pageText: string): string[] {
   return [...messages, ...codesAtWrongLevel.map(specCode => `${specCode}: the heading of a spec must start with ===`)];
 }
 
+/** Returns whether a part of the text of a spec is an item of a list. */
+function isListItem(block: string): boolean {
+  return /^\s*(?:[*-]+|\.+|\d+\.) \S|^\S.*:: ?/.test(block);
+}
+
+/** Finds a demand that is on more than one line, and a demand without *must* or *must not*, also in the list that is a part of it. */
+function checkDemand(specText: string): string[] {
+  const [demand = '', ...blocksBelow] = specText.trim().split(/\n{2,}/);
+  const messages: string[] = [];
+  if (demand.includes('\n')) messages.push('the demand must be on one line, with an empty line below it');
+  const endOfList = blocksBelow.findIndex(block => !isListItem(block));
+  const demandWithList = [demand, ...blocksBelow.slice(0, endOfList)].join('\n');
+  if (!/\*must(?: not)?\*/i.test(demandWithList)) messages.push('the demand must have the word *must* or *must not*, between stars');
+  return messages;
+}
+
 /** Finds a demand that ends with a colon but has no list below it, and a list of a demand without a description after it. */
 function checkListInDemand(specText: string): string[] {
   const [demand = '', ...blocksBelow] = specText.trim().split(/\n{2,}/);
   // The colon can be inside bold or italic text.
   if (!/:[*_]*$/.test(demand)) return [];
-  const isPartOfList = (block: string) => /^\s*(?:[*-]+|\.+|\d+\.) \S|^\S.*:: ?/.test(block);
   const [blockBelow = ''] = blocksBelow;
-  if (!isPartOfList(blockBelow)) return ['a demand that ends with a colon must have a list below it'];
-  const blockAfterList = blocksBelow.find(block => !isPartOfList(block)) ?? '';
+  if (!isListItem(blockBelow)) return ['a demand that ends with a colon must have a list below it'];
+  const blockAfterList = blocksBelow.find(block => !isListItem(block)) ?? '';
   return blockAfterList.startsWith('.History') ? ['there is no description below the list of the demand'] : [];
 }
 
@@ -176,7 +191,7 @@ function checkSpecContents(pageText: string): string[] {
   // The text of a spec ends at the next spec or chapter. A sub-chapter belongs above the first spec.
   const specTexts = pageText.matchAll(/^=== (PRJ\.[^:\s]+).*\n([\s\S]*?)(?=^\[id=|^(?:\[#.*\]\n)?== |(?![\s\S]))/gm);
   for (const [, specCode, specText = ''] of specTexts) {
-    messages.push(...checkListInDemand(specText).map(message => `${specCode}: ${message}`));
+    messages.push(...[...checkDemand(specText), ...checkListInDemand(specText)].map(message => `${specCode}: ${message}`));
     for (const heading of findFirstGroups(specText, /^={3,} (?!PRJ\.)(.+)/gm)) {
       messages.push(`${specCode}: the heading '${heading}' below the start of a spec is shown in the wrong place. Sub-chapters go above the first spec`);
     }
@@ -315,19 +330,21 @@ function checkParentLoops(specs: Spec[]): Problem[] {
   }));
 }
 
-/** Finds links on a page to a file or chapter that does not exist, and images that the build cannot show. Links to specs are not checked. */
+/** Finds links to a file or chapter that does not exist, and links and images that do not work in the built document. Links to specs are not checked. */
 export function checkLinks(pagePath: string, pageText: string, fileExists: (filePath: string) => boolean): Problem[] {
   const isWebAddress = (link: string) => /^[a-z]+:/.test(link);
   const pathFromMainFolder = (link: string) => posix.join(posix.dirname(pagePath), link);
   const fileLinks = findFirstGroups(pageText, /(?:xref|link):([^[\s]+)\[/g).filter(link => !isWebAddress(link));
-  const brokenLinks = fileLinks.filter(link => !fileExists(pathFromMainFolder(link)));
+  const isInSpecFolder = (link: string) => pathFromMainFolder(link).startsWith(`${SPEC_FOLDER}/`);
+  const outsideLinks = fileLinks.filter(link => !isInSpecFolder(link));
+  const brokenLinks = fileLinks.filter(link => isInSpecFolder(link) && !fileExists(pathFromMainFolder(link)));
   const images = findFirstGroups(pageText, /image::?([^:[\s](?:[^[\n]*[^[\s])?)\[/g).filter(image => !isWebAddress(image));
-  const isInSpecFolder = (image: string) => pathFromMainFolder(image).startsWith(`${SPEC_FOLDER}/`);
   const outsideImages = images.filter(image => !isInSpecFolder(image));
   const missingImages = images.filter(image => isInSpecFolder(image) && !fileExists(pathFromMainFolder(image)));
   const linkedChapters = findFirstGroups(pageText, /<<(?!PRJ\.)([^,>]+)/g);
   const missingChapters = linkedChapters.filter(chapterName => !pageText.includes(`[#${chapterName}]\n`));
   return [
+    ...outsideLinks.map(link => ({ pagePath, message: `link to a file outside ${SPEC_FOLDER}, which does not work in the document: ${link}` })),
     ...brokenLinks.map(link => ({ pagePath, message: `broken link: ${link}` })),
     ...outsideImages.map(image => ({ pagePath, message: `image outside ${SPEC_FOLDER}, which the build cannot read: ${image}` })),
     ...missingImages.map(image => ({ pagePath, message: `missing image: ${image}` })),

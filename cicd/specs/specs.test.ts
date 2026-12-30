@@ -296,6 +296,28 @@ test('text after the history is also a problem when the description has an ancho
   assert.deepEqual(messages.map(problem => problem.message), ['PRJ.SAFE.001: text after the history is shown in the wrong place']);
 });
 
+test('a demand without must is a problem', () => {
+  assertProblem(SAFETY_PATH, 'The product *must* stop.', 'The product stops.', 'PRJ.SAFE.001: the demand must have the word *must* or *must not*');
+});
+
+test('a demand with must not is not a problem', () => {
+  assert.deepEqual(checkSpecs(replaceOnPage(createCorrectPages(), SAFETY_PATH, 'The product *must* stop.', 'The product *must not* stop.')), []);
+});
+
+test('a demand with must in its list is not a problem', () => {
+  const newText = 'When a person comes close:\n\n* the product *must* stop\n\nThe reason';
+  assert.deepEqual(checkSpecs(replaceOnPage(createCorrectPages(), SAFETY_PATH, 'The product *must* stop.\n\nThe reason', newText)), []);
+});
+
+test('a demand with must only in its description is a problem', () => {
+  const newText = 'The product stops.\n\nIt *must* be safe.';
+  assertProblem(SAFETY_PATH, 'The product *must* stop.\n\nThe reason for the spec.', newText, 'PRJ.SAFE.001: the demand must have the word');
+});
+
+test('a demand on more than one line is a problem', () => {
+  assertProblem(SAFETY_PATH, 'The product *must* stop.', 'The product *must*\nstop.', 'PRJ.SAFE.001: the demand must be on one line');
+});
+
 /** The demand and the description of the spec about safety, as they are in the correct pages. */
 const DEMAND_AND_REASON = 'The product *must* stop.\n\nThe reason for the spec.';
 
@@ -345,6 +367,11 @@ test('a link to a file that exists is not a problem', () => {
 
 test('a link to a missing file is a problem', () => {
   assert.deepEqual(checkPageLinks('xref:b.adoc[b]'), ['broken link: b.adoc']);
+});
+
+test('a link to a file outside the folder of the specs is a problem', () => {
+  const message = 'link to a file outside documents/spec, which does not work in the document: ../project/roadmap.md';
+  assert.deepEqual(checkPageLinks('link:../project/roadmap.md[c]'), [message]);
 });
 
 test('a link to a web address is not checked', () => {
