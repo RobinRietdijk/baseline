@@ -14,6 +14,8 @@ export type Host = (typeof HOSTS)[number];
  * Both also work inside a line, such as in a table.
  */
 const HOST_PART = /<!-- (github|gitlab):start(?: -->)?(\n| ?)([\s\S]*?)(?:<!--)? ?\1:end -->(\n?)/g;
+/** The same in the settings of Renovate, for whole lines after `// github:start`. */
+const HOST_PART_IN_JSON5 = /^ *\/\/ (github|gitlab):start\n([\s\S]*?)^ *\/\/ \1:end\n/gm;
 /** The same in AsciiDoc, which has its own way to show a part on only one host. */
 const HOST_PART_IN_ASCIIDOC = /^ifdef::env-(github|gitlab)\[\]\n[\s\S]*?^endif::\[\]\n\n?/gm;
 /** A line in the layout in the main README about a folder that only exists on GitHub. */
@@ -33,6 +35,7 @@ export function fitTextToHost(text: string, host: Host): string {
       const isWholeLine = lineBreak === '\n';
       return (partHost === host ? part : '') + (isWholeLine ? '' : lineEnd);
     })
+    .replace(HOST_PART_IN_JSON5, (_, partHost, part) => (partHost === host ? part : ''))
     .replace(HOST_PART_IN_ASCIIDOC, (part, partHost) => (partHost === host ? part : ''));
   if (host === 'github') return ownText;
   return WORDS_ON_GITLAB.reduce(

@@ -105,13 +105,19 @@ them. The settings are in [`renovate.json5`](../renovate.json5).
 | --- | --- |
 | The fix of a leak that [osv.dev](https://osv.dev) knows, in a package that the project uses itself | right away, in a pull request of its own |
 | Small updates | on the first day of the month, together in one pull request, and only versions that are at least a week old |
-| Packages that other packages use | on the same day, in a second pull request. Renovate can't combine the two |
+| Packages that other packages use | on the same day, in a second pull request. Renovate can't combine the two. The versions in it are at least a day old, which is the rule of pnpm |
 | A new main version, which can break something | only after the owner ticks its box in the issue *Updates of versions* |
 
 That issue lists everything that waits, and a box in it starts an update without waiting. Without new versions there are no pull requests.
 Its pull requests have no issue or code. Their branches start with `feature/renovate-`, and Renovate manages every branch with that name.
 
 Before merging a pull request, run the checks above on its branch, and read the notes in its description. Nothing runs the checks for it.
+
+Two kinds of leaks don't get a pull request right away:
+
+- **A package that only another package uses:** `pnpm audit` shows them. Tick the box of the lock file (*lock file maintenance*) in the issue to get the
+  newest versions of those packages.
+- **Node.js:** nothing warns about it. Its fix comes with the small updates of the month. When you hear about a leak, tick the box of its update in the issue.
 
 **Set up.** Nothing happens until the owner does this:
 

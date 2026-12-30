@@ -14,9 +14,12 @@
   // Bring a branch up to date only when that is needed, because every time runs all checks.
   rebaseWhen: 'conflicted',
 
-  // Leaks in packages: right away, each in its own pull request. The warnings come from GitHub and from osv.dev, which don't cover Node.js
-  // and the actions. The rules above don't apply to these pull requests.
+  // Leaks in packages: right away, each in its own pull request. The warnings come from osv.dev, which doesn't cover Node.js.
+  // The rules above don't apply to these pull requests.
+  // github:start
+  // The warnings of GitHub count too. Neither of the two covers the actions.
   vulnerabilityAlerts: { enabled: true },
+  // github:end
   osvVulnerabilityAlerts: true,
 
   // Refresh the packages that other packages use. Renovate can't put this in the same pull request as the monthly updates.
@@ -49,6 +52,7 @@
       groupName: 'Node.js',
     },
   ],
+  // github:start
 
   customManagers: [
     {
@@ -60,4 +64,5 @@
       datasourceTemplate: 'npm',
     },
   ],
+  // github:end
 }

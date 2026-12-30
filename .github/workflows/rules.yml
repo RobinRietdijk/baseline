@@ -78,6 +78,7 @@ env:
     package.json
     pnpm-lock.yaml
     pnpm-workspace.yaml
+    renovate.json5
 
 jobs:
   # Compares a pull request with main, for the rules about changed files.
