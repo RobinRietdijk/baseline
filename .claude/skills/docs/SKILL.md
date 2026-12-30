@@ -68,7 +68,7 @@ before the work on it starts.
 
 When a spec is met, only its status changes to *Active*. The revision and the history stay the same.
 
-A new topic gets its own `.adoc` page. Copy the start of an existing page, and add the page to the table in
+A new topic gets its own `.adoc` page, together with its first spec. Copy the start of an existing page, and add the page to the table in
 `documents/spec/README.adoc`. The build only includes the pages in that table. The name of the file can only have letters without accents, digits,
 `-` and `_`, such as `user-guide.adoc`.
 
