@@ -6,8 +6,10 @@ import { listGitPaths, runGit, saveFiles, tryGit, withFilesOf } from './git.ts';
 import { type ProjectNames } from './names.ts';
 import { readRecord, RECORD_FILE, writeRecord } from './record.ts';
 
-/** Files with the content of the project itself. The baseline only has examples of them, so a change there means nothing for the project. */
+/** Files with the content or a choice of the project itself. The baseline only has examples of them, so a change there means nothing for the project. */
 const PROJECT_FILES = [
+  'cicd/specs/test-marks.ts',
+  'documents/project/checks.md',
   'documents/project/history.md',
   'documents/project/lessons.md',
   'documents/project/roadmap.md',

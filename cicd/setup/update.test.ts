@@ -82,6 +82,22 @@ test('the specs of the project stay when the example in the baseline changes', (
   assert.equal(read(project, 'documents/spec/product.adoc'), 'Shop\n');
 });
 
+test('the way in which the tests of the project name specs stays', () => {
+  const { baseline, project } = createBoth();
+  commitFiles(project, { 'cicd/specs/test-marks.ts': 'chosen\n' });
+  commitFiles(baseline, { 'cicd/specs/test-marks.ts': 'example\n' });
+  updateProject(project, baseline);
+  assert.equal(read(project, 'cicd/specs/test-marks.ts'), 'chosen\n');
+});
+
+test('the written checks of the project stay', () => {
+  const { baseline, project } = createBoth();
+  commitFiles(project, { 'documents/project/checks.md': 'measured\n' });
+  commitFiles(baseline, { 'documents/project/checks.md': 'example\n' });
+  updateProject(project, baseline);
+  assert.equal(read(project, 'documents/project/checks.md'), 'measured\n');
+});
+
 test('the setup does not come back', () => {
   const { baseline, project } = createBoth();
   commitFiles(baseline, { 'cicd/setup/names.ts': 'PRJ\n' });
