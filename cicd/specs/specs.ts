@@ -122,15 +122,17 @@ function checkStartOfPage(pageText: string): string[] {
   return [...messages, ...missingSubheadings.map(subheading => `missing heading: ${subheading}`)];
 }
 
-/** Finds chapters without a name, and text directly under a chapter heading, which the build leaves out. */
+/** Finds chapters without a name, empty chapters, and text directly under a chapter heading, which the build leaves out. */
 function checkChapters(pageText: string): string[] {
   const messages: string[] = [];
-  const chapters = pageText.matchAll(/^(.*)\n== (.+)\n\s*(.*)/gm);
+  const chapters = pageText.matchAll(/^(.*)\n== (.+)\n(?=\s*(.*))/gm);
   for (const [, lineAbove = '', chapterTitle, firstLine = ''] of chapters) {
     if (!/^\[#[\w-]+\]$/.test(lineAbove)) {
       messages.push(`chapter '${chapterTitle}' has no name, such as [#name], on the line above it`);
     }
-    if (!/^(=== |\[id=)/.test(firstLine)) {
+    if (firstLine === '' || /^(\[#|== )/.test(firstLine)) {
+      messages.push(`chapter '${chapterTitle}' is empty. Add a page or a chapter together with its first spec or sub-chapter`);
+    } else if (!/^(=== |\[id=)/.test(firstLine)) {
       messages.push(`text directly under chapter '${chapterTitle}' is not shown in the document`);
     }
   }

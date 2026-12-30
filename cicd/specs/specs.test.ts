@@ -123,6 +123,16 @@ test('text directly under a chapter heading is a problem', () => {
   assertProblem(SAFETY_PATH, '== Specs\n', '== Specs\n\nText.\n', "text directly under chapter 'Specs'");
 });
 
+test('a chapter without anything in it is a problem', () => {
+  assertProblem(SAFETY_PATH, '[#specs]\n', '[#terms]\n== Terms\n\n[#specs]\n', "chapter 'Terms' is empty");
+});
+
+test('a page without specs is a problem', () => {
+  const pageText = createCorrectPages().get(SAFETY_PATH) ?? '';
+  const specText = pageText.slice(pageText.indexOf('[id='));
+  assertProblem(SAFETY_PATH, specText, '', "chapter 'Specs' is empty");
+});
+
 test('a chapter before the Document Overview is a problem', () => {
   assertProblem(SAFETY_PATH, '[#document-overview]', '[#a]\n== A\n\n=== B\n\n[#document-overview]', 'must be the first chapter');
 });
