@@ -4,7 +4,7 @@
 
 ## Find the setup issue
 
-`gh api 'repos/REPO/issues?state=open'`
+`gh api --paginate 'repos/REPO/issues?state=open&per_page=100' --jq '.[] | "\(.number) \(.title)"'`
 
 ## Check the access
 

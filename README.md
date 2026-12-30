@@ -15,11 +15,12 @@ do, and all work follows them.
 /setup-project
 ```
 
-You can put a description behind the command. The setup removes itself and this part of the page. Later, ask Claude to
-update the project from the baseline to get what improved here since then. Everything below is
-the README of the new project, with `PROJECT_NAME`, `OWNER/REPOSITORY` and `PRJ` as the names to fill in. In all files, the parts between
-`github:start` and `github:end` are for a project on GitHub, and those with `gitlab` for one on GitLab. The setup keeps the right ones.
-The skills have no such parts: what they need to know about the website is in `.claude/skills/git/platform.md`, or `platform-gitlab.md` for GitLab.
+You can put a description behind the command. For a repo that already exists, see [below](#a-repo-that-already-exists). The setup removes
+itself and this part of the page. Later, ask Claude to update the project from the baseline to get what improved here since then.
+
+Everything below is the README of the new project, with `PROJECT_NAME`, `OWNER/REPOSITORY` and `PRJ` as the names to fill in. In all files, the parts
+between `github:start` and `github:end` are for a project on GitHub, and those with `gitlab` for one on GitLab. The setup keeps the right ones. The
+skills have no such parts: what they need to know about the website is in `.claude/skills/git/platform.md`, or `platform-gitlab.md` for GitLab.
 
 ## A new repo on GitHub
 
@@ -45,6 +46,17 @@ git push --set-upstream origin main
 There is no pipeline for GitLab yet. Claude makes it for the first project there, right after the setup, and proposes it for this repo too. Until then, a
 project on GitLab has no automatic checks, no published spec document, and no reviews by Claude that start on the website. Claude runs the checks and the
 reviews on your own computer instead.
+
+## A repo that already exists
+
+Open the repo in Claude Code, and ask this:
+
+```
+Clone https://github.com/RobinRietdijk/baseline to a temporary folder outside this repo, and follow .claude/skills/setup-project/existing-repo.md in it
+```
+
+Claude first looks at what the repo has, and confirms with you what the product is. Then it adds the files that are missing, combines the ones that both have, and
+writes the specs from what the product already does. It never overwrites a file of yours.
 
 ---
 <!-- baseline:end -->

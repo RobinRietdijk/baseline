@@ -20,7 +20,7 @@ Tell the owner before step 2 that Claude makes the pipeline right after the setu
 
 ## Find the setup issue
 
-`glab api 'projects/:fullpath/issues?state=opened&per_page=100' --jq '.[] | "\(.iid) \(.title)"'`
+`glab api --paginate 'projects/:fullpath/issues?state=opened&per_page=100' --jq '.[] | "\(.iid) \(.title)"'`
 
 ## Check the access
 
