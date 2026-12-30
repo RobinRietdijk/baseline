@@ -296,6 +296,33 @@ test('text after the history is also a problem when the description has an ancho
   assert.deepEqual(messages.map(problem => problem.message), ['PRJ.SAFE.001: text after the history is shown in the wrong place']);
 });
 
+test('a demand without must is a problem', () => {
+  assertProblem(SAFETY_PATH, 'The product *must* stop.', 'The product stops.', 'PRJ.SAFE.001: the demand must have the word *must* or *must not*');
+});
+
+test('a demand with must not is not a problem', () => {
+  assert.deepEqual(checkSpecs(replaceOnPage(createCorrectPages(), SAFETY_PATH, 'The product *must* stop.', 'The product *must not* stop.')), []);
+});
+
+test('a demand with must in its list is not a problem', () => {
+  const newText = 'When a person comes close:\n\n* the product *must* stop\n\nThe reason';
+  assert.deepEqual(checkSpecs(replaceOnPage(createCorrectPages(), SAFETY_PATH, 'The product *must* stop.\n\nThe reason', newText)), []);
+});
+
+test('a demand with must only in its description is a problem', () => {
+  const newText = 'The product stops.\n\nIt *must* be safe.';
+  assertProblem(SAFETY_PATH, 'The product *must* stop.\n\nThe reason for the spec.', newText, 'PRJ.SAFE.001: the demand must have the word');
+});
+
+test('a demand without must is also a problem when a list in its description has it', () => {
+  const newText = 'The product stops.\n\n* It *must* be safe.\n\nThe reason';
+  assertProblem(SAFETY_PATH, 'The product *must* stop.\n\nThe reason', newText, 'PRJ.SAFE.001: the demand must have the word');
+});
+
+test('a demand on more than one line is a problem', () => {
+  assertProblem(SAFETY_PATH, 'The product *must* stop.', 'The product *must*\nstop.', 'PRJ.SAFE.001: the demand must be on one line');
+});
+
 /** The demand and the description of the spec about safety, as they are in the correct pages. */
 const DEMAND_AND_REASON = 'The product *must* stop.\n\nThe reason for the spec.';
 
@@ -334,9 +361,10 @@ test('a chapter after a spec is not a problem', () => {
   assert.deepEqual(checkSpecs(replaceOnPage(createCorrectPages(), SAFETY_PATH, 'First version\n====\n', newText)), []);
 });
 
-/** Returns the messages about the links on a page with the given text, when README.adoc is the only file that exists. */
+/** Returns the messages about the links on a page with the given text, when only README.adoc, a drawing next to it and the roadmap exist. */
 function checkPageLinks(pageText: string): string[] {
-  return checkLinks(SAFETY_PATH, pageText, filePath => filePath === INDEX_PATH).map(problem => problem.message);
+  const existingPaths = [INDEX_PATH, `${SPEC_FOLDER}/drawing.pdf`, 'documents/project/roadmap.md'];
+  return checkLinks(SAFETY_PATH, pageText, filePath => existingPaths.includes(filePath)).map(problem => problem.message);
 }
 
 test('a link to a file that exists is not a problem', () => {
@@ -345,6 +373,28 @@ test('a link to a file that exists is not a problem', () => {
 
 test('a link to a missing file is a problem', () => {
   assert.deepEqual(checkPageLinks('xref:b.adoc[b]'), ['broken link: b.adoc']);
+});
+
+const DEAD_LINK = 'link that does not work in the document, which needs xref: to a page with specs, or a web address';
+
+test('a link to a file outside the folder of the specs is a problem', () => {
+  assert.deepEqual(checkPageLinks('link:../project/roadmap.md[c]'), [`${DEAD_LINK}: ../project/roadmap.md`]);
+});
+
+test('a link to a file that is not a page is a problem', () => {
+  assert.deepEqual(checkPageLinks('link:drawing.pdf[c]'), [`${DEAD_LINK}: drawing.pdf`]);
+});
+
+test('a link to a page with link instead of xref is a problem', () => {
+  assert.deepEqual(checkPageLinks('link:README.adoc[c]'), [`${DEAD_LINK}: README.adoc`]);
+});
+
+test('a link to any file is not a problem in a note that the document leaves out', () => {
+  assert.deepEqual(checkPageLinks('ifdef::env-website[]\nSee link:../project/roadmap.md[c].\nendif::[]'), []);
+});
+
+test('a link to a missing file is also a problem in a note that the document leaves out', () => {
+  assert.deepEqual(checkPageLinks('ifdef::env-website[]\nSee link:b.md[b].\nendif::[]'), ['broken link: b.md']);
 });
 
 test('a link to a web address is not checked', () => {

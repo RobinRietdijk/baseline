@@ -236,8 +236,9 @@ export async function renderAllSpecs(main: Page, topics: Page[], statuses: Statu
   ];
   const content = { label: 'PROJECT_NAME', title: main.title, parts, specAddress: (code: string) => `#${code}` };
   const html = await renderDocument(content, allSpecs);
-  // A link to the page of a topic becomes a link to its chapter.
-  return topics.reduce((text, topic) => text.replaceAll(`href="${topic.name}.html"`, `href="#${topic.name}"`), html);
+  // A link to a page becomes a link to its chapter. The index page starts with the Document Overview.
+  const chapterOfPage = [['README', main.overview.id], ...topics.map(topic => [topic.name, topic.name])];
+  return chapterOfPage.reduce((text, [pageName, chapterId]) => text.replaceAll(`href="${pageName}.html"`, `href="#${chapterId}"`), html);
 }
 
 /** Returns the web page with the specs of one topic. Its links to other topics go to their own web page. */
