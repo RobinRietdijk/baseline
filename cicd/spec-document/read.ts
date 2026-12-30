@@ -56,13 +56,17 @@ function required(value: string | null | undefined, name: string): string {
 }
 
 /** How an image starts in the HTML when it is still the small text file that Git LFS puts in its place. */
-const MISSING_IMAGE = `base64,${Buffer.from('version https://git-l').toString('base64')}`;
+const IMAGE_NOT_DOWNLOADED = `base64,${Buffer.from('version https://git-l').toString('base64')}`;
 
-/** Converts blocks of AsciiDoc to HTML, one text per block. Stops the build when an image in them is not downloaded yet. */
+/** Converts blocks of AsciiDoc to HTML, one text per block. Stops the build when an image in them is missing. */
 async function toHtml(blocks: AbstractBlock[]): Promise<string[]> {
   const htmlOfBlocks = await Promise.all(blocks.map(block => block.convert()));
-  if (htmlOfBlocks.some(html => html.includes(MISSING_IMAGE))) {
+  if (htmlOfBlocks.some(html => html.includes(IMAGE_NOT_DOWNLOADED))) {
     throw new Error("An image in the specs is not downloaded yet. Run 'git lfs pull' first.");
+  }
+  // Asciidoctor leaves the content of an image empty when it can't read the file.
+  if (htmlOfBlocks.some(html => html.includes('base64,"'))) {
+    throw new Error("An image in the specs can't be found. Run 'pnpm -C cicd check-specs' to see which one.");
   }
   return htmlOfBlocks;
 }

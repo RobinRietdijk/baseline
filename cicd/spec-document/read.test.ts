@@ -52,6 +52,11 @@ test('an image that Git LFS did not download stops the build', async () => {
   await assert.rejects(readPage('safety', folder), /not downloaded yet/);
 });
 
+test('an image that does not exist stops the build', async () => {
+  const folder = await writePages({ safety: createSpecText('PRJ.SAFE.001', 'image::lamp.svg[]') });
+  await assert.rejects(readPage('safety', folder), /can't be found/);
+});
+
 test('an image that is there does not stop the build', async () => {
   await assert.doesNotReject(readPage('safety', await writePageWithImage('<svg xmlns="http://www.w3.org/2000/svg"/>')));
 });
