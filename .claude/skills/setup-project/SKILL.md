@@ -111,7 +111,7 @@ Then:
      things. Add what the product will not do, and the choices the owner made, under *Decisions*.
 5. Replace the logo, and match the colours to it, with the steps below. Commit.
 
-**The logo** is on the cover of the spec document, and is the icon of its web page. It is the only file in `documents/spec/build/` with the name
+**The logo** is on the cover of the spec document, and is the icon of its web page. It is the only file in `cicd/spec-document/` with the name
 `logo`, and can be an `.svg`, `.png`, `.jpg`, `.jpeg` or `.webp`, in small letters.
 
 - **The owner has an image:** ask for the file. Convert another type of image to `.png`. Don't change how the image looks without asking. The web page
@@ -124,16 +124,16 @@ The owner chooses from pictures, not from code or descriptions. Put the ideas on
 at the picture yourself first, then show it or tell the owner where it is:
 
 ```bash
-pnpm install
-pnpm --filter spec-build exec playwright install chromium
-pnpm --filter spec-build exec playwright screenshot --full-page "file://$PWD/out/logo.html" "$PWD/out/logo.png"
+pnpm -C cicd install
+pnpm -C cicd exec playwright install chromium
+pnpm -C cicd exec playwright screenshot --full-page "file://$PWD/out/logo.html" "$PWD/out/logo.png"
 ```
 
 Delete the `logo.svg` of the baseline, unless the new logo has the same name. An image other than SVG goes to Git LFS by itself: `git lfs status`
 must show it before the commit.
 
 **The colours** of the web page and the PDF match the tone of the logo. Look at the image, and choose the two at the top of
-`documents/spec/build/colors.css`. All other colours follow from them, and text stays easy to read with every choice.
+`cicd/spec-document/colors.css`. All other colours follow from them, and text stays easy to read with every choice.
 
 - `--cover` is the background behind the logo. Take a dark or a light shade that fits the logo, and on which every part of it is easy to see. A dark
   logo needs a light cover. When the image has a background of its own, use that colour.
@@ -186,8 +186,8 @@ the pull request is merged need no line in their history.
 Check the result, and fix what it reports:
 
 ```bash
-pnpm check-specs
-pnpm build-spec
+pnpm -C cicd check-specs
+pnpm -C cicd build-spec
 ```
 
 Look at `out/spec/specification.pdf` yourself, also at the logo and the colours, and tell the owner where it is.
@@ -201,7 +201,7 @@ give the owner the step to do by hand, and continue.
 
 1. Make an issue for every topic that still needs details, with what is already known and the open points.
 2. Check that the setup issue has the steps below as to-dos. Then delete `cicd/setup/` and `.claude/skills/setup-project/`.
-3. Run `git grep -n -e PRJ -e PROJECT_NAME -e OWNER/REPOSITORY`, which must find nothing, then `pnpm test` and `pnpm check-specs`.
+3. Run `git grep -n -e PRJ -e PROJECT_NAME -e OWNER/REPOSITORY`, which must find nothing, then `pnpm -C cicd test` and `pnpm -C cicd check-specs`.
 4. Commit, push, and open the pull request with the `git` skill. List every open point under "Please check".
 5. Tell the owner that the project can get later improvements of the baseline by asking for it, and what to do next: read the specs and merge.
    On GitHub, the links to the spec in `README.md` work a few minutes after the merge. On GitLab, give the owner the PDF and the web page in `out/spec/`.

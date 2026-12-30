@@ -5,7 +5,7 @@ This is the source text. The complete document with all specs is built from it, 
 endif::[]
 
 ifdef::env-gitlab[]
-This is the source text. The command `pnpm build-spec` builds the complete document with all specs from it, as a PDF and as a web page, in the folder `out/spec`.
+This is the source text. The command `pnpm -C cicd build-spec` builds the complete document with all specs from it, as a PDF and as a web page, in the folder `out/spec`.
 endif::[]
 
 [#document-overview]

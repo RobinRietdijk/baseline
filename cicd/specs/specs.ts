@@ -6,7 +6,7 @@ export const SPEC_FOLDER = 'documents/spec';
 /** The page with the checks that people do, for specs that no test can prove. */
 export const CHECKS_PATH = 'documents/project/checks.md';
 /** Folders and types of files that have no tests. A mark in them is only an example, such as in a README. */
-export const PLACES_WITHOUT_TESTS = ['documents', '.claude', 'cicd/specs', '*.md', '*.adoc'];
+export const PLACES_WITHOUT_TESTS = ['documents', '.claude', 'cicd/specs', 'cicd/spec-document', '*.md', '*.adoc'];
 /** The page with the table of all topics and the list of statuses. */
 export const INDEX_PATH = `${SPEC_FOLDER}/README.adoc`;
 const ALLOWED_STATUSES = ['new', 'active', 'changed', 'dropped'];

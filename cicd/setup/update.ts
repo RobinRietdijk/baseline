@@ -13,6 +13,8 @@ const PROJECT_FILES = [
   'documents/project/history.md',
   'documents/project/lessons.md',
   'documents/project/roadmap.md',
+  'cicd/spec-document/logo.svg',
+  // The place of the logo in older versions.
   'documents/spec/build/logo.svg',
   'documents/spec/product.adoc',
   'documents/spec/security.adoc',

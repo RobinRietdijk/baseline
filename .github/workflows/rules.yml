@@ -64,20 +64,17 @@ env:
   # The specs, and everything that is used to build their document.
   SPEC_CHANGES: |-
     documents/spec/
+    cicd/spec-document/
+    cicd/package.json
+    cicd/pnpm-lock.yaml
+    cicd/pnpm-workspace.yaml
     .github/workflows/
-    package.json
-    pnpm-lock.yaml
-    pnpm-workspace.yaml
   # The scripts of the pipeline and of the spec document, and everything that is used to test them, such as the texts that they read.
   SCRIPT_CHANGES: |-
     cicd/
     *.adoc
     *.md
-    documents/spec/build/
     .github/workflows/
-    package.json
-    pnpm-lock.yaml
-    pnpm-workspace.yaml
     renovate.json5
 
 jobs:

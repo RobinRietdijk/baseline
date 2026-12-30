@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 import { loadFile, type AbstractBlock, type ListItem } from '@asciidoctor/core';
 
-export const SPEC_FOLDER = join(import.meta.dirname, '..');
+export const SPEC_FOLDER = join(import.meta.dirname, '../../documents/spec');
 
 /** One spec. */
 export interface Spec {

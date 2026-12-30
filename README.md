@@ -73,8 +73,8 @@ What the project is, and who it is for.
   Download the web page and open it in a browser. The [source text](documents/spec/README.adoc) is in `documents/spec/`.
 <!-- github:end -->
 <!-- gitlab:start
-- Spec: what the finished product must do. The [source text](documents/spec/README.adoc) is in `documents/spec/`. `pnpm build-spec` makes a PDF and a web
-  page of it on your own computer.
+- Spec: what the finished product must do. The [source text](documents/spec/README.adoc) is in `documents/spec/`. `pnpm -C cicd build-spec` makes a
+  PDF and a web page of it on your own computer.
 gitlab:end -->
 - Project: [roadmap](documents/project/roadmap.md), [history](documents/project/history.md), [lessons](documents/project/lessons.md) and [written checks](documents/project/checks.md).
 
@@ -86,14 +86,13 @@ gitlab:end -->
 .claude/settings.json       turns on the hook that stops a push to main
 .github/                    the templates for issues and pull requests
 .github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
-cicd/                       the scripts that check the specs
+cicd/                       the scripts that check the specs, with their commands and versions
 cicd/hooks/                 the hook itself, and what it doesn't stop
 cicd/reviews/               the reviews by Claude on pull requests, which are optional
+cicd/spec-document/         script and styles that make the web page and the PDF
 documents/project/          roadmap, history, lessons and written checks
 documents/spec/             the source text of the spec
-documents/spec/build/       script and styles that make the web page and the PDF
 .gitattributes              the types of files that go to Git LFS
-package.json, pnpm-*.yaml   the commands and versions of the TypeScript scripts
 renovate.json5              when Renovate proposes updates of the versions
 ```
 <!-- gitlab:start

@@ -38,7 +38,7 @@ Every spec needs a test or a written check before it can be *Active*.
 - When a rule can be checked by a tool, such as a linter that refuses another language, prefer that to looking again every time. Name the
   tool in the written check.
 - **Overarching spec:** it needs proof too. When the specs below it cover it completely, a written check that says so is enough.
-- `pnpm check-specs` reports an active spec without proof. It can't see whether the test or check really proves the spec, so read that
+- `pnpm -C cicd check-specs` reports an active spec without proof. It can't see whether the test or check really proves the spec, so read that
   yourself. A test that is skipped or switched off proves nothing, but the check still counts it. A mark in a `.md` or `.adoc` file never counts.
 - When a spec changes, or the part that a written check is about, do the check again and update its result.
 - Never change or remove a test or check only to make it pass.

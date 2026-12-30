@@ -82,15 +82,15 @@ are built from it, and where they end up.
 Never commit the built files. To build them yourself, in `out/spec/`, which Git ignores:
 
 ```bash
-pnpm install
-pnpm build-spec
+pnpm -C cicd install
+pnpm -C cicd build-spec
 ```
 
-The build needs Node.js and pnpm. The first time, also run `pnpm --filter spec-build exec playwright install chromium`, for the
+The build needs Node.js and pnpm. The first time, also run `pnpm -C cicd exec playwright install chromium`, for the
 browser that makes the PDF. Add `--separate` to the last command to also get a document per topic. Look at the web
 page and the PDF after changing a style or template.
 
-The logo on the cover, which is also the icon of the web page, is the file with the name `logo` in `documents/spec/build/`. To change it, replace that file. It can
+The logo on the cover, which is also the icon of the web page, is the file with the name `logo` in `cicd/spec-document/`. To change it, replace that file. It can
 be an `.svg`, `.png`, `.jpg`, `.jpeg` or `.webp`, and there can only be one logo.
 Then match the first two colours in `colors.css`, in the same folder, to the new logo. All other colours of the web page and the PDF follow from them.
 
@@ -99,8 +99,8 @@ Then match the first two colours in `colors.css`, in the same folder, to the new
 After a change in `documents/spec/`, in the written checks, or in the tests that name specs, run this from the main folder, and fix what it reports:
 
 ```bash
-pnpm install
-pnpm check-specs
+pnpm -C cicd install
+pnpm -C cicd check-specs
 ```
 
 It checks the structure of the pages with specs, and looks in all files for the proof of active specs. It finds:
@@ -114,7 +114,7 @@ It checks the structure of the pages with specs, and looks in all files for the 
   a spec.
 
 [The page of the platform](../git/platform.md#checks) says when this check also runs by itself. The script is in [`cicd/`](../../../cicd/README.md). After
-changing it or the build of the spec document, also run the tests: `pnpm test`.
+changing it or the build of the spec document, also run the tests: `pnpm -C cicd test`.
 
 Nothing checks the rest, so read every changed document yourself. Look at the writing style, the Document Overview, the numbers of
 the chapters, the links, the history of a changed spec, and whether the text is true.

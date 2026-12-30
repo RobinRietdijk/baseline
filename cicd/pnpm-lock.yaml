@@ -6,18 +6,7 @@ settings:
 
 importers:
 
-  .: {}
-
-  cicd:
-    devDependencies:
-      '@types/node':
-        specifier: 26.6.12
-        version: 26.6.12
-      typescript:
-        specifier: 7.1.2
-        version: 7.1.2
-
-  documents/spec/build:
+  .:
     dependencies:
       '@asciidoctor/core':
         specifier: 4.4.0

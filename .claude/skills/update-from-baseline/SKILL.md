@@ -34,10 +34,10 @@ filled in. An update only brings in what changed in the baseline since that vers
 4. Solve the conflicts that it lists. The choices of this project win: its names, its specs, its logo and colours, the form in which its
    tests name the specs (also in the `specs` skill), and the parts that it removed. Take the improvement when both fit together, and ask the
    owner when they contradict each other. Of two versions of the same tool or package, keep the newest. For `pnpm-lock.yaml`, run
-   `pnpm install`.
+   `pnpm -C cicd install`.
 5. Read the whole change with `git diff --cached`. Undo what doesn't belong here, such as a new file of a part that this project removed.
-6. Run `pnpm install`, `pnpm test`, `pnpm check-specs` and `pnpm build-spec`. When a check became stricter, repair what it finds. A change
-   to a spec still needs the owner, as the `docs` skill says.
+6. Run `pnpm -C cicd install`, `pnpm -C cicd test`, `pnpm -C cicd check-specs` and `pnpm -C cicd build-spec`. When a check became stricter, repair
+   what it finds. A change to a spec still needs the owner, as the `docs` skill says.
 7. Commit everything together with `.baseline.json`, and open the pull request. List what was left out or undone, and what the owner must
    do by hand, such as a new setting of the repo from the changes in the setup.
 8. Delete the copy: `rm -rf <copy>`.
