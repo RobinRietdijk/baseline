@@ -105,9 +105,10 @@ Then:
 
    Tick a to-do as soon as it is done and pushed, so that a later conversation knows where to continue.
 2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop --host github` with the chosen names,
-   and `--host gitlab` for GitLab. That also changes the words, commands and templates, and removes the pipeline of GitHub. It also writes
-   `.baseline.json`, which remembers the version of the baseline for later updates. When it warns that the version was chosen by its date, tell the
-   owner, and compare that version with the first commit of the project. Commit.
+   and `--host gitlab` for GitLab. That also changes the words, commands and templates, and removes the pipeline of GitHub. It moves the license of
+   the baseline to `cicd/LICENSE-baseline`: keep that file, also when the project gets no license, because the license asks for it. A `LICENSE` of the
+   project itself stays. It also writes `.baseline.json`, which remembers the version of the baseline for later updates. When it warns that the
+   version was chosen by its date, tell the owner, and compare that version with the first commit of the project. Commit.
 3. Run `git lfs install --local`. Only if the product will have types of large or binary files that aren't in `.gitattributes` yet, add them
    there and commit.
 4. Write the goal, in the style of the `docs` skill. Commit.
@@ -157,9 +158,6 @@ with its own colours, so that the owner picks them together.
   the kind of work: a license for software doesn't fit texts or images well. This isn't legal advice: say so when much depends on it.
 - Look up the official text on the page of the website, and never write it from memory. Put it in the file `LICENSE` in the main folder.
 - Many licenses have a line with a year and a name. Ask the owner which name to use. This is the one place where the owner is named.
-- The baseline has a license of its own, which the script of point 2 moved to `cicd/LICENSE-baseline`. It is only about the parts that come from the baseline.
-  Keep it, whatever the owner chooses, also without a license for the project. When the owner had already put a license of their own in `LICENSE`, the script
-  moved that one by mistake: put it back, and take the one of the baseline from its repo.
 - Fonts and other parts of somebody else keep their own license, such as `cicd/spec-document/fonts/LICENSE`.
 
 **Only when the project doesn't need a part**, remove it. Every part stays by default. Remove one only after the owner has said, in answer

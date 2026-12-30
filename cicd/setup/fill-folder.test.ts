@@ -108,3 +108,21 @@ test('the license that a project chose stays when the names are filled in again'
   fillFolder(folder, NAMES);
   assert.equal(readFileSync(join(folder, 'LICENSE'), 'utf8'), 'Nobody may use this.\n');
 });
+
+test('a license that the project already had before the names are filled in stays', () => {
+  const folder = createRepo({ LICENSE: 'Nobody may use this.\n' });
+  fillFolder(folder, NAMES, 'Everybody may use this.\n');
+  assert.equal(readFileSync(join(folder, 'LICENSE'), 'utf8'), 'Nobody may use this.\n');
+});
+
+test('a project with a license of its own also gets the one of the baseline', () => {
+  const folder = createRepo({ LICENSE: 'Nobody may use this.\n' });
+  fillFolder(folder, NAMES, 'Everybody may use this.\n');
+  assert.match(readFileSync(join(folder, 'cicd/LICENSE-baseline'), 'utf8'), /Everybody may use this/);
+});
+
+test('a license of the project stays when its version of the baseline had none', () => {
+  const folder = createRepo({ LICENSE: 'Nobody may use this.\n' });
+  fillFolder(folder, NAMES, null);
+  assert.equal(existsSync(join(folder, 'LICENSE')), true);
+});

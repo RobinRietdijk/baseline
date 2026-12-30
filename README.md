@@ -26,7 +26,8 @@ The choices of the owner about the baseline itself are in [`cicd/setup/decisions
 
 ## License
 
-Everybody may use, change and share the baseline, under the [MIT license](LICENSE). A project that you make with it is yours: you choose its license, or none.
+Everybody may use, change and share the baseline, under the [MIT license](LICENSE). Only the fonts of the spec document have
+[their own license](cicd/spec-document/fonts/LICENSE). A project that you make with it is yours: you choose its license, or none.
 The setup moves the license of the baseline to `cicd/LICENSE-baseline`. Keep that file when you share the project, because parts of the baseline are still in it.
 
 ## A new repo on GitHub
