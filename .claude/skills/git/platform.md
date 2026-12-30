@@ -32,7 +32,8 @@ The button for the right kind of merge is *Create a merge commit*.
 
 ## Checks
 
-The pipeline runs the checks on every pull request, also those for large files. To run one on any other branch, start its job
+The pipeline runs the checks on every pull request, also those for large files. After every merge to `main`, it checks the specs and the scripts again,
+because two pull requests can each pass and be wrong together. Repair a failure there in a new pull request. To run one on any other branch, start its job
 [by hand](../../../cicd/README.md#start-a-job-by-hand).
 
 ## The spec document

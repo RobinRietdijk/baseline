@@ -1,4 +1,6 @@
 # The child pipeline with all checks of a pull request. The main pipeline, pipeline.yml, starts it, also for one job by hand.
+# The checks of the specs and the scripts also run after every merge to main. Two pull requests can each pass, and be wrong together, such as
+# when both add a spec with the same code.
 # Every job does one task, so that each one can have its own rules and can be run again on its own.
 name: Validate
 
@@ -25,6 +27,7 @@ jobs:
     name: Specs
     if: >-
       fromJSON(inputs.rules).on_pull_request == 'true' ||
+      fromJSON(inputs.rules).on_main == 'true' ||
       fromJSON(inputs.rules).manual == 'All checks' ||
       fromJSON(inputs.rules).manual == 'Specs' ||
       fromJSON(inputs.rules).never == 'true'
@@ -60,6 +63,7 @@ jobs:
     name: Script tests
     if: >-
       fromJSON(inputs.rules).script_change_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).on_main == 'true' ||
       fromJSON(inputs.rules).manual == 'All checks' ||
       fromJSON(inputs.rules).manual == 'Script tests' ||
       fromJSON(inputs.rules).never == 'true'
