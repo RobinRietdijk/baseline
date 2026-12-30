@@ -98,6 +98,12 @@ function replaceOnPage(pages: Pages, pagePath: string, oldText: string, newText:
   return new Map(pages).set(pagePath, pageText.replace(oldText, () => newText));
 }
 
+/** Returns the spec on one of the correct pages, up to the end of the page. */
+function readSpecText(pagePath: string): string {
+  const pageText = createCorrectPages().get(pagePath) ?? '';
+  return pageText.slice(pageText.indexOf('[id='));
+}
+
 /** Checks that replacing one text in the correct pages gives a problem with the expected message, or a part of it. */
 function assertProblem(pagePath: string, oldText: string, newText: string, expectedMessage: string): void {
   const messages = checkSpecs(replaceOnPage(createCorrectPages(), pagePath, oldText, newText)).map(problem => problem.message);
@@ -121,6 +127,30 @@ test('text before the Document Overview is a problem', () => {
 
 test('text directly under a chapter heading is a problem', () => {
   assertProblem(SAFETY_PATH, '== Specs\n', '== Specs\n\nText.\n', "text directly under chapter 'Specs'");
+});
+
+test('a table with a name directly under a chapter heading is a problem', () => {
+  assertProblem(SAFETY_PATH, '== Specs\n', '== Specs\n\n[#limits]\n|===\n| a\n|===\n', "text directly under chapter 'Specs'");
+});
+
+test('a chapter without anything in it is not a problem', () => {
+  assert.deepEqual(checkSpecs(replaceOnPage(createCorrectPages(), SAFETY_PATH, '[#specs]\n', '[#terms]\n== Terms\n\n[#specs]\n')), []);
+});
+
+test('a topic without specs is not a problem', () => {
+  assert.deepEqual(checkSpecs(replaceOnPage(createCorrectPages(), SAFETY_PATH, readSpecText(SAFETY_PATH), '')), []);
+});
+
+test('a topic with only a spec without its code is a problem', () => {
+  const specText = readSpecText(SAFETY_PATH);
+  const textWithoutCode = specText.slice(specText.indexOf('=== ')).replace('PRJ.SAFE.001: ', '');
+  assertProblem(SAFETY_PATH, specText, textWithoutCode, 'no specs found');
+});
+
+test('a topic with only a spec with other text before its code is a problem', () => {
+  const specText = readSpecText(SAFETY_PATH);
+  const textWithOtherHeading = specText.slice(specText.indexOf('=== ')).replace('=== ', '=== The spec ');
+  assertProblem(SAFETY_PATH, specText, textWithOtherHeading, 'no specs found');
 });
 
 test('a chapter before the Document Overview is a problem', () => {

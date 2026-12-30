@@ -92,6 +92,11 @@ function firstChapter(pageText: string): string {
   return pageText.split(/^== /m)[1] ?? '';
 }
 
+/** Returns the text of a page after its first chapter. */
+function textAfterOverview(pageText: string): string {
+  return pageText.split(/^== /m).slice(2).join('== ');
+}
+
 /** Returns the rows in the table of topics on the index page. */
 function readTopics(indexText: string): Topic[] {
   const rows = indexText.matchAll(/^\| xref:([^[]+)\[(.+)\]\n\| .+\n\| `(\w+)`$/gm);
@@ -125,12 +130,13 @@ function checkStartOfPage(pageText: string): string[] {
 /** Finds chapters without a name, and text directly under a chapter heading, which the build leaves out. */
 function checkChapters(pageText: string): string[] {
   const messages: string[] = [];
-  const chapters = pageText.matchAll(/^(.*)\n== (.+)\n\s*(.*)/gm);
-  for (const [, lineAbove = '', chapterTitle, firstLine = ''] of chapters) {
+  const chapters = pageText.matchAll(/^(.*)\n== (.+)\n(?=\s*(.*(?:\n.*)?))/gm);
+  for (const [, lineAbove = '', chapterTitle, firstLines = ''] of chapters) {
     if (!/^\[#[\w-]+\]$/.test(lineAbove)) {
       messages.push(`chapter '${chapterTitle}' has no name, such as [#name], on the line above it`);
     }
-    if (!/^(=== |\[id=)/.test(firstLine)) {
+    // A chapter can be empty, such as that of a topic without specs yet. The next lines are then the start of another chapter, or nothing.
+    if (!/^(=== |\[id=|\[#[\w-]+\]\n={2,3} |== |$)/.test(firstLines)) {
       messages.push(`text directly under chapter '${chapterTitle}' is not shown in the document`);
     }
   }
@@ -177,6 +183,10 @@ function checkTopicPage(pagePath: string, pageText: string, topics: Topic[]): st
     messages.push(`the title must be '${topic.title}', as in the table of ${INDEX_PATH}`);
   }
   if (!/^:goal: \S/m.test(pageText)) messages.push("no goal under the title, such as ':goal: how the product must be protected'");
+  // A topic can be without specs, but not because a mistake hides them.
+  if (findSpecCodes(pageText).length === 0 && /^\.History$|\bstatus=|^=.*\bPRJ\.\w+\.\d/m.test(textAfterOverview(pageText))) {
+    messages.push(`no specs found, but the page has parts of one. Compare it with the template in ${INDEX_PATH}`);
+  }
   if (findSpecCodes(firstChapter(pageText)).length > 0) {
     messages.push('a spec in the Document Overview is not shown in the document');
   }

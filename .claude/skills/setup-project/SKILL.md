@@ -179,9 +179,10 @@ way: propose a table with the short description and the demand of each spec, cha
 1. **The product as a whole:** the overarching specs, on the page `product.adoc`. One for each main thing the product must do or
    guarantee, as many as the product needs.
 2. **The structure:** the main parts of the product, what each part is responsible for, and what they must exchange or keep apart. Say
-   what is required, not how it is built. The topics follow from this, each with a code and a page of its own.
+   what is required, not how it is built. The topics follow from this, each with a code and a page of its own. A page can be without
+   specs until the topic is worked out. The document then shows "No specs yet".
 3. **The details, one topic at a time:** start with the topic that is most important or most uncertain. After each topic, ask whether the
-   owner wants to do the next one now or later.
+   owner wants to do the next one now or later. A topic for later keeps its page, and gets an issue in step 7.
 
 **Look back after every round.** Did the owner learn something that changes the goal, an earlier spec or the structure? Is something
 missing, contradictory or no longer needed? Say so, and change the broader spec before going into more detail. When the understanding from step
