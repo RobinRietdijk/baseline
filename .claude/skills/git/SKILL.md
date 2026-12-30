@@ -1,6 +1,6 @@
 ---
 name: git
-description: How this repo uses branches, commits, pull requests, merges and version tags. Use before creating a branch, committing, pushing, opening or updating a pull request, merging, or tagging a version.
+description: How this repo uses issues, branches, commits, pull requests, merges and version tags. Use before creating or editing an issue, creating a branch, committing, pushing, opening or updating a pull request, merging, or tagging a version.
 ---
 
 # Git in this repo
@@ -12,15 +12,17 @@ The owner reviews every pull request, so keep each one small enough to read in o
 Everything carries the code `GH-<issue number>`, such as `GH-43` for issue #43.
 
 - **Issue title:** `GH-43: <title>`. The number is only known after the issue is created, so add the code right after that.
-- **Branch:** `feature/GH-43-short-name`, or `bugfix/GH-43-short-name` when it repairs something that is wrong.
+- **Branch:** `feature/GH-43-short-name`, or `bugfix/GH-43-short-name` for a defect.
   Git refuses spaces and colons in branch names.
 - **Commit:** `GH-43: <message>`. The message says what the commit does, in a few words.
 - **Pull request title:** the same form as a commit.
 
 Never name the owner or anyone else in files, commits, issues or pull requests. Write "the owner" where it matters.
 
-No issue for the work yet? Create one first. A trivial change (see Merge) needs none: leave the code out, as in `<message>` and
-`feature/short-name`.
+No issue for the work yet? Create one first. A tiny fix that explains itself needs none, also in code: leave the code out, as in `<message>` and
+`bugfix/short-name`. The owner decides what is tiny. Without their word, Claude only leaves out the issue for a trivial change (see Merge).
+
+This is an agreement: nothing checks or blocks a name. So look at the names yourself before pushing.
 
 ## Branch and commit
 
@@ -29,18 +31,34 @@ No issue for the work yet? Create one first. A trivial change (see Merge) needs 
 - When a generated file belongs in the repo, commit it together with the source or script that makes it, so the two never disagree.
 - In the commit body, say why, with the measurement or test behind the change when there is one.
 
+## Issue
+
+There are four types. Each has a template in `.github/ISSUE_TEMPLATE/`:
+
+| Type | When | Template |
+|---|---|---|
+| Defect | something in the product is wrong or doesn't meet a spec | `defect.md` |
+| Change | the product must do something new, or do something in another way | `change.md` |
+| Task | work that doesn't change what the product does, such as research or maintenance | `task.md` |
+| Epic | a large goal that needs more than one issue | `epic.md` |
+
+- An epic has no branch or pull request of its own. Its work is in the issues that it lists. Each of those starts with `Part of #<number of the epic>`.
+  Tick an issue in the epic when it is closed, and close the epic when its goal is reached.
+- GitHub only fills in a template on its website. When you make the issue with a command, take the text from the file, without the part between
+  the lines with `---`.
+- The issue of the setup of a project is a task with its own list.
+
 ## Pull request
 
 - Before opening or updating it, use the docs skill to bring the documents up to date.
-- Start the description with the goal: what must be true after the merge, and which limits apply. The reviewer checks the change
-  against it, and knows only the pull request, the issue and the files of the repo. So leave nothing out that is only known from a conversation.
-- Say what is not done yet or was solved in another way than the issue asks, and why.
+- Use the headings of `.github/pull_request_template.md` for the description. GitHub only fills them in on its website, so read the file when
+  you use a command. Each heading says what belongs there. Leave out a heading that has nothing to say, and the comments.
+- The reviewer checks the change against the goal, and knows only the pull request, the issue and the files of the repo. So leave
+  nothing out that is only known from a conversation.
 - GitHub links `GH-43` to the issue, but does not close it. Write `Closes #43` when the issue is finished, `Part of #43` when it is not.
 - Keep the issue in step with the pull request. Each time you open the pull request or push to it, edit the issue's
   description: link the pull request, tick the to-dos that are done, and add new findings, decisions or remaining work.
 - End the description with `Roadmap: updated` or `Roadmap: no change`, so the owner sees it was checked.
-- Say what changed, why, and what you ran, with the output.
-- Say what was not tested, and what somebody must do by hand after the merge, such as install, print or order something again.
 - Reviews by Claude: the `claude-reviews` skill says when to ask for one and how to handle it.
 
 ## Stacks
