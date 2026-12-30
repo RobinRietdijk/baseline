@@ -91,6 +91,18 @@ test('a change in the same place is a conflict', () => {
   assert.deepEqual(updateProject(project, baseline).conflicts, ['rules.md']);
 });
 
+test('the logo of the project moves along when the baseline moves its folder', () => {
+  const folders = { old: 'documents/spec/build', new: 'cicd/spec-document' };
+  const styles = { 'a.css': 'a\nb\nc\n', 'b.css': 'd\ne\nf\n' };
+  const filesIn = (folder: string, files: Record<string, string>) => Object.fromEntries(Object.entries(files).map(([name, text]) => [`${folder}/${name}`, text]));
+  const baseline = createRepo(filesIn(folders.old, { ...styles, 'logo.svg': 'example\n' }));
+  const project = createProject(baseline, filesIn(folders.old, { ...styles, 'logo.svg': 'own\n' }));
+  rmSync(join(baseline, folders.old), { recursive: true });
+  commitFiles(baseline, filesIn(folders.new, { ...styles, 'logo.svg': 'example\n' }));
+  assert.deepEqual(updateProject(project, baseline).conflicts, []);
+  assert.equal(read(project, `${folders.new}/logo.svg`), 'own\n');
+});
+
 test('the specs of the project stay when the example in the baseline changes', () => {
   const { baseline, project } = createBoth();
   commitFiles(baseline, { 'documents/spec/product.adoc': 'Other example\n' });

@@ -60,8 +60,9 @@ export function updateProject(projectFolder: string, baselineFolder: string): Up
 
   const oldCommit = commitFilledVersion(projectFolder, baselineFolder, oldVersion, names, []);
   const newCommit = commitFilledVersion(projectFolder, baselineFolder, newVersion, names, [oldCommit]);
-  // This fails when there are conflicts. They are listed below.
-  const merged = tryGit(projectFolder, 'cherry-pick', '--no-commit', '--allow-empty', newCommit);
+  // This fails when there are conflicts. They are listed below. With this setting, a file that only the project has, such as its logo, moves
+  // along when the baseline moves its folder.
+  const merged = tryGit(projectFolder, '-c', 'merge.directoryRenames=true', 'cherry-pick', '--no-commit', '--allow-empty', newCommit);
 
   const skipped = listUnmerged(projectFolder, state => state === 'DU');
   if (skipped.length > 0) runGit(projectFolder, 'rm', '--quiet', '--', ...skipped);
