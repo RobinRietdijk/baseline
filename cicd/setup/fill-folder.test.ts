@@ -15,7 +15,7 @@ const GITHUB_IS_RIGHT = [/github\.com\/RobinRietdijk\/baseline/, /\/LICENSE:/, /
 /** Makes a repo with a template of GitHub and a pipeline, and fills it in for GitLab. */
 function fillSmallProject(): string {
   const folder = createRepo({
-    '.github/ISSUE_TEMPLATE/bug.md': '---\nname: Bug\n---\n\n## What goes wrong\n',
+    '.github/ISSUE_TEMPLATE/defect.md': '---\nname: Defect\n---\n\n## What goes wrong\n',
     '.github/pull_request_template.md': '## Goal\n',
     '.github/workflows/pipeline.yml': 'name: Pipeline\n',
   });
@@ -39,7 +39,7 @@ test('GitLab gets the template for a pull request under the name that it fills i
 });
 
 test('GitLab gets a template for issues without the lines that only GitHub understands', () => {
-  assert.equal(readFileSync(join(fillSmallProject(), '.gitlab/issue_templates/bug.md'), 'utf8'), '## What goes wrong\n');
+  assert.equal(readFileSync(join(fillSmallProject(), '.gitlab/issue_templates/defect.md'), 'utf8'), '## What goes wrong\n');
 });
 
 test('GitLab gets nothing of the pipeline of GitHub', () => {
