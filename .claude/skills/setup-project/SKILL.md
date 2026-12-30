@@ -33,7 +33,8 @@ Then look for the open issue of the setup, with "Find the setup issue" on the pa
 
 - **There is one:** the setup was started before. The issue has the confirmed understanding and a list of what is done. Switch to its
   branch, compare the list with the commits, tell the owner where you continue, and go on with the first to-do that isn't ticked.
-- **There is none:** nothing has been written yet. Start with step 1.
+- **There is none:** nothing has been written yet. Start with step 1. When the repo has work of its own, and not only the
+  files of the baseline, follow [`existing-repo.md`](existing-repo.md) from its step 1 instead.
 
 ## 1. Check the start
 
