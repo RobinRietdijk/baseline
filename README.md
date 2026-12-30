@@ -42,8 +42,9 @@ git remote add origin https://gitlab.com/my-account/web-shop.git
 git push --set-upstream origin main
 ```
 
-The pipeline only works on GitHub. A project on GitLab has the same specs, skills, rules, templates and scripts, but no automatic checks, no published spec
-document, and no reviews by Claude that start on the website. Claude runs the checks and the reviews on your own computer instead.
+There is no pipeline for GitLab yet. Claude makes it for the first project there, right after the setup, and proposes it for this repo too. Until then, a
+project on GitLab has no automatic checks, no published spec document, and no reviews by Claude that start on the website. Claude runs the checks and the
+reviews on your own computer instead.
 
 ---
 <!-- baseline:end -->

@@ -5,9 +5,12 @@ This works for gitlab.com and for a GitLab of a company or school. GitLab has ot
 
 The commands need [`glab`](https://docs.gitlab.com/cli/), the program of GitLab. It finds the address of the repo by itself, so leave `:fullpath` as it is.
 
-## What GitLab doesn't get
+## The pipeline
 
-The pipeline of the baseline only works on GitHub. Tell the owner before step 2 what a project on GitLab misses, and continue when the owner agrees:
+The baseline only has a pipeline for GitHub. The first project on GitLab makes one for GitLab, and brings it back to the baseline, so that every later project
+starts with it. Step 5 under "Set up the repo" says how. If `.gitlab-ci.yml` is already in the main folder, skip the rest of this chapter and that step.
+
+Tell the owner before step 2 that Claude makes the pipeline right after the setup, and what the project misses until then. Continue when the owner agrees:
 
 - **Checks:** Claude runs the checks itself, and puts the output in the merge request. GitLab doesn't stop a merge when one fails.
 - **The spec document:** the PDF and the web page are only made on somebody's own computer, and aren't published.
@@ -61,7 +64,7 @@ Use the number that the first command shows. After `fill-names.ts`, read the `gi
      -F only_allow_merge_if_all_discussions_are_resolved=true -F remove_source_branch_after_merge=true
    ```
 
-   By hand: *Settings*, *Merge requests*. Leave *Pipelines must succeed* off: without a pipeline, it blocks every merge.
+   By hand: *Settings*, *Merge requests*. Leave *Pipelines must succeed* off until there is a pipeline: without one, it blocks every merge.
 3. Look at the result, because GitLab ignores a setting that it doesn't know:
 
    ```bash
@@ -70,3 +73,32 @@ Use the number that the first command shows. After `fill-names.ts`, read the `gi
    ```
 4. **Updates of versions:** the owner decides whether to use Renovate. Explain the choices under "Set up" in
    [`cicd/README.md`](../../../cicd/README.md#update-the-versions), and follow the chosen one. Without Renovate, nothing proposes updates.
+5. **The pipeline:** make the issue "Make the pipeline for GitLab" from the text below, after the names are filled in. It is the first work after the merge
+   of the setup. Copy everything, because step 7 of the setup deletes this page.
+
+## The issue about the pipeline
+
+**Goal:** the project has a pipeline on GitLab that does the same as the one of the baseline on GitHub, and the baseline has it too.
+
+**What it must do**
+
+- On every merge request: the check of the specs, the tests of the scripts, and the check of large files. When the specs change, also build the
+  web page and the PDF, and attach them.
+- After every merge to `main`: publish the web page and the PDF at an address that stays the same.
+- By hand: somebody chooses one job from a list, on any branch. A review by Claude only starts that way, and never blocks a merge. Labels never start a job.
+- With a schedule, only when the owner wants it: start Renovate.
+
+**To do**
+
+- [ ] Get a copy of the baseline: `git clone https://github.com/RobinRietdijk/baseline`. Read `.github/workflows/`, `cicd/README.md` and `cicd/reviews/README.md`
+      there, with the comments, because they say why each job works as it does. Read `cicd/setup/` and `.claude/skills/setup-project/` too.
+- [ ] Look up in the documentation of GitLab how to do the same there. Don't translate the files line by line: keep what each job does, and use what
+      GitLab has for it. Say it when something isn't possible, or needs a paid plan.
+- [ ] Make the pipeline in a merge request of its own. Let every job run, and see each check fail once on a wrong file.
+- [ ] Correct every text that says that there is no pipeline: `.claude/skills/git/platform.md`, `cicd/README.md`, `cicd/reviews/README.md` and `README.md`.
+- [ ] After the merge, turn on *Pipelines must succeed*: `glab api --method PUT projects/:fullpath -F only_allow_merge_if_pipeline_succeeds=true`
+- [ ] Bring it back to the baseline, after the owner agrees, because that is another repo. Follow the `git` skill of the baseline, and open a pull request there with:
+  - the files of the pipeline, without anything about this project
+  - `cicd/setup/host-files.ts`, with a test: a project on GitHub doesn't get these files
+  - the same corrections in the texts for GitLab: the parts between `gitlab:start` and `gitlab:end`, and `platform-gitlab.md`
+  - `gitlab.md` and `README.md`: remove what they say about the missing pipeline, and this issue. Add the setting *Pipelines must succeed*
