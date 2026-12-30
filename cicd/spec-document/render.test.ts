@@ -1,4 +1,4 @@
-/** Tests for the links between specs in render.ts. */
+/** Tests for the links between specs, and topics without specs, in render.ts. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readPage } from './read.ts';
@@ -26,4 +26,17 @@ test('a link to a spec of another topic goes to the document of that topic', asy
   const { product, safety } = await readLinkedPages();
   const html = await renderTopic(safety, [product, safety], new Map());
   assert.ok(html.includes('<a href="product.html#PRJ.PROD.001">the product</a>'));
+});
+
+test('a topic without specs says so', async () => {
+  const folder = await writePages({ README: 'xref:safety.adoc[Safety]', safety: '[#specs]\n== Specs' });
+  const [main, safety] = await Promise.all(['README', 'safety'].map(name => readPage(name, folder)));
+  const html = await renderAllSpecs(main, [safety], new Map());
+  assert.ok(html.includes('No specs yet.'));
+});
+
+test('the cover has no date when there are no specs', async () => {
+  const folder = await writePages({ README: '' });
+  const html = await renderAllSpecs(await readPage('README', folder), [], new Map());
+  assert.ok(html.includes('<p>0 specs</p>'));
 });

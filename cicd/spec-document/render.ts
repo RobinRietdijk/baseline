@@ -125,6 +125,7 @@ function partSection(part: Part, number: number, allSpecs: Spec[], specAddress: 
       return `<section class="chapter" ${several ? `id="${chapter.id}"` : ''}>
         ${several ? `<h3 class="title"><b>${chapterNumber}</b> ${chapter.title}</h3>` : ''}
         ${each(chapter.subChapters, (sub, j) => `<h3 class="section">${chapterNumber}.${j + 1} ${sub.title}</h3>\n${sub.html}`)}
+        ${chapter.specs.length || chapter.subChapters.length ? '' : '<p>No specs yet.</p>'}
         ${chapter.specs.length ? specTable(chapter.specs) : ''}
         ${each(chapter.specs, spec => specCard(spec, childrenOf(spec), specAddress))}
       </section>`;
@@ -181,7 +182,7 @@ async function renderDocument(content: DocumentContent, allSpecs: Spec[]): Promi
   <div>
     <p>${content.label}</p>
     <h1>${content.title}</h1>
-    <p>${specs.length} specs, last revised ${lastRevision}</p>
+    <p>${specs.length} specs${lastRevision ? `, last revised ${lastRevision}` : ''}</p>
   </div>
   <img src="${logo}" alt="">
 </header>
