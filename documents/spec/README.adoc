@@ -64,7 +64,7 @@ Dropped:: No longer applicable. The spec remains in the document, so that its co
 | A title of a few words, in the heading next to the code.
 
 | Spec
-| One demand, with *must* or *must not*. The text is testable and states what is required, not how it is built. When the text ends with a colon, the list below it is part of the demand.
+| One demand, with *must* or *must not*. The text is testable and states what is required, not how it is built. It is on one line, with an empty line below it. When the text ends with a colon, the list below it is part of the demand.
 
 | Description
 | The reason for the spec, the meaning of its terms and, where useful, an example. It can link to another spec, as shown in the template. It has no headings: a sub-chapter belongs above the first spec of its chapter.
