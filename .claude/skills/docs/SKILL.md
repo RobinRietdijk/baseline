@@ -87,7 +87,8 @@ pnpm -C cicd build-spec
 ```
 
 The build needs Node.js and pnpm. The first time, also run `pnpm -C cicd exec playwright install chromium`, for the
-browser that makes the PDF. Add `--separate` to the last command to also get a document per topic. Look at the web
+browser that makes the PDF. Do that again after an update of Playwright, because each version has its own browser. When a cloud session refuses the
+download, the owner must allow `cdn.playwright.dev` in the network settings of the cloud environment. Add `--separate` to the last command to also get a document per topic. Look at the web
 page and the PDF after changing a style or template.
 
 The logo on the cover, which is also the icon of the web page, is the file with the name `logo` in `cicd/spec-document/`. To change it, replace that file. It can
