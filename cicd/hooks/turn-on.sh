@@ -1,6 +1,7 @@
 #!/bin/sh
-# Lets git start pre-push in this clone, next to the hooks that are already there, such as those of Git LFS. Claude Code runs this at the start of
-# every session, as .claude/settings.json says, and Claude reads what it prints.
+# Lets git start pre-push in this clone, next to the hooks that are already there, such as those of Git LFS. Claude Code runs this when a
+# session starts in the folder of the repo, as .claude/settings.json says. The git skill also runs it before the first push, for all other sessions.
+# Claude reads what it prints.
 
 cd "$(dirname "$0")/../.." || exit
 git config hook.protect-main.event pre-push
