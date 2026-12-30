@@ -18,6 +18,8 @@ it, is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md).
 
 ## After the review
 
+- When you continue with a pull request, first look at all its reviews by Claude. Every point that has no answer and isn't fixed is still open, also when the
+  review is from an earlier conversation, or a newer review doesn't mention it. Handle those points first.
 - Read the review before asking the owner to merge. Check every point yourself before changing anything, because the reviewer can be
   wrong. A reviewer always finds something, and fixing everything makes the result more complicated than needed.
 - When it says that the goal is not reached, change the work. Change the goal only after the owner agrees.
@@ -25,4 +27,5 @@ it, is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md).
 - **Optional:** follow a point only when it makes things simpler, or when the owner wants it.
 - Answer in one comment on the pull request: what is fixed, and for every point that is not, briefly the reason. The owner can
   then decide otherwise.
-- Don't ask for a new review after the fixes. The owner starts one when they want it.
+- A new review checks whether each point is fixed or has a good reason. Don't start one after the fixes: tell the owner that it is possible,
+  and they decide.

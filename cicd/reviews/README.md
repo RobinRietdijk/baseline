@@ -45,6 +45,9 @@ Only review the pull request of somebody that you trust this way, because the re
 gitlab:end -->
 - **Fresh eyes:** the reviewer doesn't know the conversation in which the change was made. So it judges the result, not the reasoning
   of the author.
+- **Earlier points:** a new review on the same pull request first reads all earlier reviews and replies. For each point that wasn't closed yet, it says
+  whether it is fixed, left out for a good reason, or still open. It checks this in the files. A point that nobody
+  answered or fixed is open, so it isn't forgotten when nobody was watching.
 - **Any format works:** Claude looks for the issue by itself. Without an issue or a description, it says which goal it assumed.
 - **Access:** Claude can read all files of the repo, the pull request, and the issues. It can't change or run anything.
 
