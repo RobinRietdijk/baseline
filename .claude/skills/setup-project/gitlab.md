@@ -90,7 +90,8 @@ of Creative Commons, use the official text in the list of SPDX, with the name of
 
 - On every merge request: the check of the specs, the tests of the scripts, and the check of large files. When the specs change, also build the
   web page and the PDF, and attach them.
-- After every merge to `main`: publish the web page and the PDF at an address that stays the same.
+- After every merge to `main`: publish the web page and the PDF at an address that stays the same. Also run the check of the specs and the tests of the
+  scripts again, because two merge requests can each pass and be wrong together.
 - By hand: somebody chooses one job from a list, on any branch. A review by Claude only starts that way, and never blocks a merge. Labels never start a job.
 - With a schedule, only when the owner wants it: start Renovate.
 

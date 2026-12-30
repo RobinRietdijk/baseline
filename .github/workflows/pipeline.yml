@@ -38,12 +38,13 @@ jobs:
     name: Rules
     uses: ./.github/workflows/rules.yml
 
-  # Checks whether a pull request can be merged, or runs one of its jobs by hand.
+  # Checks whether a pull request can be merged, and main after every merge. Also runs one of its jobs by hand.
   validate:
     name: Validate
     needs: rules
     if: >-
       needs.rules.outputs.on_pull_request == 'true' ||
+      needs.rules.outputs.on_main == 'true' ||
       needs.rules.outputs.manual != '' ||
       needs.rules.outputs.never == 'true'
     # Reviews by Claude: only that job uses the last two permissions and the token. The other checks can only read the files.
