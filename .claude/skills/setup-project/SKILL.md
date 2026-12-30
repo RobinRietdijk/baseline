@@ -35,6 +35,7 @@ Then look for the open issue of the setup, with "Find the setup issue" on the pa
   branch, compare the list with the commits, tell the owner where you continue, and go on with the first to-do that isn't ticked.
 - **There is none:** nothing has been written yet. Start with step 1. When the repo also has work of its own, do this
   setup, but learn the product and write the specs from that work, as steps 2 and 4 of [`existing-repo.md`](existing-repo.md) say.
+  The specs still go in the pull request of the setup.
 
 ## 1. Check the start
 

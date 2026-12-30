@@ -1,9 +1,9 @@
 /** Tests for add.ts. */
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { addBaseline, type AddResult } from './add.ts';
+import { addBaseline, type AddResult, findDifferent } from './add.ts';
 import { runGit } from './git.ts';
 import { readRecord } from './record.ts';
 import { commitFiles, createProject, createRepo, NAMES } from './test-repos.ts';
@@ -101,4 +101,30 @@ test('it stops when the project has changes that are not committed', () => {
   const project = createRepo({ 'app.txt': 'app\n' });
   writeFileSync(join(project, 'app.txt'), 'changed\n');
   assert.throws(() => addBaseline(project, createRepo(BASELINE_FILES), NAMES), /not committed/);
+});
+
+test('nothing is added to a folder that has other capitals in the project', () => {
+  assert.equal(existsSync(join(add({ 'Documents/notes.txt': 'text\n' }).project, 'documents/rules.md')), false);
+});
+
+test('a folder with other capitals is listed as different', () => {
+  assert.deepEqual(add({ 'Documents/notes.txt': 'text\n' }).different, ['Documents']);
+});
+
+test('the different files can be found again', () => {
+  const { baseline, project } = add({ 'README.md': '# Shop\n' });
+  assert.deepEqual(findDifferent(project, baseline).different, ['README.md']);
+});
+
+test('the different files are found again with the version that the project remembers', () => {
+  const { baseline, project } = add({ 'README.md': '# Shop\n' });
+  commitFiles(baseline, { 'README.md': '# PROJECT_NAME, newer\n' });
+  assert.equal(read(findDifferent(project, baseline).baselineVersions, 'README.md'), '# Web shop\n');
+});
+
+test('finding the different files again adds nothing', () => {
+  const { baseline, project } = add({ 'README.md': '# Shop\n' });
+  rmSync(join(project, 'documents/rules.md'));
+  findDifferent(project, baseline);
+  assert.equal(existsSync(join(project, 'documents/rules.md')), false);
 });
