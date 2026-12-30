@@ -47,7 +47,8 @@ Use the number that the first command shows. After `fill-names.ts`, read the `gi
 ## The text of a license
 
 `glab api templates/licenses` lists the common ones, and `glab api templates/licenses/mit --jq .content` shows the text of one. For another license, such as one
-of Creative Commons, use the text on its own website.
+of Creative Commons, use the official text in the list of SPDX, with the name of the license there:
+`curl -fsS https://raw.githubusercontent.com/spdx/license-list-data/main/text/CC-BY-4.0.txt`
 
 ## Set up the repo
 

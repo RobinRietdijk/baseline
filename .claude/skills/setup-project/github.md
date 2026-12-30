@@ -13,8 +13,9 @@ help the owner to sign in with `gh auth login`, to give Claude access, or to tur
 
 ## The text of a license
 
-`gh api licenses` lists the common ones, and `gh api licenses/mit --jq .body` shows the text of one. For another license, such as one of Creative Commons, use the
-text on its own website.
+`gh api licenses` lists the common ones, and `gh api licenses/mit --jq .body` shows the text of one. A cloud session refuses this command.
+Then, and for another license such as one of Creative Commons, use the official text in the list of SPDX, with the name of the license there:
+`curl -fsS https://raw.githubusercontent.com/spdx/license-list-data/main/text/CC-BY-4.0.txt`
 
 ## Set up the repo
 
