@@ -60,3 +60,10 @@ test('the cover has no date when there are no specs', async () => {
   const html = await renderAllSpecs(await readPage('README', folder), [], new Map());
   assert.ok(html.includes('<p>0 specs</p>'));
 });
+
+test('the title at the bottom of a page of the PDF has no codes of HTML', async () => {
+  const folder = await writePages({ safety: '' });
+  const safety = { ...(await readPage('safety', folder)), title: 'Teacher&#8217;s &quot;food&quot; &amp; drink' };
+  const html = await renderTopic(safety, [safety], new Map());
+  assert.ok(html.includes('content: "PROJECT_NAME specification: Teacher\u2019s \\22 food\\22  & drink"'));
+});
