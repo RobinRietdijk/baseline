@@ -68,6 +68,10 @@ test('the skills only name a platform on the page about it', () => {
   assert.deepEqual(wrongLines.filter(line => !GITHUB_IS_RIGHT.some(place => place.test(line))), []);
 });
 
+test('nothing in a project refers to the decisions about the baseline', () => {
+  assert.deepEqual(fillBaseline('github').filter(line => /decisions\.md/.test(line)), []);
+});
+
 test('nothing in a project on GitLab is about GitHub', () => {
   const wrongLines = fillBaseline('gitlab').filter(line => /github|dependabot|\bgh (?:api|pr|issue|auth)\b|\bpull$|pull request|\bGH-/i.test(line));
   assert.deepEqual(wrongLines.filter(line => !GITHUB_IS_RIGHT.some(place => place.test(line))), []);
