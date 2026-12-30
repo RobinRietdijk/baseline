@@ -129,6 +129,10 @@ test('text directly under a chapter heading is a problem', () => {
   assertProblem(SAFETY_PATH, '== Specs\n', '== Specs\n\nText.\n', "text directly under chapter 'Specs'");
 });
 
+test('a table with a name directly under a chapter heading is a problem', () => {
+  assertProblem(SAFETY_PATH, '== Specs\n', '== Specs\n\n[#limits]\n|===\n| a\n|===\n', "text directly under chapter 'Specs'");
+});
+
 test('a chapter without anything in it is not a problem', () => {
   assert.deepEqual(checkSpecs(replaceOnPage(createCorrectPages(), SAFETY_PATH, '[#specs]\n', '[#terms]\n== Terms\n\n[#specs]\n')), []);
 });

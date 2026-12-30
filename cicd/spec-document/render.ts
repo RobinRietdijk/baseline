@@ -62,6 +62,11 @@ function overviewWithStatuses(overview: Chapter, statuses: Statuses, specs: Spec
   return { ...overview, subChapters: [...others, { title, html: statusList(statuses, specs) }] };
 }
 
+/** Returns a note for a topic that has no specs yet, and nothing for other topics. */
+function noteAboutSpecs(topic: Page): string {
+  return specsIn(topic.chapters).length > 0 ? '' : '<p>No specs yet.</p>';
+}
+
 /** Returns a part that has only the given chapter. */
 function partOfChapter(chapter: Chapter): Part {
   return { id: chapter.id, title: chapter.title, introduction: '', chapters: [chapter] };
@@ -125,7 +130,6 @@ function partSection(part: Part, number: number, allSpecs: Spec[], specAddress: 
       return `<section class="chapter" ${several ? `id="${chapter.id}"` : ''}>
         ${several ? `<h3 class="title"><b>${chapterNumber}</b> ${chapter.title}</h3>` : ''}
         ${each(chapter.subChapters, (sub, j) => `<h3 class="section">${chapterNumber}.${j + 1} ${sub.title}</h3>\n${sub.html}`)}
-        ${chapter.specs.length || chapter.subChapters.length ? '' : '<p>No specs yet.</p>'}
         ${chapter.specs.length ? specTable(chapter.specs) : ''}
         ${each(chapter.specs, spec => specCard(spec, childrenOf(spec), specAddress))}
       </section>`;
@@ -212,7 +216,7 @@ export async function renderAllSpecs(main: Page, topics: Page[], statuses: Statu
     ...topics.map(topic => ({
       id: topic.name,
       title: topic.title,
-      introduction: `<p class="intro">This chapter defines ${topic.goal}.</p>`,
+      introduction: `<p class="intro">This chapter defines ${topic.goal}.</p>${noteAboutSpecs(topic)}`,
       chapters: topic.chapters,
     })),
     ...main.chapters.map(partOfChapter),
@@ -229,6 +233,7 @@ export async function renderTopic(topic: Page, topics: Page[], statuses: Statuse
   const specAddress = (code: string) => (pageOf(code) === topic ? `#${code}` : `${pageOf(code)?.name}.html#${code}`);
   const overview = overviewWithStatuses(topic.overview, statuses, specsIn(topic.chapters));
   const parts = [overview, ...topic.chapters].map(partOfChapter);
+  parts[parts.length - 1].introduction = noteAboutSpecs(topic);
   const content = { label: 'PROJECT_NAME specification', title: topic.title, parts, specAddress };
   const html = await renderDocument(content, specsIn(topics.flatMap(other => other.chapters)));
   return html

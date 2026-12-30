@@ -28,11 +28,31 @@ test('a link to a spec of another topic goes to the document of that topic', asy
   assert.ok(html.includes('<a href="product.html#PRJ.PROD.001">the product</a>'));
 });
 
-test('a topic without specs says so', async () => {
-  const folder = await writePages({ README: 'xref:safety.adoc[Safety]', safety: '[#specs]\n== Specs' });
-  const [main, safety] = await Promise.all(['README', 'safety'].map(name => readPage(name, folder)));
-  const html = await renderAllSpecs(main, [safety], new Map());
-  assert.ok(html.includes('No specs yet.'));
+/** Returns the index page and a topic with the given text. */
+async function readTopic(topicText: string) {
+  const folder = await writePages({ README: 'xref:safety.adoc[Safety]', safety: topicText });
+  return Promise.all(['README', 'safety'].map(name => readPage(name, folder)));
+}
+
+for (const [description, topicText] of [
+  ['an empty chapter', '[#specs]\n== Specs'],
+  ['only a sub-chapter', '[#specs]\n== Specs\n\n=== Terms\n\nA term.'],
+  ['only the Document Overview', ''],
+]) {
+  test(`a topic with ${description} says that it has no specs`, async () => {
+    const [main, safety] = await readTopic(topicText);
+    assert.equal((await renderAllSpecs(main, [safety], new Map())).split('No specs yet.').length, 2);
+  });
+}
+
+test('the document of one topic says that it has no specs', async () => {
+  const [, safety] = await readTopic('[#specs]\n== Specs');
+  assert.equal((await renderTopic(safety, [safety], new Map())).split('No specs yet.').length, 2);
+});
+
+test('an empty chapter of a topic with specs does not say that there are no specs', async () => {
+  const [main, safety] = await readTopic(`[#terms]\n== Terms\n\n${createSpecText('PRJ.SAFE.001', 'The reason.')}`);
+  assert.ok(!(await renderAllSpecs(main, [safety], new Map())).includes('No specs yet.'));
 });
 
 test('the cover has no date when there are no specs', async () => {
