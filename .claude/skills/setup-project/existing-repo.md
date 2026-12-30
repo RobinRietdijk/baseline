@@ -18,6 +18,9 @@ points are different in a repo that already exists:
   and choose that as the default branch under *Settings*, *Repository*.
 - **There is no pnpm project in the main folder, but there is one of npm or Yarn:** the baseline needs pnpm there. Tell the owner that the repo must
   move to pnpm, and stop when they don't want that.
+- **A repo on GitLab has a `.gitlab-ci.yml` of its own:** that isn't the pipeline of the baseline. Don't skip "The pipeline" in
+  [`gitlab.md`](gitlab.md) because of it: the pipeline of the baseline must be added to it, and its own jobs stay. Leave *Pipelines must succeed* as
+  it is.
 
 ## 2. Understand what is there
 
