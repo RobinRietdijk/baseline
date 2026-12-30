@@ -55,6 +55,9 @@ code, .code, .foot a, .specs td:first-child { font-family: "Barlow Semi Condense
 table { break-inside: avoid; break-after: avoid; width: 100%; margin-bottom: 18pt; border-collapse: collapse; }
 th { padding: 0 0 4pt; text-align: left; font-size: 9pt; color: var(--soft); }
 td { padding: 4pt 0; border-top: .5pt solid var(--line); }
+/* A long table of specs continues on the next page, but a row stays whole. */
+.specs { break-inside: auto; break-after: auto; }
+.specs tr { break-inside: avoid; }
 .specs td:first-child { width: 82pt; }
 .specs th:last-child, .specs td:last-child { width: 52pt; }
 .tableblock td:first-child { font-weight: 600; }
