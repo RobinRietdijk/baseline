@@ -390,11 +390,11 @@ test('a link to a page with link instead of xref is a problem', () => {
 });
 
 test('a link to any file is not a problem in a note that the document leaves out', () => {
-  assert.deepEqual(checkPageLinks('ifdef::env-github[]\nSee link:../project/roadmap.md[c].\nendif::[]'), []);
+  assert.deepEqual(checkPageLinks('ifdef::env-website[]\nSee link:../project/roadmap.md[c].\nendif::[]'), []);
 });
 
 test('a link to a missing file is also a problem in a note that the document leaves out', () => {
-  assert.deepEqual(checkPageLinks('ifdef::env-github[]\nSee link:b.md[b].\nendif::[]'), ['broken link: b.md']);
+  assert.deepEqual(checkPageLinks('ifdef::env-website[]\nSee link:b.md[b].\nendif::[]'), ['broken link: b.md']);
 });
 
 test('a link to a web address is not checked', () => {

@@ -10,7 +10,7 @@ export const PLACES_WITHOUT_TESTS = ['documents', '.claude', 'cicd/specs', 'cicd
 /** The page with the table of all topics and the list of statuses. */
 export const INDEX_PATH = `${SPEC_FOLDER}/README.adoc`;
 const ALLOWED_STATUSES = ['new', 'active', 'changed', 'dropped'];
-/** The notes that only the website of GitHub or GitLab shows. The document leaves them out. */
+/** The notes that only the website of the repo shows. The document leaves them out. */
 const HOST_NOTES = /^ifdef::.*?^endif::\[\]$/gms;
 const OVERVIEW_NAME = 'document-overview';
 const OVERVIEW_HEADING = `[#${OVERVIEW_NAME}]\n== Document Overview\n`;
