@@ -3,15 +3,15 @@ import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-/** Returns a chapter with one spec that has the given code and description. */
-export function createSpecText(code: string, description: string): string {
+/** Returns a chapter with one spec that has the given code, description and demand. */
+export function createSpecText(code: string, description: string, demand = 'The product *must* stop.'): string {
   return `[#specs]
 == Specs
 
 [id=${code},status=new,revision=2026-01-01,parents=""]
 === ${code}: Stop
 
-The product *must* stop.
+${demand}
 
 ${description}
 
