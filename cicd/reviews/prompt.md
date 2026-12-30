@@ -10,8 +10,9 @@ kind, and don't expect code or tests where the project has none.
   When the change is too large for that, use `git diff HEAD^1 HEAD -- <path>` for one file or folder at a time.
 - Look for the issue that it belongs to. The number can be anywhere in the title, the description or the name of the branch, such as
   `#43` or `GH-43`. `gh issue view <number> --json title,body,comments` shows it.
-- `gh pr view <number> --json comments --jq '.comments[-5:]'` shows the last five comments, with the newest at the end. Take a larger number when
-  the last review isn't among them. A review starts with `## Review by Claude`, and its `author` is `github-actions`.
+- `gh pr view <number> --json comments --jq '.comments[0:3]'` shows the first three comments, with the oldest first. Go on with `[3:6]`, `[6:9]` and so
+  on, until the answer is `[]`, so that you have read them all. All at once, they can be too long to show. A review starts with `## Review by Claude`,
+  and its `author` is `github-actions`.
 <!-- github:end -->
 <!-- gitlab:start
 - `glab mr view <number> --output json` shows the title, the description and the branches of the pull request, and
@@ -19,7 +20,9 @@ kind, and don't expect code or tests where the project has none.
   `git diff origin/<target branch>...HEAD -- <path>` for one file or folder at a time. `git log origin/<target branch>..HEAD` shows the commits.
 - Look for the issue that it belongs to. The number can be anywhere in the title, the description or the name of the branch, such as
   `#43` or `GH-43`. `glab issue view <number>` shows it, and with `--comments` also the comments.
-- `glab mr view <number> --comments --per-page 100` shows the comments. A review starts with a line that says that Claude wrote it.
+- `glab mr view <number> --comments --per-page 3 --page 1` shows the first three comments, with the oldest first. Go on with `--page 2` and so on, until
+  there are no more comments, so that you have read them all. All at once, they can be too long to show. A review starts with a line that says that Claude
+  wrote it.
 gitlab:end -->
 - `CLAUDE.md` and the skills in `.claude/skills/` have the rules of the team. `documents/project/` has the roadmap and earlier decisions.
 - The specs in `documents/spec/` say what the finished product must do. Each one has a code, such as `PRJ.SEC.001`.
@@ -53,9 +56,9 @@ Check that the change is correct:
   a likely mistake would go unnoticed.
 - **Text and other files** have no mistakes, and don't contradict themselves or the rest of the repo.
 
-When the pull request already has a review by Claude, check what happened with the points of the last one. Skip a review that could not be made.
-Its points are the findings, and the earlier points that it still called open. What it called fixed or left out is closed. Look up every point in
-the files as they are now:
+When the pull request already has reviews by Claude, check what happened with the points of all of them, not only of the last one. Skip a review that
+could not be made. A point is closed when a later review called it fixed or left out. A point that no later review mentions is not closed. Look up every
+point that isn't closed in the files as they are now, and put a point that came back in several reviews on one line:
 
 - **Fixed:** the files show it. A reply that says so is not enough. Say so too when the fix only solves a part, or causes a new problem.
 - **Left out:** a reply gives a reason, and that reason is right. A decision that the owner made is always a good reason, but
@@ -66,7 +69,7 @@ Put this under the heading **Earlier points**, before the other findings, with o
 for those whether they were **Must fix** or **Optional**, and what must still happen. Don't repeat any of these points under the other headings. A new
 problem that a fix causes does belong there.
 
-Then review the whole change as usual, also the parts that the last review said nothing about. It may have missed something.
+Then review the whole change as usual, also the parts that no review said anything about. They may have missed something.
 
 Put the new findings under two headings, and leave out a heading without findings:
 

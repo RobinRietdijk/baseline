@@ -18,8 +18,8 @@ it, is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md).
 
 ## After the review
 
-- When you continue with a pull request, first look at its last review by Claude. Every point that has no answer and isn't fixed is still open, also when the
-  review is from an earlier conversation. Handle those points first.
+- When you continue with a pull request, first look at all its reviews by Claude. Every point that has no answer and isn't fixed is still open, also when the
+  review is from an earlier conversation, or a newer review doesn't mention it. Handle those points first.
 - Read the review before asking the owner to merge. Check every point yourself before changing anything, because the reviewer can be
   wrong. A reviewer always finds something, and fixing everything makes the result more complicated than needed.
 - When it says that the goal is not reached, change the work. Change the goal only after the owner agrees.
