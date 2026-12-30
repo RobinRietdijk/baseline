@@ -4,15 +4,15 @@
 
 ### 1.1 Goal of this document
 
-This document records the checks that prove that a spec is met, for specs that an automatic test cannot prove.
+This document records the checks that prove that a spec is met, for specs without an automatic test, such as a required language or material.
 
 ### 1.2 Document structure
 
-Each check has its own sub-chapter in chapter 2, with the following parts:
+Each check has its own sub-chapter in chapter 2. The heading contains the codes of the specs that the check proves. The text has the following parts:
 
-- **Specs:** a line of its own that starts with `Proves:`, followed by the codes of the specs. It has no label or bold text, because the check of the specs looks for exactly this form.
 - **Steps:** what was done, in enough detail to repeat it.
 - **Result:** what was observed, the date, and the version of the product.
+- **Again when:** the changes after which the check must be repeated.
 
 ## 2. Checks
 

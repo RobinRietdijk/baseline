@@ -200,4 +200,5 @@ give the owner the step to do by hand, and continue.
    Then propose the next issue: the most important topic without details, or the smallest version that the owner can try, with the
    codes of the specs it meets.
 6. The baseline has no rules for one language or tool on purpose. When the project uses one, propose to add its formatter, linter,
-   tests and conventions to the `code` skill and the pipeline, or a skill of its own for other kinds of work.
+   tests and conventions to the `code` skill and the pipeline, or a skill of its own for other kinds of work. For its tests, first agree on
+   how they name the specs, as the `specs` skill says.

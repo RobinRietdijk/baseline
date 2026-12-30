@@ -1,12 +1,12 @@
 /** Checks the pages with specs: the format of every spec, and everything the build of the spec document relies on. */
 import { posix } from 'node:path';
-import type { FileLine, Pages } from './repository.ts';
+import type { Pages } from './repository.ts';
 
 export const SPEC_FOLDER = 'documents/spec';
-/** The start of a line that says which specs a test or a written check proves. */
-export const PROOF_START = 'Proves: ';
-/** Folders with the specs themselves, and with examples of codes that prove nothing. */
-export const FOLDERS_WITHOUT_PROOF = [SPEC_FOLDER, '.claude', 'cicd/specs'];
+/** The page with the checks that people do, for specs that no test can prove. */
+export const CHECKS_PATH = 'documents/project/checks.md';
+/** Folders with examples of marks that prove nothing. */
+export const FOLDERS_WITHOUT_TESTS = ['documents', '.claude', 'cicd/specs'];
 /** The page with the table of all topics and the list of statuses. */
 export const INDEX_PATH = `${SPEC_FOLDER}/README.adoc`;
 const ALLOWED_STATUSES = ['new', 'active', 'changed', 'dropped'];
@@ -312,27 +312,34 @@ export function checkLinks(pagePath: string, pageText: string, fileExists: (file
   ];
 }
 
-/** Returns the codes on a line that says what a test or written check proves. Only symbols, such as those of a comment, can come before it. */
-function readProvenCodes(lineText: string): string[] {
-  const [, codeList = ''] = lineText.match(new RegExp(`^\\W*${PROOF_START}(.*)`)) ?? [];
-  return findFirstGroups(codeList, /(PRJ\.\w+\.\w+)/g);
+/** Returns the codes of specs right after each mark. More codes can follow each other, also on the next lines, with only symbols in between. */
+function readTestedCodes(fileText: string, testMarks: string[]): string[] {
+  const textsAfterMarks = testMarks.flatMap(testMark => fileText.split(testMark).slice(1));
+  const codeLists = textsAfterMarks.map(textAfterMark => textAfterMark.match(/^(?:\W*PRJ\.\w+\.\w+)+/)?.[0] ?? '');
+  return codeLists.flatMap(codeList => findFirstGroups(codeList, /(PRJ\.\w+\.\w+)/g));
+}
+
+/** Returns the codes of specs in the headings of the written checks. */
+function readCheckedCodes(checksText: string): string[] {
+  return findFirstGroups(checksText, /^(#+ .*)$/gm).flatMap(heading => findFirstGroups(heading, /(PRJ\.\w+\.\w+)/g));
 }
 
 /** Finds active specs without a test or written check, and tests and checks of specs that do not exist. */
-export function checkProof(pages: Pages, proofLines: FileLine[]): Problem[] {
+export function checkProof(pages: Pages, checksText: string, testFiles: Pages, testMarks: string[]): Problem[] {
   const existingCodes = [...pages.values()].flatMap(findSpecCodes);
-  const provenCodes = new Set(proofLines.flatMap(({ lineText }) => readProvenCodes(lineText)));
+  const provenCodes = [
+    ...readCheckedCodes(checksText).map(specCode => ({ pagePath: CHECKS_PATH, specCode })),
+    ...[...testFiles].flatMap(([pagePath, fileText]) => readTestedCodes(fileText, testMarks).map(specCode => ({ pagePath, specCode }))),
+  ];
   const activeSpecs = [...pages].flatMap(([pagePath, pageText]) => readSpecsOnPage(pagePath, pageText)).filter(spec => spec.status === 'active');
-  const specsWithoutProof = activeSpecs.filter(spec => !provenCodes.has(spec.code));
-  const unknownCodes = proofLines.flatMap(({ filePath, lineText }) =>
-    readProvenCodes(lineText).filter(specCode => !existingCodes.includes(specCode)).map(specCode => ({ filePath, specCode })),
-  );
+  const specsWithoutProof = activeSpecs.filter(spec => !provenCodes.some(({ specCode }) => specCode === spec.code));
+  const unknownCodes = provenCodes.filter(({ specCode }) => !existingCodes.includes(specCode));
   return [
     ...specsWithoutProof.map(({ pagePath, code }) => ({
       pagePath,
-      message: `${code}: is active, but no test or written check has the line '${PROOF_START}${code}'`,
+      message: `${code}: is active, but has no test with a mark from cicd/specs/test-marks.ts, and no written check in ${CHECKS_PATH}`,
     })),
-    ...unknownCodes.map(({ filePath, specCode }) => ({ pagePath: filePath, message: `proves ${specCode}, which does not exist` })),
+    ...unknownCodes.map(({ pagePath, specCode }) => ({ pagePath, message: `proves ${specCode}, which does not exist` })),
   ];
 }
 

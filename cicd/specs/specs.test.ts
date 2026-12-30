@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { removeCodeBlocks, type Pages } from './repository.ts';
-import { checkLinks, checkProof, checkSpecs, countSpecs, INDEX_PATH, SPEC_FOLDER, type Problem } from './specs.ts';
+import { checkLinks, checkProof, checkSpecs, CHECKS_PATH, countSpecs, INDEX_PATH, SPEC_FOLDER, type Problem } from './specs.ts';
 
 const PRODUCT_PATH = `${SPEC_FOLDER}/product.adoc`;
 const SAFETY_PATH = `${SPEC_FOLDER}/safety.adoc`;
@@ -347,40 +347,62 @@ test('an image with a web address is not checked', () => {
   assert.deepEqual(checkImages('image::https://example.com/c.png[C]'), []);
 });
 
-/** Returns the messages about proof when PRJ.SAFE.001 has the given status, and one test file has the given line. */
-function checkProofLine(status: string, lineText: string): string[] {
+const TEST_PATH = 'tests/stop';
+const MISSING_PROOF = `${SAFETY_PATH}: PRJ.SAFE.001: is active, but has no test with a mark from cicd/specs/test-marks.ts, and no written check in ${CHECKS_PATH}`;
+
+/** Returns the messages about proof when PRJ.SAFE.001 has a status, with the text of the written checks and of one test file. */
+function checkSafetyProof({ status = 'active', checksText = '', testText = '' }): string[] {
   const pages = replaceOnPage(createCorrectPages(), SAFETY_PATH, 'status=new', `status=${status}`);
-  return checkProof(pages, [{ filePath: 'tests/stop', lineText }]).map(({ pagePath, message }) => `${pagePath}: ${message}`);
+  const problems = checkProof(pages, checksText, new Map([[TEST_PATH, testText]]), ['@Spec(', '// Spec: ']);
+  return problems.map(({ pagePath, message }) => `${pagePath}: ${message}`);
 }
 
-const MISSING_PROOF = `${SAFETY_PATH}: PRJ.SAFE.001: is active, but no test or written check has the line 'Proves: PRJ.SAFE.001'`;
-
 test('an active spec without a test or written check is a problem', () => {
-  assert.deepEqual(checkProofLine('active', ''), [MISSING_PROOF]);
+  assert.deepEqual(checkSafetyProof({}), [MISSING_PROOF]);
 });
 
 for (const status of ['new', 'changed', 'dropped']) {
   test(`a spec with the status ${status} needs no test or written check`, () => {
-    assert.deepEqual(checkProofLine(status, ''), []);
+    assert.deepEqual(checkSafetyProof({ status }), []);
   });
 }
 
-for (const lineText of ['Proves: PRJ.SAFE.001', '  // Proves: PRJ.SAFE.001', '# Proves: PRJ.SAFE.001', '<!-- Proves: PRJ.SAFE.001 -->']) {
-  test(`the line '${lineText}' proves a spec`, () => {
-    assert.deepEqual(checkProofLine('active', lineText), []);
-  });
-}
-
-test('one line can prove more than one spec', () => {
-  assert.deepEqual(checkProofLine('active', '// Proves: PRJ.PROD.001, PRJ.SAFE.001'), []);
+test('a test with a mark proves a spec', () => {
+  assert.deepEqual(checkSafetyProof({ testText: '@Spec("PRJ.SAFE.001")\nvoid stops() {}' }), []);
 });
 
-test('a line that only names a spec proves nothing', () => {
-  assert.deepEqual(checkProofLine('active', '// Stops the motor, see PRJ.SAFE.001'), [MISSING_PROOF]);
+test('a project can have more than one mark', () => {
+  assert.deepEqual(checkSafetyProof({ testText: '// Spec: PRJ.SAFE.001' }), []);
 });
 
-test('proof of a spec that does not exist is a problem', () => {
-  assert.deepEqual(checkProofLine('new', '// Proves: PRJ.SAFE.009'), ['tests/stop: proves PRJ.SAFE.009, which does not exist']);
+test('one test can prove more than one spec, on more than one line', () => {
+  assert.deepEqual(checkSafetyProof({ testText: '@Spec({\n  "PRJ.PROD.001",\n  "PRJ.SAFE.001",\n})' }), []);
+});
+
+test('a code without a mark proves nothing', () => {
+  assert.deepEqual(checkSafetyProof({ testText: '// See PRJ.SAFE.001' }), [MISSING_PROOF]);
+});
+
+test('a code further on after a mark proves nothing', () => {
+  assert.deepEqual(checkSafetyProof({ testText: '@Spec("PRJ.PROD.001")\nvoid stops() {} // PRJ.SAFE.001' }), [MISSING_PROOF]);
+});
+
+test('a written check with the code in its heading proves a spec', () => {
+  assert.deepEqual(checkSafetyProof({ checksText: '### 2.1 PRJ.PROD.001, PRJ.SAFE.001: Stop' }), []);
+});
+
+test('a code in the text of a written check proves nothing', () => {
+  assert.deepEqual(checkSafetyProof({ checksText: '### 2.1 Stop\n\nSee PRJ.SAFE.001.' }), [MISSING_PROOF]);
+});
+
+test('a test of a spec that does not exist is a problem', () => {
+  const messages = checkSafetyProof({ status: 'new', testText: '@Spec("PRJ.SAFE.009")' });
+  assert.deepEqual(messages, [`${TEST_PATH}: proves PRJ.SAFE.009, which does not exist`]);
+});
+
+test('a written check of a spec that does not exist is a problem', () => {
+  const messages = checkSafetyProof({ status: 'new', checksText: '### 2.1 PRJ.SAFE.009: Stop' });
+  assert.deepEqual(messages, [`${CHECKS_PATH}: proves PRJ.SAFE.009, which does not exist`]);
 });
 
 test('code blocks do not count as text', () => {

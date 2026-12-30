@@ -1,15 +1,18 @@
 /** Tests for repository.ts. They search this file itself. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findLines } from './repository.ts';
+import { readFilesWith } from './repository.ts';
 
 const UNIQUE_TEXT = 'this text is only in repository.test.ts';
 
-test('a line is found with the path of its file', () => {
-  const lineText = `const UNIQUE_TEXT = '${UNIQUE_TEXT}';`;
-  assert.deepEqual(findLines(UNIQUE_TEXT, []), [{ filePath: 'cicd/specs/repository.test.ts', lineText }]);
+test('a file with the text is found', () => {
+  assert.deepEqual([...readFilesWith([UNIQUE_TEXT], []).keys()], ['cicd/specs/repository.test.ts']);
 });
 
 test('an excluded folder is not searched', () => {
-  assert.deepEqual(findLines(UNIQUE_TEXT, ['cicd/specs']), []);
+  assert.equal(readFilesWith([UNIQUE_TEXT], ['cicd/specs']).size, 0);
+});
+
+test('without a text to search for, no file is found', () => {
+  assert.equal(readFilesWith([], []).size, 0);
 });
