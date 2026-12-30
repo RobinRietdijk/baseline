@@ -15,7 +15,7 @@ This document records rejected approaches and known risks, in order to prevent m
 
 | Approach | Reason for rejection |
 |---|---|
-| Protecting `main` with a hook of Claude Code that reads the text of a command | The shell can write a push in too many ways. Two reviews found common forms that it missed, such as a push with a comment or a redirect. It also can't see a push inside a script. Git's own [`pre-push` hook](../../cicd/hooks/README.md) gets the exact branches. |
+| Protecting `main` with a hook of Claude Code that reads the text of a command | The shell can write a push in too many ways. Two reviews found common forms that it missed, such as a push with a comment or a redirect. It also cannot see a push inside a script. Git's own [`pre-push` hook](../../cicd/hooks/README.md) gets the exact branches. |
 
 ## 3. Points of attention
 

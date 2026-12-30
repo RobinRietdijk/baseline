@@ -1,7 +1,7 @@
 # The hook that protects main
 
 Every change goes to `main` through a pull request. The ruleset of the repo enforces that, but GitHub refuses a ruleset for a private repo on a free
-account. This hook stops a push to `main` in every repo, also without a ruleset.
+account. This hook also works without a ruleset.
 
 Git starts `pre-push` before every push, and tells it which branches will change. So it doesn't matter how the push was written, or whether it is in
 a script. Only the first push of `main` to an empty repo is allowed.
@@ -17,6 +17,7 @@ same clone. The other hooks, such as those of Git LFS, keep working.
 
 It is a safety net against mistakes, not a lock. The ruleset is the only real lock. The hook doesn't stop:
 
+- a push with Git 2.53 or older, which cloud sessions can have
 - a push with `--no-verify`
 - a push from a clone in which Claude Code never ran, or doesn't trust the folder
 - a push from an older branch that doesn't have the hook yet

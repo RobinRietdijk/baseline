@@ -1,6 +1,6 @@
 /** Tests for turn-on.sh. The answer of 'git hook list' is made up, so that they work with every version of git. */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
@@ -43,7 +43,7 @@ function runHookCommand(): boolean {
   }
 }
 
-test('git starts the hook before a push', () => {
+test('the hook is set for the event pre-push', () => {
   turnOn('echo protect-main');
   assert.equal(execFileSync('git', ['config', 'hook.protect-main.event'], { cwd: REPO, encoding: 'utf8' }).trim(), 'pre-push');
 });
@@ -56,4 +56,17 @@ test('a push is stopped when the hook says so', () => {
 test('a push from a branch without the hook still works', () => {
   rmSync(join(REPO, 'cicd/hooks/pre-push'), { force: true });
   assert.equal(runHookCommand(), true);
+});
+
+const knowsHooksInSettings = spawnSync('git', ['-c', 'hook.a.event=pre-push', '-c', 'hook.a.command=true', 'hook', 'list', 'pre-push']).status === 0;
+
+test('git really stops a push to main after the script ran', { skip: !knowsHooksInSettings && 'needs Git 2.54' }, () => {
+  const remote = join(folder, 'remote.git');
+  const git = (...words: string[]) => spawnSync('git', words, { cwd: REPO, encoding: 'utf8' });
+  execFileSync('git', ['init', '--bare', remote], { stdio: 'ignore' });
+  git('-c', 'user.name=Test', '-c', 'user.email=test@localhost', '-c', 'commit.gpgsign=false', 'commit', '--allow-empty', '--message=Test');
+  git('push', remote, 'HEAD:main');
+  copyFileSync(join(import.meta.dirname, 'pre-push'), join(REPO, 'cicd/hooks/pre-push'));
+  execFileSync('sh', [SCRIPT]);
+  assert.match(git('push', remote, '--delete', 'main').stderr, /This pushes to main/);
 });
