@@ -296,6 +296,23 @@ test('text after the history is also a problem when the description has an ancho
   assert.deepEqual(messages.map(problem => problem.message), ['PRJ.SAFE.001: text after the history is shown in the wrong place']);
 });
 
+/** The demand and the description of the spec about safety, as they are in the correct pages. */
+const DEMAND_AND_REASON = 'The product *must* stop.\n\nThe reason for the spec.';
+
+test('a list below a demand with a colon is not a problem', () => {
+  const newText = 'The product *must* have both:\n\n* a lamp\n\n* a tank\n\nThe reason for the spec.';
+  assert.deepEqual(checkSpecs(replaceOnPage(createCorrectPages(), SAFETY_PATH, DEMAND_AND_REASON, newText)), []);
+});
+
+test('a demand with a colon but without a list is a problem', () => {
+  const newText = 'The product *must* have both:\n\nThe reason for the spec.';
+  assertProblem(SAFETY_PATH, DEMAND_AND_REASON, newText, 'PRJ.SAFE.001: a demand that ends with a colon must have a list');
+});
+
+test('a list in the demand without a description below it is a problem', () => {
+  assertProblem(SAFETY_PATH, DEMAND_AND_REASON, 'The product *must* have both:\n\n* a lamp\n* a tank', 'PRJ.SAFE.001: there is no description');
+});
+
 for (const marks of ['===', '====']) {
   test(`a heading with ${marks} inside a spec is a problem`, () => {
     assertProblem(SAFETY_PATH, '.History', `${marks} Terms\n\nText.\n\n.History`, "PRJ.SAFE.001: the heading 'Terms' below the start of a spec");

@@ -60,13 +60,20 @@ function toHtml(blocks: AbstractBlock[]): Promise<string[]> {
   return Promise.all(blocks.map(block => block.convert()));
 }
 
-/** Reads one spec. The first block is the spec, the last is the history, and everything between is the description. */
+/** Returns whether the demand, the first block of a spec, goes on in the block below it: a list after a colon. */
+function hasListInDemand(blocks: AbstractBlock[], demandHtml: string): boolean {
+  const isList = ['ulist', 'olist', 'dlist'].includes(blocks[1]?.getContext());
+  return isList && demandHtml.replace(/<[^>]+>/g, '').trim().endsWith(':');
+}
+
+/** Reads one spec. It starts with the demand, the last block is the history, and everything between is the description. */
 async function readSpec(section: AbstractBlock): Promise<Spec> {
   const code = required(section.getId(), 'The code of a spec');
   if (section.getBlocks().at(-1)?.getTitle() !== 'History') {
     throw new Error(`${code}: the history must be the last part of a spec, and a spec can't have headings`);
   }
   const blocks = await toHtml(section.getBlocks());
+  const demandCount = hasListInDemand(section.getBlocks(), blocks[0]) ? 2 : 1;
   const attribute = (name: string) => required(section.getAttribute(name), `${code}: ${name}`);
   return {
     code,
@@ -74,8 +81,8 @@ async function readSpec(section: AbstractBlock): Promise<Spec> {
     status: attribute('status'),
     revision: attribute('revision'),
     parents: attribute('parents').split(/,\s*/).filter(Boolean),
-    text: blocks[0],
-    description: blocks.slice(1, -1).join(''),
+    text: blocks.slice(0, demandCount).join(''),
+    description: blocks.slice(demandCount, -1).join(''),
     history: blocks[blocks.length - 1],
   };
 }
