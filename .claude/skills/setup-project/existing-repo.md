@@ -18,6 +18,7 @@ points are different in a repo that already exists:
   and choose that as the default branch under *Settings*, *Repository*. First look for the old name in workflows, scripts and links, and tell the
   owner what must change with it, also in other services: a workflow with `branches: [master]` stops without an error.
   When the repo already has another branch `main`, ask the owner which of the two the work goes to, before anything is renamed.
+- **In a cloud session**, `cicd/` isn't in the repo yet. Run the two commands with `pnpm -C <copy>/cicd` instead.
 - **A repo on GitLab has a `.gitlab-ci.yml` of its own:** that isn't the pipeline of the baseline. Don't skip "The pipeline" in
   [`gitlab.md`](gitlab.md) because of it: the pipeline of the baseline must be added to it, and its own jobs stay. Leave *Pipelines must succeed* as
   it is.
