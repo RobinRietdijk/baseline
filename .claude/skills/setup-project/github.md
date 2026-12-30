@@ -22,7 +22,7 @@ text on its own website.
    `Validate / Result`, and is merged with a merge commit:
    `gh api repos/REPO/rulesets --input cicd/setup/ruleset.json`
    By hand: *Settings*, *Rules*, *Rulesets*, *Import a ruleset*. GitHub refuses it for a private repo on a free account. Then tell the owner
-   that only [the hook](../../../cicd/hooks/README.md) protects `main`, and only in a clone with Git 2.54 or newer where Claude Code ran.
+   that only [the hook](../../../cicd/hooks/README.md) protects `main`, and only in a clone with Git 2.54 or newer where `turn-on.sh` ran.
 2. **Finished branches:** GitHub deletes the branch of a pull request after the merge:
    `gh api -X PATCH repos/REPO -F delete_branch_on_merge=true`
    By hand: *Settings*, *General*, *Automatically delete head branches*.

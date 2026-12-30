@@ -33,8 +33,8 @@ This is an agreement: nothing checks or blocks a name. So look at the names your
 - Start from the latest `main`, also when other pull requests are open. Only a branch in a [stack](#stacks) starts from another one.
 - Never commit or push to `main` directly: every change goes through a pull request. [A hook](../../../cicd/hooks/README.md) stops a push there. Never go
   around it, such as with `--no-verify`.
-- Before the first push in a conversation, run `sh cicd/hooks/turn-on.sh`. That turns on the hook, and does no harm when it is already on. It prints
-  nothing when the hook works, and otherwise says what to do. It doesn't always happen by itself.
+- Before the first push in a conversation, run `sh cicd/hooks/turn-on.sh` in the folder of the repo. That turns on the hook, and does no harm when it is
+  already on. It prints nothing when the hook works, and otherwise says what to do. It doesn't always happen by itself.
 - One logical change per commit, because every commit stays in the history.
 - When a generated file belongs in the repo, commit it together with the source or script that makes it, so the two never disagree.
 - In the commit body, say why, with the measurement or test behind the change when there is one.
