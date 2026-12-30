@@ -1,5 +1,5 @@
 /** Brings the changes in the baseline since the last time into a project that was made from it. */
-import { rmSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fillFolder, SETUP_FOLDERS } from './fill-folder.ts';
 import { listGitPaths, runGit, saveFiles, tryGit, withFilesOf } from './git.ts';
@@ -28,6 +28,8 @@ export interface UpdateResult {
   skipped: string[];
   /** Files that both changed in the same place. Git put both versions in them. */
   conflicts: string[];
+  /** Whether the files of pnpm went away from the main folder. The project can also use them for itself, and then needs them back. */
+  lostPnpmFiles: boolean;
 }
 
 /** Makes a commit in the repo of the project with a version of the baseline as the project would have it, and returns that commit. No branch has it. */
@@ -56,8 +58,10 @@ export function updateProject(projectFolder: string, baselineFolder: string): Up
   if (runGit(projectFolder, 'status', '--porcelain') !== '') throw new Error('The project has changes that are not committed yet.');
   const { commit: oldVersion, names, ...others } = readRecord(projectFolder);
   const newVersion = runGit(baselineFolder, 'rev-parse', 'HEAD');
-  if (newVersion === oldVersion) return { hasNews: false, skipped: [], conflicts: [] };
+  if (newVersion === oldVersion) return { hasNews: false, skipped: [], conflicts: [], lostPnpmFiles: false };
 
+  const lockFile = join(projectFolder, 'pnpm-lock.yaml');
+  const hadPnpmFiles = existsSync(lockFile);
   const oldCommit = commitFilledVersion(projectFolder, baselineFolder, oldVersion, names, []);
   const newCommit = commitFilledVersion(projectFolder, baselineFolder, newVersion, names, [oldCommit]);
   // This fails when there are conflicts. They are listed below. With this setting, a file that only the project has, such as its logo, moves
@@ -71,5 +75,5 @@ export function updateProject(projectFolder: string, baselineFolder: string): Up
 
   writeRecord(projectFolder, { ...others, commit: newVersion, names });
   runGit(projectFolder, 'add', RECORD_FILE);
-  return { hasNews: true, skipped, conflicts };
+  return { hasNews: true, skipped, conflicts, lostPnpmFiles: hadPnpmFiles && !existsSync(lockFile) };
 }

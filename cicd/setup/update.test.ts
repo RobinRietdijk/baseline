@@ -81,7 +81,7 @@ test('a file that the project deleted stays away', () => {
   rmSync(join(project, 'part/a.md'));
   commitFiles(project, {});
   commitFiles(baseline, { 'part/a.md': 'b\n' });
-  assert.deepEqual(updateProject(project, baseline), { hasNews: true, skipped: ['part/a.md'], conflicts: [] });
+  assert.deepEqual(updateProject(project, baseline), { hasNews: true, skipped: ['part/a.md'], conflicts: [], lostPnpmFiles: false });
   assert.equal(existsSync(join(project, 'part/a.md')), false);
 });
 
@@ -101,6 +101,14 @@ test('the logo of the project moves along when the baseline moves its folder', (
   commitFiles(baseline, filesIn(folders.new, { ...styles, 'logo.svg': 'example\n' }));
   assert.deepEqual(updateProject(project, baseline).conflicts, []);
   assert.equal(read(project, `${folders.new}/logo.svg`), 'own\n');
+});
+
+test('it says when the files of pnpm went away from the main folder', () => {
+  const baseline = createRepo({ 'pnpm-lock.yaml': 'a\n' });
+  const project = createProject(baseline, { 'pnpm-lock.yaml': 'a\n' });
+  rmSync(join(baseline, 'pnpm-lock.yaml'));
+  commitFiles(baseline, { 'cicd/pnpm-lock.yaml': 'a\n' });
+  assert.equal(updateProject(project, baseline).lostPnpmFiles, true);
 });
 
 test('the specs of the project stay when the example in the baseline changes', () => {

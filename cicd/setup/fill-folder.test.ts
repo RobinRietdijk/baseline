@@ -10,7 +10,7 @@ import { createRepo, NAMES } from './test-repos.ts';
 
 const MAIN_FOLDER = join(import.meta.dirname, '../..');
 /** Places where GitHub is right in every project: the baseline is there, and so are the sources of a font and of packages. */
-const GITHUB_IS_RIGHT = [/github\.com\/RobinRietdijk\/baseline/, /\/LICENSE:/, /^pnpm-lock\.yaml:/];
+const GITHUB_IS_RIGHT = [/github\.com\/RobinRietdijk\/baseline/, /\/LICENSE:/, /^cicd\/pnpm-lock\.yaml:/];
 /** The skills that may name a platform: the pages about one, and the setup of a new project. */
 const NAMES_A_PLATFORM = ['.claude/skills/git/platform', '.claude/skills/setup-project/'];
 
