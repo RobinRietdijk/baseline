@@ -10,6 +10,34 @@ test('the last block of a spec is its history', async () => {
   assert.match(chapter.specs[0].history, /First version/);
 });
 
+/** Returns the spec on a page with one spec that has the given demand. Its description is 'The reason.' */
+async function readSpecWithDemand(demand: string) {
+  const folder = await writePages({ safety: createSpecText('PRJ.SAFE.001', 'The reason.', demand) });
+  return (await readPage('safety', folder)).chapters[0].specs[0];
+}
+
+const DEMAND_WITH_LIST = 'The product *must* have both:\n\n* a lamp\n* a tank';
+
+test('a list after a demand with a colon belongs to the demand', async () => {
+  assert.match((await readSpecWithDemand(DEMAND_WITH_LIST)).text, /a tank/);
+});
+
+test('a list that belongs to the demand is not in the description', async () => {
+  assert.doesNotMatch((await readSpecWithDemand(DEMAND_WITH_LIST)).description, /a tank/);
+});
+
+test('text after the list of the demand stays in the description', async () => {
+  assert.match((await readSpecWithDemand(DEMAND_WITH_LIST)).description, /The reason/);
+});
+
+test('a list after a demand without a colon belongs to the description', async () => {
+  assert.match((await readSpecWithDemand('The product *must* stop.\n\n* a lamp')).description, /a lamp/);
+});
+
+test('text after a demand with a colon belongs to the description', async () => {
+  assert.match((await readSpecWithDemand('The product *must* stop:')).description, /The reason/);
+});
+
 test('text after the history of a spec stops the build', async () => {
   const folder = await writePages({ safety: `${createSpecText('PRJ.SAFE.001', 'The reason.')}\nA note.\n` });
   await assert.rejects(readPage('safety', folder), /PRJ\.SAFE\.001: the history must be the last part/);
