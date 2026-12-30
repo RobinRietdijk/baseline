@@ -58,7 +58,7 @@ Dropped:: No longer applicable. The spec remains in the document, so that its co
 | Element | Content
 
 | Code
-| `PRJ.<topic>.<number>`, such as `PRJ.SEC.001`. `PRJ` identifies this repository. Issues, tests and other work refer to this code. A code never changes and is never reused.
+| `PRJ.<topic>.<number>`, such as `PRJ.PROD.001`. `PRJ` identifies this repository. Issues, tests and other work refer to this code. A code never changes and is never reused.
 
 | Short description
 | A title of a few words, in the heading next to the code.
@@ -82,7 +82,7 @@ Dropped:: No longer applicable. The spec remains in the document, so that its co
 | The last part of the spec. One line per revision, with the change and the reason. The newest revision is at the top. Changes on the same day share one line.
 |===
 
-An overarching spec can only be active when all specs that link to it are active. A new spec that changes before it is built keeps the status _New_.
+An overarching spec can only be active when all specs that contribute to it are active or dropped. A new spec that changes before it is built keeps the status _New_.
 
 === Template
 
