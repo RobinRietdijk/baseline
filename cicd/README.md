@@ -31,6 +31,45 @@ GitHub shows the same list for every branch. A job that is chosen where it may n
 To add a job to the list, put its name under `options` in [`pipeline.yml`](../.github/workflows/pipeline.yml), and add one of these rules
 with that name to the job. The top of [`rules.yml`](../.github/workflows/rules.yml) shows how. Labels never start a job.
 
+## Update the versions
+
+[Renovate](https://docs.renovatebot.com) looks for new versions of the packages, the actions, Node.js, pnpm, the computers of GitHub and Claude
+Code for the reviews. It opens the pull requests, and the owner merges them. The settings are in [`renovate.json5`](../renovate.json5).
+
+| Kind of update | When |
+| --- | --- |
+| The fix of a known leak in a package that the project uses itself | right away, in a pull request of its own |
+| Small updates | on the first day of the month, together in one pull request, and only versions that are at least a week old |
+| Packages that other packages use | on the same day, in a second pull request. Renovate can't combine the two. The versions in it are at least a day old, which is the rule of pnpm |
+| A new main version, which can break something | only after the owner ticks its box in the issue *Updates of versions* |
+
+That issue lists everything that waits, and a box in it starts an update without waiting. Without new versions there are no pull requests.
+Its pull requests have no issue or code. Their branches start with `feature/renovate-`, and Renovate manages every branch with that name.
+
+Merge a pull request when its checks pass and the notes in its description show nothing that breaks. The checks don't try the
+workflow of the reviews: when a pull request changes `claude-review.yml`, start a review on it before merging.
+
+**Set up.** Nothing happens until the owner does this:
+
+1. Install the [Renovate app](https://github.com/apps/renovate) for this repo only. It is free, and the company Mend runs it. It can read and
+   change the repo. The rules for `main` also apply to it, but GitHub doesn't have those for a private repo on a free account.
+2. Turn on *Dependabot alerts* in the settings of the repo, under *Advanced Security*. GitHub then finds the leaks, and Renovate fixes them. Leave
+   *Dependabot security updates* off, because it opens the same pull requests.
+
+Two kinds of leaks don't get a pull request right away:
+
+- **A package that only another package uses:** GitHub shows a warning on the page *Security* of the repo. Tick the box of the lock file
+  (*lock file maintenance*) in the issue to get the newest versions of those packages.
+- **Node.js and the actions:** nothing warns about them. Their fix comes with the small updates of the month. When you hear about a leak in one of
+  them, tick the box of its update in the issue.
+
+Renovate can't update the texts and the model below. Look at them when a new version arrives:
+
+| What | Where |
+| --- | --- |
+| Texts that name the version of Node.js | `git grep -n -e "Node.js [0-9]" -e "or higher"` finds them, and `engines` in every `package.json` |
+| The model for the reviews | `CLAUDE_MODEL` in `claude-review.yml` |
+
 ## Run the scripts yourself
 
 The scripts are in TypeScript, and every command first checks the types. They need Node.js 26 and pnpm. Run

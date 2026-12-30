@@ -45,4 +45,5 @@ documents/spec/             the source text of the spec
 documents/spec/build/       script and styles that make the web page and the PDF
 .gitattributes              the types of files that go to Git LFS
 package.json, pnpm-*.yaml   the commands and versions of the TypeScript scripts
+renovate.json5              when Renovate proposes updates of the versions
 ```

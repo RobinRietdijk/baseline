@@ -189,6 +189,8 @@ give the owner the step to do by hand, and continue.
    that only the `git` skill protects `main`, and that GitHub doesn't enforce it.
 2. **Reviews by Claude**, only when chosen: follow the setup in `cicd/reviews/README.md`. The owner makes and saves the token. Never ask for
    it in the conversation.
+3. **Updates of versions:** the owner decides whether to use Renovate. Explain what it does, and follow the setup in
+   [`cicd/README.md`](../../../cicd/README.md#update-the-versions). Without it, nothing proposes updates.
 
 ## 7. Finish
 
