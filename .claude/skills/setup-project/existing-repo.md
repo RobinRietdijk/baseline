@@ -78,7 +78,13 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
      separate yes of the owner.
    - **They stay in Git:** remove their types from `.gitattributes`.
 
-   The check *Large files* also refuses every file of more than 5 MB that isn't in Git LFS.
+   The check *Large files* also refuses every file of more than 5 MB that isn't in Git LFS, of any type. One such file blocks every pull request, so
+   look for them now: `git ls-tree -r --long HEAD | awk '$4 > 5000000'`. Let the owner choose for each file:
+   - **Git LFS:** add its type to `.gitattributes`, and do the steps above.
+   - **A place outside the repo**, such as a release or a shared folder. Change what uses the file with it.
+   - **An exception by name**, when the file must stay in Git. Add its path to the same `awk` command in the check, such as
+     `awk '$4 > 5000000 && !/\tmedia\/intro\.raw$/'`, with the reason in a comment. The check is in `pipeline-validate.yml` on GitHub, and in
+     `cicd/README.md` on GitLab.
 9. Fit the existing checks in. A workflow of the project keeps running next to the pipeline, but only `Validate / Result` can block a merge. Propose
    to move its jobs to `pipeline-validate.yml` and to add them to the `needs` of the job `result`. Without a pipeline, name the checks in
    `cicd/README.md`. On GitHub, the pipeline also moves the tag `spec-latest` to the newest commit. When the project makes its version with `git
@@ -120,5 +126,7 @@ Do step 5 of the setup, in a pull request of its own on top of the first one. La
 
    The setup also turns on that finished branches are deleted after a merge. When the repo has a branch that must stay, such as `develop`, protect it
    first with a rule against deletion, or leave this off.
-2. Do the points of step 7 of the setup, except for deleting the setup: it was never in the repo.
+2. Do the points of step 7 of the setup, except for deleting the setup: it was never in the repo. The search for placeholders there can also find
+   words of the project itself, such as the variable `PROJECT_NAME` of CMake. Leave those as they are: only a file that came from the baseline must have
+   none.
 3. Delete the copy: `rm -rf <copy>`.
