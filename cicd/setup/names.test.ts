@@ -76,14 +76,6 @@ test('the repository is filled in', () => {
   assert.equal(fillNames('github.com/OWNER/REPOSITORY/releases', NAMES), 'github.com/my-account/web-shop/releases');
 });
 
-test('the main package gets the name of the repository', () => {
-  assert.equal(fillNames('"name": "baseline-project"', NAMES), '"name": "web-shop"');
-});
-
-test('the main package gets the last part of an address with groups', () => {
-  assert.equal(fillNames('"name": "baseline-project"', { ...NAMES, repository: 'company/team/web-shop' }), '"name": "web-shop"');
-});
-
 test('a project without a host gets the text for GitHub', () => {
   assert.equal(fillNames('a pull request for GH-43', NAMES), 'a pull request for GH-43');
 });

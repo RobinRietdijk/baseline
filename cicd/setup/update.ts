@@ -6,6 +6,9 @@ import { listGitPaths, runGit, saveFiles, tryGit, withFilesOf } from './git.ts';
 import { type ProjectNames } from './names.ts';
 import { readRecord, RECORD_FILE, writeRecord } from './record.ts';
 
+/** The files of pnpm that older versions of the baseline had in the main folder. The project can also use them for its own packages. */
+const OLD_PNPM_FILES = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml'];
+
 /** Files with the content or a choice of the project itself. The baseline only has examples of them, so a change there means nothing for the project. */
 const PROJECT_FILES = [
   'cicd/specs/test-marks.ts',
@@ -18,6 +21,7 @@ const PROJECT_FILES = [
   'documents/spec/build/logo.svg',
   'documents/spec/product.adoc',
   'documents/spec/security.adoc',
+  ...OLD_PNPM_FILES,
 ];
 
 /** What happened in an update. */
@@ -28,8 +32,8 @@ export interface UpdateResult {
   skipped: string[];
   /** Files that both changed in the same place. Git put both versions in them. */
   conflicts: string[];
-  /** Whether the files of pnpm went away from the main folder. The project can also use them for itself, and then needs them back. */
-  lostPnpmFiles: boolean;
+  /** Files of pnpm in the main folder that the baseline moved to cicd/. The update leaves them there, because it can't see whether the project uses them. */
+  oldPnpmFiles: string[];
 }
 
 /** Makes a commit in the repo of the project with a version of the baseline as the project would have it, and returns that commit. No branch has it. */
@@ -58,10 +62,8 @@ export function updateProject(projectFolder: string, baselineFolder: string): Up
   if (runGit(projectFolder, 'status', '--porcelain') !== '') throw new Error('The project has changes that are not committed yet.');
   const { commit: oldVersion, names, ...others } = readRecord(projectFolder);
   const newVersion = runGit(baselineFolder, 'rev-parse', 'HEAD');
-  if (newVersion === oldVersion) return { hasNews: false, skipped: [], conflicts: [], lostPnpmFiles: false };
+  if (newVersion === oldVersion) return { hasNews: false, skipped: [], conflicts: [], oldPnpmFiles: [] };
 
-  const lockFile = join(projectFolder, 'pnpm-lock.yaml');
-  const hadPnpmFiles = existsSync(lockFile);
   const oldCommit = commitFilledVersion(projectFolder, baselineFolder, oldVersion, names, []);
   const newCommit = commitFilledVersion(projectFolder, baselineFolder, newVersion, names, [oldCommit]);
   // This fails when there are conflicts. They are listed below. With this setting, a file that only the project has, such as its logo, moves
@@ -75,5 +77,8 @@ export function updateProject(projectFolder: string, baselineFolder: string): Up
 
   writeRecord(projectFolder, { ...others, commit: newVersion, names });
   runGit(projectFolder, 'add', RECORD_FILE);
-  return { hasNews: true, skipped, conflicts, lostPnpmFiles: hadPnpmFiles && !existsSync(lockFile) };
+  const hasFile = (version: string, path: string) => tryGit(baselineFolder, 'cat-file', '-e', `${version}:${path}`);
+  const oldPnpmFiles = OLD_PNPM_FILES
+    .filter(path => hasFile(oldVersion, path) && !hasFile(newVersion, path) && existsSync(join(projectFolder, path)));
+  return { hasNews: true, skipped, conflicts, oldPnpmFiles };
 }

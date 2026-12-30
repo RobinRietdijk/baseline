@@ -133,7 +133,7 @@ Two kinds of leaks don't get a pull request right away:
 **Without Renovate**, or for what it leaves out, look for new versions when the owner asks for it, and update them in a pull request of their own:
 
 - `pnpm -C cicd outdated` shows new versions of the packages. Keep the first number of `@types/node` the same as that of Node.js.
-- `pnpm view pnpm version` shows the latest pnpm. Its version is `packageManager` in [`package.json`](package.json). Run `pnpm -C cicd install` after
+- `pnpm -C cicd view pnpm version` shows the latest pnpm. Its version is `packageManager` in [`package.json`](package.json). Run `pnpm -C cicd install` after
   a change.
 - The latest LTS version of Node.js is on [nodejs.org](https://nodejs.org). After a new main version, also change `engines` in `package.json`
   and the texts that `git grep -n -e "Node.js [0-9]" -e "or higher"` finds.

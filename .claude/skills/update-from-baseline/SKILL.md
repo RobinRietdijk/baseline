@@ -35,18 +35,6 @@ filled in. An update only brings in what changed in the baseline since that vers
    tests name the specs (also in the `specs` skill), and the parts that it removed. Take the improvement when both fit together, and ask the
    owner when they contradict each other. Of two versions of the same tool or package, keep the newest. For `cicd/pnpm-lock.yaml`,
    run `pnpm -C cicd install`.
-
-   **The files of pnpm in the main folder:** older versions of the baseline had theirs there, and now they are in `cicd/`. When the project also
-   uses them for packages or scripts of its own, the update moves or deletes them by mistake, also without a conflict. Then bring them back and
-   take those of the baseline from the copy:
-
-   ```bash
-   git checkout HEAD -- package.json pnpm-lock.yaml pnpm-workspace.yaml
-   cp <copy>/cicd/package.json <copy>/cicd/pnpm-lock.yaml <copy>/cicd/pnpm-workspace.yaml cicd/
-   ```
-
-   Remove `cicd`, `documents/spec/build` and the scripts of the baseline from the files in the main folder. Then run `pnpm install` and
-   `pnpm -C cicd install`.
 5. Read the whole change with `git diff --cached`. Undo what doesn't belong here, such as a new file of a part that this project removed.
 6. Run `pnpm -C cicd install`, `pnpm -C cicd test`, `pnpm -C cicd check-specs` and `pnpm -C cicd build-spec`. When a check became stricter, repair
    what it finds. A change to a spec still needs the owner, as the `docs` skill says.
