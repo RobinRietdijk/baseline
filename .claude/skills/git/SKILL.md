@@ -5,7 +5,7 @@ description: How this repo uses issues, branches, commits, pull requests, merges
 
 # Git in this repo
 
-The owner reviews every pull request, so keep each one small enough to read in one sitting. Split larger work into a stack.
+The owner reviews every pull request, so keep each one small enough to read in one sitting. Split larger work into several pull requests.
 
 This skill is the same on every platform. The commands, folders and buttons of the website that this repo is on are in [`platform.md`](platform.md). Read it
 too.
@@ -30,8 +30,9 @@ This is an agreement: nothing checks or blocks a name. So look at the names your
 
 ## Branch and commit
 
-- Start from the latest `main`. Never commit or push to `main` directly: every change goes through a pull request. [A hook](../../../cicd/hooks/README.md)
-  stops a push there. Never go around it, such as with `--no-verify`.
+- Start from the latest `main`, also when other pull requests are open. Only a branch in a [stack](#stacks) starts from another one.
+- Never commit or push to `main` directly: every change goes through a pull request. [A hook](../../../cicd/hooks/README.md) stops a push there. Never go
+  around it, such as with `--no-verify`.
 - One logical change per commit, because every commit stays in the history.
 - When a generated file belongs in the repo, commit it together with the source or script that makes it, so the two never disagree.
 - In the commit body, say why, with the measurement or test behind the change when there is one.
@@ -54,6 +55,8 @@ There are four types. Each has a template, in the folder on [the page of the pla
 
 ## Pull request
 
+- Each pull request stands on its own, with `main` as its base, so the owner can merge them in any order. The only exception is a
+  [stack](#stacks).
 - Before opening or updating it, use the docs skill to bring the documents up to date.
 - Use the headings of [the template](platform.md) for the description. Each heading says what belongs there. Leave out a heading that has nothing to
   say, and the comments.
@@ -67,8 +70,16 @@ There are four types. Each has a template, in the folder on [the page of the pla
 
 ## Stacks
 
-When work builds on a pull request that isn't merged yet, or is too large to read in one sitting, split it into a stack: a series of pull
-requests that are shown and merged in order. Each one is a complete step that the owner can review on its own.
+A stack is a series of pull requests that are shown and merged in order. Each one is a complete step that the owner can review on its own.
+
+Use a stack only when a pull request can't work without another one that isn't merged yet, such as when it changes a file that only exists there. A
+stack fixes the order of merging, and a change in a low one means updating all above it. So these are no reason for a stack:
+
+- **Both change the same files.** Start both from `main`. After one is merged, merge `main` into the other and solve the conflict there.
+- **The work is large, or belongs to one issue.** Split it into parts that each start from `main`. Stack only the parts that need each other.
+- **Another stack is already open.** Add a pull request to it only when it needs one in that stack.
+
+In a stack:
 
 - Start each branch from the one below it, and give each pull request the branch below it as its base. Only the lowest one has `main`.
 - Make them a stack as [the page of the platform](platform.md#stacks) says.
