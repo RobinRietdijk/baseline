@@ -1,6 +1,6 @@
 ---
-name: Bug
-about: Something that is wrong or doesn't work
+name: Defect
+about: Something in the product is wrong or does not meet a spec
 ---
 
 <!-- After creating the issue, put its code before the title, such as "GH-43: Title". -->

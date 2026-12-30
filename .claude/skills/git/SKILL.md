@@ -12,7 +12,7 @@ The owner reviews every pull request, so keep each one small enough to read in o
 Everything carries the code `GH-<issue number>`, such as `GH-43` for issue #43.
 
 - **Issue title:** `GH-43: <title>`. The number is only known after the issue is created, so add the code right after that.
-- **Branch:** `feature/GH-43-short-name`, or `bugfix/GH-43-short-name` when it repairs something that is wrong.
+- **Branch:** `feature/GH-43-short-name`, or `bugfix/GH-43-short-name` for a defect.
   Git refuses spaces and colons in branch names.
 - **Commit:** `GH-43: <message>`. The message says what the commit does, in a few words.
 - **Pull request title:** the same form as a commit.
@@ -33,9 +33,20 @@ This is an agreement: nothing checks or blocks a name. So look at the names your
 
 ## Issue
 
-Use the headings of a template in `.github/ISSUE_TEMPLATE/`: `feature.md` for something new or a change, and `bug.md` for something that is
-wrong. GitHub only fills them in on its website. When you make the issue with a command, take the text from the file, without the part between the lines
-with `---`. The issue of the setup of a project has its own list.
+There are four types. Each has a template in `.github/ISSUE_TEMPLATE/`:
+
+| Type | When | Template |
+|---|---|---|
+| Defect | something in the product is wrong or doesn't meet a spec | `defect.md` |
+| Change | the product must do something new, or do something in another way | `change.md` |
+| Task | work that doesn't change what the product does, such as research or maintenance | `task.md` |
+| Epic | a large goal that needs more than one issue | `epic.md` |
+
+- An epic has no branch or pull request of its own. Its work is in the issues that it lists. Each of those starts with `Part of #<number of the epic>`.
+  Tick an issue in the epic when it is closed, and close the epic when its goal is reached.
+- GitHub only fills in a template on its website. When you make the issue with a command, take the text from the file, without the part between
+  the lines with `---`.
+- The issue of the setup of a project is a task with its own list.
 
 ## Pull request
 

@@ -1,6 +1,6 @@
 ---
-name: Feature
-about: Something new, or a change of something that works
+name: Change
+about: The product must do something new, or do something in another way
 ---
 
 <!-- After creating the issue, put its code before the title, such as "GH-43: Title". -->
