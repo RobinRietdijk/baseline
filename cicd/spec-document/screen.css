@@ -63,7 +63,8 @@ td { vertical-align: top; }
 td p { margin: 0; }
 pre { overflow-x: auto; margin: 0; padding: 16px 20px; border-radius: 6px; background: var(--tint); font: 15px/1.6 ui-monospace, Consolas, monospace; }
 
-main img { max-width: 100%; height: auto; }
+/* A drawing without a background is made for a light page, so it keeps one on a dark page. */
+main img { max-width: 100%; height: auto; background: light-dark(transparent, #fff); }
 
 article { margin-bottom: 24px; border: 1.5px solid var(--line); border-radius: 6px; overflow: clip; }
 article:target { border-color: var(--ink); }
