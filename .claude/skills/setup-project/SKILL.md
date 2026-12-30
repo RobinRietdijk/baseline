@@ -86,6 +86,7 @@ Propose these at once, and let the owner correct them:
 | Code at the start of every spec | 2 to 10 capitals, such as `SHOP`. It can't change later |
 | Address of the repo | From `git remote get-url origin`, such as `my-account/web-shop`, with GitHub or GitLab |
 | Logo | An image of the owner, or one that Claude makes. Ask, because the logo of the baseline doesn't stay |
+| License | Only for a public repo. None, or one that fits what the owner wants to allow. Ask, and explain the choice as below |
 | Code in the project | Yes or no, from the description. Decides whether the `code` skill stays |
 | Reviews by Claude on pull requests | Yes or no. Ask, because they are optional, and use the limits of the owner's Claude subscription |
 
@@ -95,7 +96,7 @@ Then:
    `feature/GH-1-set-up-project`. On GitLab, use "Before the names are filled in" on its page instead. Use exactly that title after the code,
    because a later conversation looks for it. All commits below carry that code. The issue has:
    - the confirmed understanding and the choices from the table
-   - every step from here to the end as a to-do: the names, the logo with its colours, the parts to remove, the goal, each round of specs, the settings of
+   - every step from here to the end as a to-do: the names, the logo with its colours, the license, the parts to remove, the goal, each round of specs, the settings of
      the repo, and all of step 7, each with enough detail to do it without this page, because step 7 deletes it
 
    Tick a to-do as soon as it is done and pushed, so that a later conversation knows where to continue.
@@ -110,6 +111,7 @@ Then:
    - `documents/project/roadmap.md`: the project goal, and in *Now*, *Next* and *Later* the order in which the owner wants to have
      things. Add what the product will not do, and the choices the owner made, under *Decisions*.
 5. Replace the logo, and match the colours to it, with the steps below. Commit.
+6. Only if the owner chose a license, add it with the steps below. Commit.
 
 **The logo** is on the cover of the spec document, and is the icon of its web page. It is the only file in `cicd/spec-document/` with the name
 `logo`, and can be an `.svg`, `.png`, `.jpg`, `.jpeg` or `.webp`, in small letters.
@@ -142,6 +144,16 @@ must show it before the commit.
 
 Show the owner the logo on `--cover` with a line in `--accent`, and change the colours until the owner agrees. When Claude makes the logo, show each idea
 with its own colours, so that the owner picks them together.
+
+**The license** says what other people may do with the project. It only matters when they can see it, so don't ask about it for a private repo.
+
+- Explain in simple words what the choice means. Without a license, others can read the files, but may hardly use them. That is a good choice when
+  the owner doesn't want to share the work. A license can be added later, but can't be taken back for a version that others already have.
+- Ask what others may do: use it for anything, only when they share their changes in the same way, or something else. Then propose one that fits, also to
+  the kind of work: a license for software doesn't fit texts or images well. This isn't legal advice: say so when much depends on it.
+- Look up the official text on the page of the website, and never write it from memory. Put it in the file `LICENSE` in the main folder.
+- Many licenses have a line with a year and a name. Ask the owner which name to use. This is the one place where the owner is named.
+- Fonts and other parts of somebody else keep their own license, such as `cicd/spec-document/fonts/LICENSE`.
 
 **Only when the project doesn't need a part**, remove it. Every part stays by default. Remove one only after the owner has said, in answer
 to the table above, that the project doesn't need it. When the owner said yes, or the answer isn't clear, keep it: a part can also be
