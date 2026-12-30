@@ -6,7 +6,8 @@ import { join } from 'node:path';
 
 /** Runs git, and returns what it prints. It stops with an error when git fails. */
 export function runGit(folder: string, ...gitArguments: string[]): string {
-  return execFileSync('git', gitArguments, { cwd: folder, encoding: 'utf8' }).trim();
+  // Without maxBuffer, a list of about 20,000 files is already too long.
+  return execFileSync('git', gitArguments, { cwd: folder, encoding: 'utf8', maxBuffer: Infinity }).trim();
 }
 
 /** Runs git, and returns whether it worked. What git prints is not shown. */

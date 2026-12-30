@@ -52,7 +52,8 @@ jobs:
             fi
             gh api --method PATCH "repos/$GH_REPO/git/refs/tags/spec-latest" -f sha="$GITHUB_SHA" -F force=true
           else
-            gh release create spec-latest --target "$GITHUB_SHA" --title "Latest spec" \
+            # The spec document must not become the latest release of the product.
+            gh release create spec-latest --latest=false --target "$GITHUB_SHA" --title "Latest spec" \
               --notes "The specification, built from the newest text on main. GitHub replaces these files after every merge."
           fi
           gh release upload spec-latest spec/* --clobber

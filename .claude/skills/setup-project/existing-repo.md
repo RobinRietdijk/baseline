@@ -15,7 +15,8 @@ points are different in a repo that already exists:
 - **`.baseline.json` is there, and no issue is open:** the repo already has the baseline. Use its skill `update-from-baseline`, and stop here.
 - **The default branch has another name**, such as `master`: everything in the baseline expects `main`. Ask the owner to rename it, because other
   people must then update their clones: `gh api -X POST repos/REPO/branches/master/rename -f new_name=main` on GitHub. On GitLab, make `main` from it
-  and choose that as the default branch under *Settings*, *Repository*.
+  and choose that as the default branch under *Settings*, *Repository*. First look for the old name in workflows, scripts and links, and tell the
+  owner what must change with it, also in other services: a workflow with `branches: [master]` stops without an error.
 - **There is no pnpm project in the main folder, but there is one of npm or Yarn:** the baseline needs pnpm there. Tell the owner that the repo must
   move to pnpm, and stop when they don't want that.
 - **A repo on GitLab has a `.gitlab-ci.yml` of its own:** that isn't the pipeline of the baseline. Don't skip "The pipeline" in
@@ -58,15 +59,16 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
    | `CLAUDE.md` and `.claude/` | Keep all instructions of the project. Tell the owner about every rule that contradicts one of the baseline, and let them choose |
    | `.gitignore` | Add the lines that are missing |
    | `.gitattributes` | Add the lines that are missing. See the next step for the types in Git LFS |
-   | `package.json` | Keep everything. Add `packageManager` and the scripts. When a script has the same name, give the one of the project another name, such as `test:app`, and let `test` run both |
-   | `pnpm-workspace.yaml` | Keep the packages of the project, and add those of the baseline |
+   | `package.json` | Keep everything. Add `packageManager` and the scripts. When the project has a script `test`, call the one of the baseline `test:baseline`, and change `pnpm test` to it in `pipeline-validate.yml` and in the texts of the baseline |
+   | `pnpm-workspace.yaml` | Keep the packages of the project, and add those of the baseline. Also add the list under `workspaces` in `package.json`, before the next row: pnpm doesn't read it there |
    | `pnpm-lock.yaml` | Run `pnpm import` first when there is a lock file of npm or Yarn, and delete that one. Then run `pnpm install` |
    | Another file | Show the owner both, and propose what to keep |
 
 6. Decide about the large files. `git lfs ls-files` and `git ls-files` show which files of the types in `.gitattributes` aren't in Git LFS yet. Ask
    the owner, because everybody who uses the repo then needs Git LFS:
-   - **They go to Git LFS:** `git add --renormalize .` moves their current version. The history stays as it is, so the repo doesn't get smaller. Never
-     rewrite the history for this without a separate yes of the owner.
+   - **They go to Git LFS:** `git lfs install --local`, and then `git add --renormalize .`, moves their current version. Without the first command,
+     nothing moves and there is no error. The history stays as it is, so the repo doesn't get smaller. Never rewrite the history for this without a
+     separate yes of the owner.
    - **They stay in Git:** remove their types from `.gitattributes`.
 
    The check *Large files* also refuses every file of more than 5 MB that isn't in Git LFS.
@@ -75,10 +77,11 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
    `cicd/README.md`.
 8. Remove the parts that the owner doesn't need, as step 4 of the setup says. Write the goal and the logo with it too, but keep what the README
    already says.
-9. Run `pnpm install`, `pnpm test`, `pnpm check-specs`, `pnpm build-spec`, `git lfs fsck --pointers HEAD` and all checks of the project itself. They
-   must all pass. `git diff --stat main` must only show existing files that you combined on purpose.
+9. Run `pnpm install`, the tests of the baseline, `pnpm check-specs`, `pnpm build-spec`, `git lfs fsck --pointers HEAD` and all checks of the project
+   itself. They must all pass. `git diff --stat --diff-filter=a main` must only show existing files that you changed on purpose.
 
-Open a pull request with only this. The example specs are still in it: say so in the description. List every existing file that changed, and why.
+Open a pull request with only this. The example specs are still in it, and on GitHub the merge publishes them until the next pull request: say so in
+the description. List every existing file that changed, and why.
 
 ## 4. Write the specs from what is there
 
@@ -95,7 +98,11 @@ Do step 5 of the setup, in a pull request of its own on top of the first one. La
 ## 5. Finish
 
 1. After the first pull request is merged, do step 6 of the setup. Not earlier: the rules need a check that `main` doesn't have before that, and would
-   block every other pull request. Look at the existing rules of the repo first, and tell the owner which ones the new rules replace or repeat. Pull
-   requests that were already open need the newest `main` before they can be merged.
+   block every other pull request. Pull requests that were already open need the newest `main` before they can be merged.
+
+   First look at the existing rules and settings of the repo, and tell the owner which ones the new rules replace, repeat or contradict. The rules
+   only allow merge commits. On GitHub, no pull request can be merged when these are turned off, or when another rule asks for a linear history. Look
+   with `gh api repos/REPO --jq .allow_merge_commit`, and turn them on after the owner agrees:
+   `gh api -X PATCH repos/REPO -F allow_merge_commit=true`.
 2. Do the points of step 7 of the setup, except for deleting the setup: it was never in the repo.
 3. Delete the copy: `rm -rf <copy>`.
