@@ -19,6 +19,7 @@ You can put a description behind the command. The setup removes itself and this 
 update the project from the baseline to get what improved here since then. Everything below is
 the README of the new project, with `PROJECT_NAME`, `OWNER/REPOSITORY` and `PRJ` as the names to fill in. In all files, the parts between
 `github:start` and `github:end` are for a project on GitHub, and those with `gitlab` for one on GitLab. The setup keeps the right ones.
+The skills have no such parts: what they need to know about the website is in `.claude/skills/git/platform.md`, or `platform-gitlab.md` for GitLab.
 
 ---
 <!-- baseline:end -->

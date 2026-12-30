@@ -76,19 +76,9 @@ Put the images of the specs in `documents/spec/` too, or in a folder in it. The 
 
 ## Building the spec document
 
-<!-- github:start -->
-The text is in the `.adoc` pages in `documents/spec/`. GitHub builds the web page and the PDF from it:
+The text is in the `.adoc` pages in `documents/spec/`. [The page of the platform](../git/platform.md#the-spec-document) says when the web page and the PDF
+are built from it, and where they end up.
 
-- **On every pull request:** when the specs change, both files are attached to the run of the pipeline, under *Artifacts*. A failed build
-  is a failed check.
-- **After every merge to `main`:** they replace the files on the release *Latest spec*, which the READMEs link to.
-
-<!-- github:end -->
-<!-- gitlab:start
-The text is in the `.adoc` pages in `documents/spec/`. The web page and the PDF are built from it on your own computer. Nothing builds or
-publishes them automatically, so build them before opening a pull request that changes the specs, and give the owner the files when they ask.
-
-gitlab:end -->
 Never commit the built files. To build them yourself, in `out/spec/`, which Git ignores:
 
 ```bash
@@ -123,16 +113,8 @@ It checks the structure of the pages with specs, and looks in all files for the 
 - an active spec without a test or written check, and a test or check of a spec that doesn't exist. The `specs` skill says how they name
   a spec.
 
-<!-- github:start -->
-GitHub runs the same check on every pull request. To run it on any other branch, start the
-job *Specs* [by hand](../../../cicd/README.md#start-a-job-by-hand). The script is in [`cicd/`](../../../cicd/README.md). After changing it or the build of the
-spec document, also run the tests: `pnpm test`.
+[The page of the platform](../git/platform.md#checks) says when this check also runs by itself. The script is in [`cicd/`](../../../cicd/README.md). After
+changing it or the build of the spec document, also run the tests: `pnpm test`.
 
-<!-- github:end -->
-<!-- gitlab:start
-Nothing runs this check automatically, so run it before opening or updating any pull request, and put the output in the description. The script is
-in [`cicd/`](../../../cicd/README.md). After changing it or the build of the spec document, also run the tests: `pnpm test`.
-
-gitlab:end -->
 Nothing checks the rest, so read every changed document yourself. Look at the writing style, the Document Overview, the numbers of
 the chapters, the links, the history of a changed spec, and whether the text is true.

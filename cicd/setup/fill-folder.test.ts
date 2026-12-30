@@ -11,15 +11,19 @@ import { createRepo, NAMES } from './test-repos.ts';
 const MAIN_FOLDER = join(import.meta.dirname, '../..');
 /** Places where GitHub is right in every project: the baseline is there, and so are the sources of a font and of packages. */
 const GITHUB_IS_RIGHT = [/github\.com\/RobinRietdijk\/baseline/, /\/LICENSE:/, /^pnpm-lock\.yaml:/];
+/** The skills that may name a platform: the pages about one, and the setup of a new project. */
+const NAMES_A_PLATFORM = ['.claude/skills/git/platform', '.claude/skills/setup-project/'];
 
-/** Makes a repo with a template of GitHub and a pipeline, and fills it in for GitLab. */
-function fillSmallProject(): string {
+/** Makes a repo with templates, a pipeline and the pages about the platforms, and fills it in. */
+function fillSmallProject(host: Host = 'gitlab'): string {
   const folder = createRepo({
     '.github/ISSUE_TEMPLATE/defect.md': '---\nname: Defect\n---\n\n## What goes wrong\n',
     '.github/pull_request_template.md': '## Goal\n',
     '.github/workflows/pipeline.yml': 'name: Pipeline\n',
+    '.claude/skills/git/platform.md': '# GitHub\n',
+    '.claude/skills/git/platform-gitlab.md': '# GitLab\n',
   });
-  fillFolder(folder, { ...NAMES, host: 'gitlab' });
+  fillFolder(folder, { ...NAMES, host });
   return folder;
 }
 
@@ -44,6 +48,24 @@ test('GitLab gets a template for issues without the lines that only GitHub under
 
 test('GitLab gets nothing of the pipeline of GitHub', () => {
   assert.equal(existsSync(join(fillSmallProject(), '.github')), false);
+});
+
+for (const [host, title] of [['github', '# GitHub\n'], ['gitlab', '# GitLab\n']] as const) {
+  test(`the skills in a project on ${host} refer to the page about that platform`, () => {
+    assert.equal(readFileSync(join(fillSmallProject(host), '.claude/skills/git/platform.md'), 'utf8'), title);
+  });
+}
+
+test('a project on GitHub does not keep the page about GitLab', () => {
+  assert.equal(existsSync(join(fillSmallProject('github'), '.claude/skills/git/platform-gitlab.md')), false);
+});
+
+test('the skills only name a platform on the page about it', () => {
+  const skillPaths = listGitPaths(MAIN_FOLDER, 'ls-files', '-z', '--cached', '--others', '--exclude-standard')
+    .filter(path => path.startsWith('.claude/skills/') && !NAMES_A_PLATFORM.some(place => path.startsWith(place)) && existsSync(join(MAIN_FOLDER, path)));
+  const lines = skillPaths.flatMap(path => readFileSync(join(MAIN_FOLDER, path), 'utf8').split('\n').map(line => `${path}: ${line}`));
+  const wrongLines = lines.filter(line => /github|gitlab|\b(?:gh|glab) /i.test(line));
+  assert.deepEqual(wrongLines.filter(line => !GITHUB_IS_RIGHT.some(place => place.test(line))), []);
 });
 
 test('nothing in a project on GitLab is about GitHub', () => {
