@@ -34,7 +34,7 @@ with that name to the job. The top of [`rules.yml`](../.github/workflows/rules.y
 ## Update the versions
 
 Every month, Dependabot opens pull requests with new versions of the packages, the actions and Claude Code for the reviews. The settings
-are in [`.github/dependabot.yml`](../.github/dependabot.yml). Its pull requests have no issue, and the check of the names accepts them.
+are in [`.github/dependabot.yml`](../.github/dependabot.yml). Its pull requests keep the names that it gives them, and have no issue.
 Merge one when its checks pass and the notes in its description show nothing that breaks. The checks don't try a new version of Claude
 Code: start a review on that pull request before merging it.
 
