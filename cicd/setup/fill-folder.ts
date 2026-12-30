@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listGitPaths } from './git.ts';
+import { fitFilesToHost } from './host-files.ts';
 import { fillNames, type ProjectNames } from './names.ts';
 
 /** The setup itself, which names the placeholders and is deleted at the end. */
@@ -17,8 +18,12 @@ function fillFile(fullPath: string, names: ProjectNames): boolean {
   return true;
 }
 
-/** Fills in the names in every file that git doesn't ignore, except the setup. It returns the paths of the files that changed. */
+/**
+ * Fills in the names in every file that git doesn't ignore, except the setup, and makes the files fit the host of the project.
+ * It returns the paths of the files whose text changed.
+ */
 export function fillFolder(folder: string, names: ProjectNames): string[] {
+  fitFilesToHost(folder, names.host ?? 'github');
   const filePaths = new Set(listGitPaths(folder, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'));
   return [...filePaths]
     .filter(filePath => !SETUP_FOLDERS.some(setupFolder => filePath.startsWith(setupFolder)))

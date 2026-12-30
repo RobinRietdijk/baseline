@@ -52,6 +52,22 @@ test('a new file gets the names of the project', () => {
   assert.equal(read(project, 'new.md'), 'SHOP.SEC.001 in my-account/web-shop\n');
 });
 
+test('a project on GitLab gets a change in the words of GitLab', () => {
+  const baseline = createRepo({ 'rules.md': RULES });
+  const project = createProject(baseline, { 'rules.md': PROJECT_RULES }, { ...NAMES, host: 'gitlab' });
+  commitFiles(baseline, { 'rules.md': RULES.replace('five', 'Open a pull request') });
+  updateProject(project, baseline);
+  assert.equal(read(project, 'rules.md'), PROJECT_RULES.replace('five', 'Open a merge request'));
+});
+
+test('a change of the pipeline on GitHub stays out of a project on GitLab', () => {
+  const baseline = createRepo({ '.github/workflows/pipeline.yml': 'a\n' });
+  const project = createProject(baseline, { 'a.md': 'a\n' }, { ...NAMES, host: 'gitlab' });
+  commitFiles(baseline, { '.github/workflows/pipeline.yml': 'b\n' });
+  updateProject(project, baseline);
+  assert.equal(existsSync(join(project, '.github')), false);
+});
+
 test('a file that the baseline deleted also goes away in the project', () => {
   const { baseline, project } = createBoth();
   rmSync(join(baseline, 'part/a.md'));

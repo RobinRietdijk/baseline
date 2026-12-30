@@ -1,4 +1,5 @@
 /** Fills in the names of a new project in the text of the baseline. */
+import { fitTextToHost, type Host } from './host.ts';
 
 /** The names of a project. */
 export interface ProjectNames {
@@ -6,8 +7,10 @@ export interface ProjectNames {
   specCode: string;
   /** The name of the project, such as Web shop. */
   projectName: string;
-  /** The address of the repo on GitHub, such as my-account/web-shop. */
+  /** The address of the repo on its host, such as my-account/web-shop. */
   repository: string;
+  /** The website where the repo is. Without it, that is GitHub. */
+  host?: Host;
 }
 
 const PLACEHOLDERS = /PROJECT_NAME|OWNER\/REPOSITORY|PRJ/g;
@@ -16,7 +19,7 @@ const REPLACED_BY_ASCIIDOC = /\((?:C|R|TM)\)|--|\.\.\./;
 const BASELINE_NOTE = /<!-- baseline:start -->.*?<!-- baseline:end -->\n*/gs;
 
 /** Returns what is wrong with the names, or an empty list when they can be used. */
-export function findMistakes({ specCode, projectName, repository }: ProjectNames): string[] {
+export function findMistakes({ specCode, projectName, repository, host }: ProjectNames): string[] {
   const mistakes: string[] = [];
   if (!/^[A-Z][A-Z0-9]{1,9}$/.test(specCode)) {
     mistakes.push(`the code '${specCode}' must have 2 to 10 capitals or digits, and start with a capital`);
@@ -28,7 +31,9 @@ export function findMistakes({ specCode, projectName, repository }: ProjectNames
   if (REPLACED_BY_ASCIIDOC.test(projectName)) {
     mistakes.push(`the name '${projectName}' can't have (C), (R), (TM), -- or ..., because the spec document shows them as other symbols`);
   }
-  if (!/^[\w-]+\/[\w.-]+$/.test(repository)) {
+  // On GitLab, a repo can be in a group inside another group.
+  const repositoryPattern = host === 'gitlab' ? /^[\w.-]+(?:\/[\w.-]+)+$/ : /^[\w-]+\/[\w.-]+$/;
+  if (!repositoryPattern.test(repository)) {
     mistakes.push(`the repository '${repository}' must look like my-account/web-shop`);
   }
   // Otherwise nobody can check at the end of the setup whether a placeholder is left.
@@ -38,16 +43,15 @@ export function findMistakes({ specCode, projectName, repository }: ProjectNames
   return mistakes;
 }
 
-/** Returns the text with the names of the project, and without the note about the baseline. */
+/** Returns the text with the names of the project, for its host, and without the note about the baseline. */
 export function fillNames(text: string, names: ProjectNames): string {
   const nameOfPlaceholder: Record<string, string> = {
     PRJ: names.specCode,
     PROJECT_NAME: names.projectName,
     'OWNER/REPOSITORY': names.repository,
   };
-  const packageName = names.repository.split('/')[1]?.toLowerCase() ?? '';
-  return text
-    .replace(BASELINE_NOTE, '')
+  const packageName = names.repository.split('/').at(-1)?.toLowerCase() ?? '';
+  return fitTextToHost(text.replace(BASELINE_NOTE, ''), names.host ?? 'github')
     .replace('"name": "baseline-project"', () => `"name": "${packageName}"`)
     .replace(PLACEHOLDERS, placeholder => nameOfPlaceholder[placeholder] ?? placeholder);
 }

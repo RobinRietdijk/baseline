@@ -5,10 +5,19 @@ The project can be of any kind: software, documents, a design, or something else
 kind, and don't expect code or tests where the project has none.
 
 - You are in the folder of the repo, after the change. Use the files to understand the change and to check your findings.
+<!-- github:start -->
 - `gh pr view <number> --json title,body,headRefName,commits,comments` shows the pull request, and `gh pr diff <number>` shows what changes.
   When the change is too large for that, use `git diff HEAD^1 HEAD -- <path>` for one file or folder at a time.
 - Look for the issue that it belongs to. The number can be anywhere in the title, the description or the name of the branch, such as
   `#43` or `GH-43`. `gh issue view <number> --json title,body,comments` shows it.
+<!-- github:end -->
+<!-- gitlab:start
+- `glab mr view <number> --output json` shows the title, the description and the branches of the pull request. `glab mr view <number> --comments` shows
+  the comments, and `glab mr diff <number> --raw` shows what changes. When the change is too large for that, use
+  `git diff origin/<target branch>...HEAD -- <path>` for one file or folder at a time. `git log origin/<target branch>..HEAD` shows the commits.
+- Look for the issue that it belongs to. The number can be anywhere in the title, the description or the name of the branch, such as
+  `#43` or `GH-43`. `glab issue view <number>` shows it, and with `--comments` also the comments.
+gitlab:end -->
 - `CLAUDE.md` and the skills in `.claude/skills/` have the rules of the team. `documents/project/` has the roadmap and earlier decisions.
 - The specs in `documents/spec/` say what the finished product must do. Each one has a code, such as `PRJ.SEC.001`.
 - You can only read. You can't run anything from the repo.

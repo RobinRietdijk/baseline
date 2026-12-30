@@ -68,14 +68,17 @@ env:
     package.json
     pnpm-lock.yaml
     pnpm-workspace.yaml
-  # The scripts of the pipeline and of the spec document, and everything that is used to test them.
+  # The scripts of the pipeline and of the spec document, and everything that is used to test them, such as the texts that they read.
   SCRIPT_CHANGES: |-
     cicd/
+    *.adoc
+    *.md
     documents/spec/build/
     .github/workflows/
     package.json
     pnpm-lock.yaml
     pnpm-workspace.yaml
+    renovate.json5
 
 jobs:
   # Compares a pull request with main, for the rules about changed files.

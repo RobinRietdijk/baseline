@@ -26,7 +26,7 @@ If the change doesn't do what a spec says, correct the change. Never change a sp
 - **README of a part:** only what exists now. No plans, open questions, history or failed ideas.
 - **`documents/spec/`:** what the finished product must do.
 - **`documents/project/`:** roadmap, history, lessons, and the written checks that prove specs.
-- **GitHub issue:** details, progress, to-dos and plans that end. Don't make a document for these.
+- **Issue:** details, progress, to-dos and plans that end. Don't make a document for these.
 
 Never mix these kinds. Write each fact in one place, and link to it from the others.
 
@@ -76,11 +76,8 @@ Put the images of the specs in `documents/spec/` too, or in a folder in it. The 
 
 ## Building the spec document
 
-The text is in the `.adoc` pages in `documents/spec/`. GitHub builds the web page and the PDF from it:
-
-- **On every pull request:** when the specs change, both files are attached to the run of the pipeline, under *Artifacts*. A failed build
-  is a failed check.
-- **After every merge to `main`:** they replace the files on the release *Latest spec*, which the READMEs link to.
+The text is in the `.adoc` pages in `documents/spec/`. [The page of the platform](../git/platform.md#the-spec-document) says when the web page and the PDF
+are built from it, and where they end up.
 
 Never commit the built files. To build them yourself, in `out/spec/`, which Git ignores:
 
@@ -116,9 +113,8 @@ It checks the structure of the pages with specs, and looks in all files for the 
 - an active spec without a test or written check, and a test or check of a spec that doesn't exist. The `specs` skill says how they name
   a spec.
 
-GitHub runs the same check on every pull request. To run it on any other branch, start the
-job *Specs* [by hand](../../../cicd/README.md#start-a-job-by-hand). The script is in [`cicd/`](../../../cicd/README.md). After changing it or the build of the
-spec document, also run the tests: `pnpm test`.
+[The page of the platform](../git/platform.md#checks) says when this check also runs by itself. The script is in [`cicd/`](../../../cicd/README.md). After
+changing it or the build of the spec document, also run the tests: `pnpm test`.
 
 Nothing checks the rest, so read every changed document yourself. Look at the writing style, the Document Overview, the numbers of
 the chapters, the links, the history of a changed spec, and whether the text is true.

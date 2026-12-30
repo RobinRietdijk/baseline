@@ -17,7 +17,9 @@ do, and all work follows them.
 
 You can put a description behind the command. The setup removes itself and this part of the page. Later, ask Claude to
 update the project from the baseline to get what improved here since then. Everything below is
-the README of the new project, with `PROJECT_NAME`, `OWNER/REPOSITORY` and `PRJ` as the names to fill in.
+the README of the new project, with `PROJECT_NAME`, `OWNER/REPOSITORY` and `PRJ` as the names to fill in. In all files, the parts between
+`github:start` and `github:end` are for a project on GitHub, and those with `gitlab` for one on GitLab. The setup keeps the right ones.
+The skills have no such parts: what they need to know about the website is in `.claude/skills/git/platform.md`, or `platform-gitlab.md` for GitLab.
 
 ---
 <!-- baseline:end -->
@@ -28,9 +30,15 @@ What the project is, and who it is for.
 
 ## Where to find what
 
+<!-- github:start -->
 - Spec: what the finished product must do, as a [PDF](https://github.com/OWNER/REPOSITORY/releases/download/spec-latest/specification.pdf) or a
   [web page](https://github.com/OWNER/REPOSITORY/releases/download/spec-latest/specification.html).
   Download the web page and open it in a browser. The [source text](documents/spec/README.adoc) is in `documents/spec/`.
+<!-- github:end -->
+<!-- gitlab:start
+- Spec: what the finished product must do. The [source text](documents/spec/README.adoc) is in `documents/spec/`. `pnpm build-spec` makes a PDF and a web
+  page of it on your own computer.
+gitlab:end -->
 - Project: [roadmap](documents/project/roadmap.md), [history](documents/project/history.md), [lessons](documents/project/lessons.md) and [written checks](documents/project/checks.md).
 
 ## Repository layout
@@ -51,3 +59,7 @@ documents/spec/build/       script and styles that make the web page and the PDF
 package.json, pnpm-*.yaml   the commands and versions of the TypeScript scripts
 renovate.json5              when Renovate proposes updates of the versions
 ```
+<!-- gitlab:start
+
+`.gitlab/` has the templates for issues and pull requests. There is no pipeline, so [the checks](cicd/README.md) are started by hand.
+gitlab:end -->

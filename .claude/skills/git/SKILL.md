@@ -7,6 +7,9 @@ description: How this repo uses issues, branches, commits, pull requests, merges
 
 The owner reviews every pull request, so keep each one small enough to read in one sitting. Split larger work into a stack.
 
+This skill is the same on every platform. The commands, folders and buttons of the website that this repo is on are in [`platform.md`](platform.md). Read it
+too.
+
 ## Names
 
 Everything carries the code `GH-<issue number>`, such as `GH-43` for issue #43.
@@ -35,7 +38,7 @@ This is an agreement: nothing checks or blocks a name. So look at the names your
 
 ## Issue
 
-There are four types. Each has a template in `.github/ISSUE_TEMPLATE/`:
+There are four types. Each has a template, in the folder on [the page of the platform](platform.md#issues):
 
 | Type | When | Template |
 |---|---|---|
@@ -46,18 +49,17 @@ There are four types. Each has a template in `.github/ISSUE_TEMPLATE/`:
 
 - An epic has no branch or pull request of its own. Its work is in the issues that it lists. Each of those starts with `Part of #<number of the epic>`.
   Tick an issue in the epic when it is closed, and close the epic when its goal is reached.
-- GitHub only fills in a template on its website. When you make the issue with a command, take the text from the file, without the part between
-  the lines with `---`.
+- When you make an issue with a command, [the page of the platform](platform.md#issues) says how to use the template.
 - The issue of the setup of a project is a task with its own list.
 
 ## Pull request
 
 - Before opening or updating it, use the docs skill to bring the documents up to date.
-- Use the headings of `.github/pull_request_template.md` for the description. GitHub only fills them in on its website, so read the file when
-  you use a command. Each heading says what belongs there. Leave out a heading that has nothing to say, and the comments.
+- Use the headings of [the template](platform.md) for the description. Each heading says what belongs there. Leave out a heading that has nothing to
+  say, and the comments.
 - The reviewer checks the change against the goal, and knows only the pull request, the issue and the files of the repo. So leave
   nothing out that is only known from a conversation.
-- GitHub links `GH-43` to the issue, but does not close it. Write `Closes #43` when the issue is finished, `Part of #43` when it is not.
+- Write `Closes #43` in the description when the issue is finished, `Part of #43` when it is not.
 - Keep the issue in step with the pull request. Each time you open the pull request or push to it, edit the issue's
   description: link the pull request, tick the to-dos that are done, and add new findings, decisions or remaining work.
 - End the description with `Roadmap: updated` or `Roadmap: no change`, so the owner sees it was checked.
@@ -66,18 +68,15 @@ There are four types. Each has a template in `.github/ISSUE_TEMPLATE/`:
 ## Stacks
 
 When work builds on a pull request that isn't merged yet, or is too large to read in one sitting, split it into a stack: a series of pull
-requests that GitHub shows, checks and merges in order. Each one is a complete step that the owner can review on its own.
+requests that are shown and merged in order. Each one is a complete step that the owner can review on its own.
 
 - Start each branch from the one below it, and give each pull request the branch below it as its base. Only the lowest one has `main`.
-- Link them as a stack, with the numbers from the lowest to the highest:
-  `gh api repos/OWNER/REPOSITORY/stacks -F 'pull_requests[]=12' -F 'pull_requests[]=13'`.
-  Add a later one on top with `gh api repos/OWNER/REPOSITORY/stacks/<stack number>/add -F 'pull_requests[]=14'`.
+- Make them a stack as [the page of the platform](platform.md#stacks) says.
 - Start each description with its place, such as `Part 2 of 3`, and tell the owner the order to review in.
 - Fix a point in the pull request it belongs to, not in one above it. Then rebase every branch above it, and push them with
   `git push --force-with-lease`. A stack can only be merged when every branch starts from the end of the one below it.
-- The owner merges from the lowest up, or several at once from the highest one that is ready. GitHub then rebases the next one onto `main`. Get its
-  new commits before continuing: `git fetch`, then `git reset --hard origin/<branch>`, with no work of your own left on it.
-- When `main` moves ahead, use *Rebase stack* on the pull request, or rebase and push the branches yourself.
+- The owner merges from the lowest up. [The page of the platform](platform.md#stacks) says what to do with the rest after a merge, and when `main` moves
+  ahead.
 
 ## Large files
 
@@ -87,8 +86,8 @@ Git LFS keeps large and binary files out of the normal history. The types are in
 - Before adding a new type of binary file, or a file of more than 5 MB, run `git lfs track "*.<type>"`, and commit `.gitattributes` with it. Types are
   sensitive to capitals: rename `PHOTO.JPG` to `photo.jpg`.
 - Text that people compare, such as code, SVG and CSV, stays in Git.
-- Before committing, `git lfs status` shows which files go to LFS. `git lfs fsck --pointers` finds files that should have gone there. The pipeline
-  checks both the types and the size.
+- Before committing, `git lfs status` shows which files go to LFS. `git lfs fsck --pointers` finds files that should have gone there. A
+  check of the repo looks at both the types and the size.
 - A file with only a few lines that start with `version https://git-lfs` isn't damaged, but not downloaded yet: run `git lfs pull`.
 - A file that is already in the history without LFS stays there. Moving it rewrites the history, so ask the owner first.
 
@@ -98,10 +97,10 @@ Git LFS keeps large and binary files out of the normal history. The types are in
 - **Trivial** means it only fixes spelling, wording, formatting or broken links in documentation, and changes no number,
   name, instruction or decision. A spec, code, a generated file or a skill is never trivial.
   When in doubt, it is not trivial.
-- Use "Create a merge commit". Never merge with squash or rebase, so every small commit is kept as it was made and each pull request
+- Use a merge commit. Never merge with squash or rebase, so every small commit is kept as it was made and each pull request
   shows up as one group in the history.
 - Before merging, bring the branch up to date with `main` (a stack with a rebase, see Stacks) and resolve every review conversation.
-- If the ruleset blocks a merge or push, stop and tell the owner what blocks it. Never work around it.
+- If a rule of the repo blocks a merge or push, stop and tell the owner what blocks it. Never work around it.
 - Delete the branch after the merge, unless that already happened.
 
 ## Version tags
@@ -115,7 +114,6 @@ Git LFS keeps large and binary files out of the normal history. The types are in
 - When the repo has several products or parts that are delivered separately, each has its own version, `<part>-v<major>.<minor>.<patch>`, such as
   `app-v1.2.0`.
 - Use an annotated tag that says what was made from it, and add the version to `documents/project/history.md`.
-- `spec-latest` is not a version. GitHub moves it to the newest `main` after every merge. Never move it by hand.
 
 ## Never without the owner's explicit OK
 

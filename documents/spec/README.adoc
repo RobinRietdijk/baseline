@@ -4,6 +4,10 @@ ifdef::env-github[]
 This is the source text. The complete document with all specs is built from it, as a link:https://github.com/OWNER/REPOSITORY/releases/download/spec-latest/specification.pdf[PDF] and as a link:https://github.com/OWNER/REPOSITORY/releases/download/spec-latest/specification.html[web page], which opens in a browser after downloading.
 endif::[]
 
+ifdef::env-gitlab[]
+This is the source text. The command `pnpm build-spec` builds the complete document with all specs from it, as a PDF and as a web page, in the folder `out/spec`.
+endif::[]
+
 [#document-overview]
 == Document Overview
 
@@ -28,7 +32,7 @@ This document contains all specifications (specs) of PROJECT_NAME. Together, the
 
 === Reading instructions
 
-The specs describe the finished product. The specs that apply to an earlier version are listed in the GitHub issue for that version.
+The specs describe the finished product. The specs that apply to an earlier version are listed in the issue for that version.
 
 Every chapter with specs starts with a table that links to them. Each spec is shown as a card, with the following parts from top to bottom:
 

@@ -1,14 +1,22 @@
-# Checks for the pipeline
+# Checks
 
+<!-- github:start -->
 Scripts that GitHub runs to check pull requests. The workflows that start them are in [.github/workflows](../.github/workflows),
 because GitHub only looks there.
 
+<!-- github:end -->
+<!-- gitlab:start
+Scripts that check the work before it is merged. This repo has no pipeline, so nothing starts them automatically: Claude runs them before opening or
+updating a pull request, and puts the output in its description. That also means that GitLab can't stop a merge when a check fails.
+
+gitlab:end -->
 - `specs/`: checks the structure of the pages in [documents/spec](../documents/spec/README.adoc), and whether every active spec has a test or a
   [written check](../documents/project/checks.md). How tests name specs differs per project, and is in `test-marks.ts`. The files that end in `.test.ts`
   test the script itself.
-- `hooks/`: the [hook that stops a push to `main`](hooks/README.md). Git starts it on your own computer, not GitHub.
+- `hooks/`: the [hook that stops a push to `main`](hooks/README.md). Git starts it on your own computer.
 - `reviews/`: the instructions for the [reviews by Claude](reviews/README.md), which are optional.
 
+<!-- github:start -->
 ## Start a job by hand
 
 On GitHub, open *Actions*, *Pipeline*, *Run workflow*. Choose the branch under *Use workflow from* and the job from the list. It runs
@@ -71,6 +79,64 @@ Renovate can't update the texts and the model below. Look at them when a new ver
 | Texts that name the version of Node.js | `git grep -n -e "Node.js [0-9]" -e "or higher"` finds them, and `engines` in every `package.json` |
 | The model for the reviews | `CLAUDE_MODEL` in `claude-review.yml` |
 
+<!-- github:end -->
+<!-- gitlab:start
+## Before every pull request
+
+```bash
+pnpm install
+pnpm check-specs
+pnpm test
+git lfs fsck --pointers HEAD
+git ls-tree -r --long HEAD | awk '$4 > 5000000'
+```
+
+- The scripts are in TypeScript, and every command of pnpm first checks the types. They need Node.js 26 and pnpm. `pnpm test` also tests
+  the build of the spec document, in `documents/spec/build/`. When the specs or that build changed, also run `pnpm build-spec`, and look at the result.
+- `git lfs fsck` finds files of the types in `.gitattributes` that should have gone to Git LFS. The last command must print nothing: it finds other files of
+  more than 5 MB, which belong there too.
+
+## Update the versions
+
+[Renovate](https://docs.renovatebot.com) looks for new versions of the packages, Node.js and pnpm. It opens the pull requests, and the owner merges
+them. The settings are in [`renovate.json5`](../renovate.json5).
+
+| Kind of update | When |
+| --- | --- |
+| The fix of a leak that [osv.dev](https://osv.dev) knows, in a package that the project uses itself | right away, in a pull request of its own |
+| Small updates | on the first day of the month, together in one pull request, and only versions that are at least a week old |
+| Packages that other packages use | on the same day, in a second pull request. Renovate can't combine the two. The versions in it are at least a day old, which is the rule of pnpm |
+| A new main version, which can break something | only after the owner ticks its box in the issue *Updates of versions* |
+
+That issue lists everything that waits, and a box in it starts an update without waiting. Without new versions there are no pull requests.
+Its pull requests have no issue or code. Their branches start with `feature/renovate-`, and Renovate manages every branch with that name.
+
+Before merging a pull request, run the checks above on its branch, and read the notes in its description. Nothing runs the checks for it.
+
+Two kinds of leaks don't get a pull request right away:
+
+- **A package that only another package uses:** `pnpm audit` shows them. Tick the box of the lock file (*lock file maintenance*) in the issue to get the
+  newest versions of those packages.
+- **Node.js:** nothing warns about it. Its fix comes with the small updates of the month. When you hear about a leak, tick the box of its update in the issue.
+
+**Set up.** Nothing happens until the owner does this:
+
+- **On gitlab.com, with a paid plan and the project in a group:** follow
+  [the steps of Mend](https://docs.mend.io/integrations/latest/install-mend-developer-platform-for-gitlab-com), the company that runs Renovate for
+  free. Choose *Renovate only*, and turn it on for only this project. The app itself can reach every project in the group, but the protection of `main`
+  also applies to it.
+- **Everywhere else, such as on the free plan:** [run Renovate yourself](https://docs.renovatebot.com/getting-started/running/). It needs a computer
+  that starts it regularly, and an access token.
+
+**Without Renovate**, or for what it leaves out, look for new versions when the owner asks for it, and update them in a pull request of their own:
+
+- `pnpm outdated --recursive` shows new versions of the packages. Keep the first number of `@types/node` the same as that of Node.js.
+- `pnpm view pnpm version` shows the latest pnpm. Its version is `packageManager` in the main `package.json`. Run `pnpm install` after a change.
+- The latest LTS version of Node.js is on [nodejs.org](https://nodejs.org). After a new main version, also change `engines` in every `package.json`
+  and the texts that `git grep -n -e "Node.js [0-9]" -e "or higher"` finds.
+- `pnpm audit` finds known leaks in the packages, also in those that other packages use.
+gitlab:end -->
+<!-- github:start -->
 ## Run the scripts yourself
 
 The scripts are in TypeScript, and every command first checks the types. They need Node.js 26 and pnpm. Run
@@ -83,3 +149,4 @@ pnpm check-specs
 ```
 
 `pnpm test` also tests the build of the spec document, in `documents/spec/build/`.
+<!-- github:end -->

@@ -39,5 +39,5 @@ filled in. An update only brings in what changed in the baseline since that vers
 6. Run `pnpm install`, `pnpm test`, `pnpm check-specs` and `pnpm build-spec`. When a check became stricter, repair what it finds. A change
    to a spec still needs the owner, as the `docs` skill says.
 7. Commit everything together with `.baseline.json`, and open the pull request. List what was left out or undone, and what the owner must
-   do by hand, such as a new setting on GitHub from the changes in the setup.
+   do by hand, such as a new setting of the repo from the changes in the setup.
 8. Delete the copy: `rm -rf <copy>`.

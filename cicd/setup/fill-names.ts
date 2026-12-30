@@ -2,7 +2,7 @@
  * Fills in the names of a new project in all files of the repo, and remembers the version of the baseline. It works before the packages are
  * installed.
  *
- *     node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop
+ *     node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop --host github
  */
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,18 +10,21 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fillFolder } from './fill-folder.ts';
 import { runGit } from './git.ts';
+import { HOSTS } from './host.ts';
 import { findMistakes, type ProjectNames } from './names.ts';
 import { findBaselineCommit, RECORD_FILE, writeRecord } from './record.ts';
 
 const MAIN_FOLDER = join(import.meta.dirname, '../..');
 const BASELINE = 'https://github.com/RobinRietdijk/baseline';
 
-/** Returns the names given on the command line. A name that is left out is empty. */
+/** Returns the names given on the command line. A name that is left out is empty. It stops when the host isn't one of the two. */
 function readNames(): ProjectNames {
   const { values } = parseArgs({
-    options: { code: { type: 'string' }, name: { type: 'string' }, repository: { type: 'string' } },
+    options: { code: { type: 'string' }, name: { type: 'string' }, repository: { type: 'string' }, host: { type: 'string' } },
   });
-  return { specCode: values.code ?? '', projectName: values.name ?? '', repository: values.repository ?? '' };
+  const host = HOSTS.find(knownHost => knownHost === values.host);
+  if (!host) throw new Error(`--host must be ${HOSTS.join(' or ')}`);
+  return { specCode: values.code ?? '', projectName: values.name ?? '', repository: values.repository ?? '', host };
 }
 
 const names = readNames();
