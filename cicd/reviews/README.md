@@ -21,19 +21,24 @@ Ask Claude to review a pull request, with its number. Doing it again gives a new
 the Claude subscription. Claude then starts a second Claude, which only knows the repo, with these commands in the main folder of the repo:
 
 ```bash
-git status --short   # must print nothing
 git fetch origin
-git switch --detach origin/<branch of the pull request>
-mkdir -p out
-{ cat cicd/reviews/prompt.md; echo; echo "The number of the pull request is <number>."; } | claude --print \
-  --safe-mode --restricted --strict-mcp-config --no-session-persistence --permission-mode dontAsk \
-  --tools "Read,Grep,Glob,Bash" --allowedTools "Bash(glab mr view *),Bash(glab mr diff *),Bash(glab issue view *)" > out/review.md
-git switch -
+git worktree add --detach out/review origin/<branch of the pull request>
+{ cat cicd/reviews/prompt.md; echo; echo "The number of the pull request is <number>."; } \
+  | (cd out/review && claude --print --model claude-opus-5-6 \
+    --safe-mode --restricted --strict-mcp-config --no-session-persistence --permission-mode dontAsk \
+    --tools "Read,Grep,Glob,Bash" --allowedTools "Bash(glab mr view *),Bash(glab mr diff *),Bash(glab issue view *)") \
+  | sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/(e-mail address removed)/g' > out/review.md
+git -C out/review rev-parse HEAD
+git worktree remove --force out/review
 ```
 
-Read `out/review.md`. When it starts with `REVIEW FAILED:`, there is no review: solve the reason and start again. Otherwise add a first line that says that
-Claude wrote it, because it is posted under the name of the person who is signed in. Then post it:
-`glab mr note create <number> --message "$(cat out/review.md)"`
+- The review gets its own copy of the files in `out/review/`, so the work in the main folder can go on.
+- A review can take longer than Claude waits for a command. So Claude runs the third command in the background, and the last two when it has ended.
+- The second Claude knows the account of the owner, and other people can read the pull request. So `sed` removes e-mail addresses.
+
+Read `out/review.md`. When it is empty or starts with `REVIEW FAILED:`, there is no review: solve the reason and start again. Otherwise add a first line that
+says that Claude wrote it, with the model and the commit that `rev-parse` shows, because it is posted under the name of the person who is signed in. Then
+post it: `glab mr note create <number> --message "$(cat out/review.md)"`
 
 Only review the pull request of somebody that you trust this way, because the review runs on your own computer.
 
@@ -65,10 +70,8 @@ fails or is still running never blocks a merge.
 | What | Where |
 | --- | --- |
 | The instructions of the reviewer | [`prompt.md`](prompt.md) |
-<!-- github:start -->
-| The model | the top of [`claude-review.yml`](../../.github/workflows/claude-review.yml) |
-| The version of Claude Code | the top of the same file. Renovate proposes [updates](../README.md#update-the-versions) |
-<!-- github:end -->
+| The model | <!-- github:start -->the top of [`claude-review.yml`](../../.github/workflows/claude-review.yml)<!-- github:end --><!-- gitlab:start the command under *Use* gitlab:end --> |
+| The version of Claude Code | <!-- github:start -->the top of the same file. Renovate proposes [updates](../README.md#update-the-versions)<!-- github:end --><!-- gitlab:start the one on the computer of the owner gitlab:end --> |
 | How Claude prepares for a review and handles the findings | [the skill `claude-reviews`](../../.claude/skills/claude-reviews/SKILL.md) |
 
 ## Remove

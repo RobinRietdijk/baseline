@@ -115,14 +115,20 @@ Before merging a pull request, run the checks above on its branch, and read the 
 
 **Set up.** Nothing happens until the owner does this:
 
-- **On gitlab.com:** follow [the steps of Mend](https://docs.mend.io/integrations/latest/install-mend-developer-platform-for-gitlab-com), the company
-  that runs Renovate for free, and choose only this project. It can read and change the project, but the protection of `main` also applies to it.
-  The app only works for a project in a group, not for one of a personal account.
-- **On another server, or without a group:** [run Renovate yourself](https://docs.renovatebot.com/getting-started/running/).
+- **On gitlab.com, with a paid plan and the project in a group:** follow
+  [the steps of Mend](https://docs.mend.io/integrations/latest/install-mend-developer-platform-for-gitlab-com), the company that runs Renovate for
+  free. Choose *Renovate only*, and turn it on for only this project. The app itself can reach every project in the group, but the protection of `main`
+  also applies to it.
+- **Everywhere else, such as on the free plan:** [run Renovate yourself](https://docs.renovatebot.com/getting-started/running/). It needs a computer
+  that starts it regularly, and an access token.
 
-Without Renovate, `pnpm outdated --recursive` shows new versions of the packages, and `pnpm audit` shows known leaks, also in packages that other packages
-use. Renovate can't update the texts that name the version of Node.js. `git grep -n -e "Node.js [0-9]" -e "or higher"` finds them.
+**Without Renovate**, or for what it leaves out, look for new versions when the owner asks for it, and update them in a pull request of their own:
 
+- `pnpm outdated --recursive` shows new versions of the packages. Keep the first number of `@types/node` the same as that of Node.js.
+- `pnpm view pnpm version` shows the latest pnpm. Its version is `packageManager` in the main `package.json`. Run `pnpm install` after a change.
+- The latest LTS version of Node.js is on [nodejs.org](https://nodejs.org). After a new main version, also change `engines` in every `package.json`
+  and the texts that `git grep -n -e "Node.js [0-9]" -e "or higher"` finds.
+- `pnpm audit` finds known leaks in the packages, also in those that other packages use.
 gitlab:end -->
 <!-- github:start -->
 ## Run the scripts yourself

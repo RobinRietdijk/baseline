@@ -89,8 +89,8 @@ Then:
      step 7, each with enough detail to do it without this page, because step 7 deletes it
 
    Tick a to-do as soon as it is done and pushed, so that a later conversation knows where to continue.
-2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop` with the chosen names. It also writes
-   `.baseline.json`, which remembers the version of the baseline for later updates. When it warns that the version was chosen by its date, tell the
+2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop --host github` with the chosen names. It also
+   writes `.baseline.json`, which remembers the version of the baseline for later updates. When it warns that the version was chosen by its date, tell the
    owner, and compare that version with the first commit of the project. Commit.
 3. Run `git lfs install --local`. Only if the product will have types of large or binary files that aren't in `.gitattributes` yet, add them
    there and commit.
