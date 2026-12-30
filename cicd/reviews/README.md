@@ -88,7 +88,7 @@ The reviews are optional. Do these steps in one commit, because the pipeline doe
 4. In the same file, delete `Review by Claude` from the list of jobs.
 5. In `renovate.json5`, delete the part `customManagers`, unless it has other versions than the one of Claude Code.
 6. Delete every mention that this command still finds:
-   `git grep -n -i -e claude-review -e cicd/reviews -e "by claude" -e "claude code for" -e "version of claude code" -e "for the reviews" -e CLAUDE_MODEL -e CLAUDE_CODE_OAUTH_TOKEN`
+   `git grep -n -i -e claude-review -e cicd/reviews -e "by claude" -e "claude code for" -e "version of claude code" -e "for the reviews" -e "except the review" -e "be reviewed" -e review-on-main -e CLAUDE_MODEL -e CLAUDE_CODE_OAUTH_TOKEN`
 
 Then delete the secret on GitHub, if it exists.
 <!-- github:end -->
