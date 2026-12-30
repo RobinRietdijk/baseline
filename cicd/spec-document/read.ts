@@ -55,9 +55,16 @@ function required(value: string | null | undefined, name: string): string {
   return value;
 }
 
-/** Converts blocks of AsciiDoc to HTML, one text per block. */
-function toHtml(blocks: AbstractBlock[]): Promise<string[]> {
-  return Promise.all(blocks.map(block => block.convert()));
+/** How an image starts in the HTML when it is still the small text file that Git LFS puts in its place. */
+const MISSING_IMAGE = `base64,${Buffer.from('version https://git-l').toString('base64')}`;
+
+/** Converts blocks of AsciiDoc to HTML, one text per block. Stops the build when an image in them is not downloaded yet. */
+async function toHtml(blocks: AbstractBlock[]): Promise<string[]> {
+  const htmlOfBlocks = await Promise.all(blocks.map(block => block.convert()));
+  if (htmlOfBlocks.some(html => html.includes(MISSING_IMAGE))) {
+    throw new Error("An image in the specs is not downloaded yet. Run 'git lfs pull' first.");
+  }
+  return htmlOfBlocks;
 }
 
 /** Returns whether the demand, the first block of a spec, goes on in the block below it: a list after a colon. */
