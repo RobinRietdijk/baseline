@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { fillFolder, SETUP_FOLDERS } from './fill-folder.ts';
 import { listGitPaths } from './git.ts';
 import { type Host } from './host.ts';
+import { readLicense } from './license.ts';
 import { createRepo, NAMES } from './test-repos.ts';
 
 const MAIN_FOLDER = join(import.meta.dirname, '../..');
@@ -23,7 +24,7 @@ function fillSmallProject(host: Host = 'gitlab'): string {
     '.claude/skills/git/platform.md': '# GitHub\n',
     '.claude/skills/git/platform-gitlab.md': '# GitLab\n',
   });
-  fillFolder(folder, { ...NAMES, host });
+  fillFolder(folder, { ...NAMES, host }, readLicense(folder));
   return folder;
 }
 
@@ -32,7 +33,7 @@ function fillBaseline(host: Host): string[] {
   const paths = listGitPaths(MAIN_FOLDER, 'ls-files', '-z', '--cached', '--others', '--exclude-standard');
   const textPaths = paths.filter(path => existsSync(join(MAIN_FOLDER, path)) && !path.endsWith('.woff2'));
   const folder = createRepo(Object.fromEntries(textPaths.map(path => [path, readFileSync(join(MAIN_FOLDER, path), 'utf8')])));
-  fillFolder(folder, { ...NAMES, host });
+  fillFolder(folder, { ...NAMES, host }, readLicense(folder));
   return listGitPaths(folder, 'ls-files', '-z', '--cached', '--others', '--exclude-standard')
     .filter(path => existsSync(join(folder, path)) && !SETUP_FOLDERS.some(setupFolder => path.startsWith(setupFolder)))
     .flatMap(path => readFileSync(join(folder, path), 'utf8').split('\n').map(line => `${path}: ${line}`));
@@ -87,10 +88,12 @@ for (const host of ['github', 'gitlab'] as const) {
   });
 }
 
+const BASELINE_LICENSE = 'Everybody may use this.\n';
+
 /** Makes a repo with only the license of the baseline, and fills it in. */
 function fillProjectWithLicense(): string {
-  const folder = createRepo({ LICENSE: 'Everybody may use this.\n' });
-  fillFolder(folder, NAMES);
+  const folder = createRepo({ LICENSE: BASELINE_LICENSE });
+  fillFolder(folder, NAMES, BASELINE_LICENSE);
   return folder;
 }
 
@@ -105,19 +108,19 @@ test('a project keeps the license of the baseline for the parts that come from i
 test('the license that a project chose stays when the names are filled in again', () => {
   const folder = fillProjectWithLicense();
   writeFileSync(join(folder, 'LICENSE'), 'Nobody may use this.\n');
-  fillFolder(folder, NAMES);
+  fillFolder(folder, NAMES, BASELINE_LICENSE);
   assert.equal(readFileSync(join(folder, 'LICENSE'), 'utf8'), 'Nobody may use this.\n');
 });
 
 test('a license that the project already had before the names are filled in stays', () => {
   const folder = createRepo({ LICENSE: 'Nobody may use this.\n' });
-  fillFolder(folder, NAMES, 'Everybody may use this.\n');
+  fillFolder(folder, NAMES, BASELINE_LICENSE);
   assert.equal(readFileSync(join(folder, 'LICENSE'), 'utf8'), 'Nobody may use this.\n');
 });
 
 test('a project with a license of its own also gets the one of the baseline', () => {
   const folder = createRepo({ LICENSE: 'Nobody may use this.\n' });
-  fillFolder(folder, NAMES, 'Everybody may use this.\n');
+  fillFolder(folder, NAMES, BASELINE_LICENSE);
   assert.match(readFileSync(join(folder, 'cicd/LICENSE-baseline'), 'utf8'), /Everybody may use this/);
 });
 

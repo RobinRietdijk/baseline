@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listGitPaths } from './git.ts';
 import { fitFilesToHost } from './host-files.ts';
-import { placeLicense, readLicense } from './license.ts';
+import { placeLicense } from './license.ts';
 import { fillNames, type ProjectNames } from './names.ts';
 
 /** The setup itself, which names the placeholders and is deleted at the end. */
@@ -21,10 +21,12 @@ function fillFile(fullPath: string, names: ProjectNames): boolean {
 
 /**
  * Fills in the names in every file that git doesn't ignore, except the setup, makes the files fit the host of the project, and puts the
- * license of the baseline in its own place. Give that license when the folder can already have one of the project itself. It returns the paths of the
- * files whose text changed.
+ * license of the baseline in its own place. It returns the paths of the files whose text changed.
+ *
+ * The license is the one of the version of the baseline that the files come from, or null when that has none. Read it from the baseline and not from a
+ * project, because a project can have a license of its own in the same place.
  */
-export function fillFolder(folder: string, names: ProjectNames, baselineLicense = readLicense(folder)): string[] {
+export function fillFolder(folder: string, names: ProjectNames, baselineLicense: string | null): string[] {
   fitFilesToHost(folder, names.host ?? 'github');
   placeLicense(folder, baselineLicense);
   const filePaths = new Set(listGitPaths(folder, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'));
