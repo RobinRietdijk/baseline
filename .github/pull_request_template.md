@@ -1,5 +1,5 @@
-<!-- The title, the branch and the commits start with the code of the issue, such as "GH-43: Title". In a stack, start here with the
-place, such as "Part 2 of 3". Delete the comments, and every heading that has nothing to say. -->
+<!-- The title, the branch and the commits carry the code of the issue, such as "GH-43: Title". A tiny fix needs no issue and
+no code. In a stack, start here with the place, such as "Part 2 of 3". Delete the comments, and every heading that has nothing to say. -->
 
 ## Goal
 
