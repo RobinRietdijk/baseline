@@ -28,6 +28,12 @@ test('a link to a spec of another topic goes to the document of that topic', asy
   assert.ok(html.includes('<a href="product.html#PRJ.PROD.001">the product</a>'));
 });
 
+test('a link to the index page goes to the Document Overview in the document with all specs', async () => {
+  const [main, safety] = await readTopic(createSpecText('PRJ.SAFE.001', 'See xref:README.adoc[the specification].'));
+  const html = await renderAllSpecs(main, [safety], new Map());
+  assert.ok(html.includes('<a href="#document-overview">the specification</a>'));
+});
+
 /** Returns the index page and a topic with the given text. */
 async function readTopic(topicText: string) {
   const folder = await writePages({ README: 'xref:safety.adoc[Safety]', safety: topicText });
