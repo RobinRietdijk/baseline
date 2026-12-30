@@ -7,7 +7,7 @@ do, and all work follows them.
 1. Make a repo from this one with [Use this template](https://github.com/RobinRietdijk/baseline/generate). Don't include other
    branches, and call the main branch `main`.
 2. Open the new repo in Claude Code. You need Node.js 26 and pnpm, which check the specs and build their document,
-   Git LFS for large files, and a GitHub sign-in that lets Claude write to the repo, such as `gh auth login`.
+   Git 2.54 or newer with Git LFS for large files, and a GitHub sign-in that lets Claude write to the repo, such as `gh auth login`.
 3. Run one command. Claude asks about the product until it is clear, confirms that with you, writes the first specs with you from broad
    to detailed, and opens a pull request:
 
@@ -36,9 +36,11 @@ What the project is, and who it is for.
 
 ```
 .claude/skills/             how Claude works in this repo: specs, docs, git and code
+.claude/settings.json       turns on the hook that stops a push to main
 .github/                    the templates for issues and pull requests
 .github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
 cicd/                       the scripts that check the specs
+cicd/hooks/                 the hook itself, and what it doesn't stop
 cicd/reviews/               the reviews by Claude on pull requests, which are optional
 documents/project/          roadmap, history, lessons and written checks
 documents/spec/             the source text of the spec

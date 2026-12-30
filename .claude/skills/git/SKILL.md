@@ -27,7 +27,8 @@ This is an agreement: nothing checks or blocks a name. So look at the names your
 
 ## Branch and commit
 
-- Start from the latest `main`. Never commit or push to `main` directly: every change goes through a pull request.
+- Start from the latest `main`. Never commit or push to `main` directly: every change goes through a pull request. [A hook](../../../cicd/hooks/README.md)
+  stops a push there. Never go around it, such as with `--no-verify`.
 - One logical change per commit, because every commit stays in the history.
 - When a generated file belongs in the repo, commit it together with the source or script that makes it, so the two never disagree.
 - In the commit body, say why, with the measurement or test behind the change when there is one.
