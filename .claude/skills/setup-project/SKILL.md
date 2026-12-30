@@ -89,7 +89,9 @@ Then:
      step 7, each with enough detail to do it without this page, because step 7 deletes it
 
    Tick a to-do as soon as it is done and pushed, so that a later conversation knows where to continue.
-2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop` with the chosen names. Commit.
+2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop` with the chosen names. It also writes
+   `.baseline.json`, which remembers the version of the baseline for later updates. When it warns that the version was chosen by its date, tell the
+   owner, and compare that version with the first commit of the project. Commit.
 3. Run `git lfs install --local`. Only if the product will have types of large or binary files that aren't in `.gitattributes` yet, add them
    there and commit.
 4. Write the goal, in the style of the `docs` skill. Commit.
@@ -203,7 +205,7 @@ give the owner the step to do by hand, and continue.
 2. Check that the setup issue has the steps below as to-dos. Then delete `cicd/setup/` and `.claude/skills/setup-project/`.
 3. Run `git grep -n -e PRJ -e PROJECT_NAME -e OWNER/REPOSITORY`, which must find nothing, then `pnpm test` and `pnpm check-specs`.
 4. Commit, push, and open the pull request with the `git` skill. List every open point under "Please check".
-5. Tell the owner what to do next: read the specs and merge. The links to the spec in `README.md` work a few minutes after the merge.
+5. Tell the owner that the project can get later improvements of the baseline by asking for it, and what to do next: read the specs and merge. The links to the spec in `README.md` work a few minutes after the merge.
    Then propose the next issue: the most important topic without details, or the smallest version that the owner can try, with the
    codes of the specs it meets.
 6. The baseline has no rules for one language or tool on purpose. When the project uses one, propose to add its formatter, linter,
