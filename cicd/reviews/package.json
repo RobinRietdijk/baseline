@@ -1,8 +1,0 @@
-{
-  "name": "reviews",
-  "description": "Only the version of Claude Code for the reviews, in a form that Dependabot can update. Nothing installs this file.",
-  "private": true,
-  "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.358"
-  }
-}

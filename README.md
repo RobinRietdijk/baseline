@@ -36,7 +36,7 @@ What the project is, in one or two sentences.
 
 ```
 .claude/skills/             how Claude works in this repo: specs, docs, git and code
-.github/                    the templates for issues and pull requests, and the settings of Dependabot
+.github/                    the templates for issues and pull requests
 .github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
 cicd/                       the scripts that check the specs
 cicd/reviews/               the reviews by Claude on pull requests, which are optional
@@ -45,4 +45,5 @@ documents/spec/             the source text of the spec
 documents/spec/build/       script and styles that make the web page and the PDF
 .gitattributes              the types of files that go to Git LFS
 package.json, pnpm-*.yaml   the commands and versions of the TypeScript scripts
+renovate.json5              when Renovate proposes updates of the versions
 ```

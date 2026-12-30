@@ -20,6 +20,7 @@ on:
 permissions: {}
 
 env:
+  CLAUDE_VERSION: 2.1.358
   CLAUDE_MODEL: claude-opus-5-6
 
 jobs:
@@ -88,9 +89,7 @@ jobs:
             exit 1
           fi
       - name: Install Claude Code
-        run: |
-          claude_version=$(jq --exit-status --raw-output '.dependencies["@anthropic-ai/claude-code"]' cicd/reviews/package.json)
-          curl -fsSL https://claude.ai/install.sh | bash -s "$claude_version"
+        run: curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_VERSION"
       # When this fails, the answer stays empty. The job 'post' then reports it on the pull request.
       # --tools and --allowedTools: Claude can read and search files, and run commands that only read. All other commands are refused.
       # --restricted: it can only read files in the folder of the repo, and it ignores settings.

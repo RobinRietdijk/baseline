@@ -2,3 +2,7 @@
 packages:
   - cicd
   - documents/spec/build
+
+# Leave the version of pnpm itself out of the lock file. With it, the file has two parts, and GitHub can't read the packages in it
+# to warn about leaks. The version is in package.json, and the pipeline uses exactly that one.
+pmOnFail: ignore

@@ -33,24 +33,38 @@ with that name to the job. The top of [`rules.yml`](../.github/workflows/rules.y
 
 ## Update the versions
 
-Every month, Dependabot opens pull requests with new versions of the packages, the actions and Claude Code for the reviews. The settings
-are in [`.github/dependabot.yml`](../.github/dependabot.yml). Its pull requests keep the names that it gives them, and have no issue.
-Merge one when its checks pass and the notes in its description show nothing that breaks. The checks don't try a new version of Claude
-Code: start a review on that pull request before merging it.
+[Renovate](https://docs.renovatebot.com) looks for new versions of the packages, the actions, Node.js, pnpm, the computers of GitHub and Claude
+Code for the reviews. It opens the pull requests, and the owner merges them. The settings are in [`renovate.json5`](../renovate.json5).
 
-Dependabot can't update the versions below. Look at them when its pull requests arrive, and update them in a pull request of their own:
+| Kind of update | When |
+| --- | --- |
+| The fix of a known leak | right away, in a pull request of its own |
+| Small updates | on the first day of the month, together in one pull request, and only versions that are at least a week old |
+| Packages that other packages use | on the same day, in a second pull request. Renovate can't combine the two |
+| A new main version, which can break something | only after the owner ticks its box in the issue *Updates of versions* |
+
+That issue lists everything that waits, and a box in it starts an update without waiting. Without new versions there are no pull requests.
+Its pull requests have no issue or code. Their branches start with `feature/renovate-`, and Renovate manages every branch with that name.
+
+Merge a pull request when its checks pass and the notes in its description show nothing that breaks. The checks don't try a new version of
+Claude Code: start a review on that pull request before merging it.
+
+**Set up.** Nothing happens until the owner does this:
+
+1. Install the [Renovate app](https://github.com/apps/renovate) for this repo only. It is free, and the company Mend runs it. It can read and
+   change the repo, but the rules for `main` also apply to it.
+2. Turn on *Dependabot alerts* in the settings of the repo, under *Advanced Security*. GitHub then finds the leaks, and Renovate fixes them. Leave
+   *Dependabot security updates* off, because it opens the same pull requests.
+
+A leak in a package that only another package uses gets a warning on the page *Security* of the repo, but no pull request. Tick the box of the
+lock file (*lock file maintenance*) in the issue to get the newest versions of those packages.
+
+Renovate can't update the texts and the model below. Look at them when a new version arrives:
 
 | What | Where |
 | --- | --- |
-| Node.js | `node-version` in the workflows, and `engines` and the first number of `@types/node` in every `package.json`. For a new main version also the texts that `git grep -n -e "Node.js [0-9]" -e "or higher"` finds |
-| pnpm | `packageManager` in the main `package.json`. Then run `pnpm install` |
-| The computers of GitHub | `runs-on` in the workflows |
+| Texts that name the version of Node.js | `git grep -n -e "Node.js [0-9]" -e "or higher"` finds them, and `engines` in every `package.json` |
 | The model for the reviews | `CLAUDE_MODEL` in `claude-review.yml` |
-
-`git grep -n -e node-version: -e '"node":' -e packageManager -e runs-on: -e CLAUDE_MODEL:` finds the places in the workflows and packages.
-
-GitHub can't read the packages in the `pnpm-lock.yaml` that this version of pnpm writes. So it gives no warnings about leaks in them. Run
-`pnpm audit` when the monthly updates arrive: it also finds leaks in packages that other packages use, which Dependabot doesn't update by itself.
 
 ## Run the scripts yourself
 

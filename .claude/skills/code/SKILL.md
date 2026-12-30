@@ -57,5 +57,5 @@ Write the test together with the code.
 - Use the latest LTS version of all software, or the latest stable version when there is no LTS. Look the version up, don't
   trust memory.
 - Pin every version, and commit the lock file.
-- Update software in its own pull request, without other changes. Dependabot opens them every month for what it can update. The rest is in
-  [`cicd/README.md`](../../../cicd/README.md#update-the-versions). Add a new kind of package to `.github/dependabot.yml`.
+- Update software in its own pull request, without other changes. Renovate opens them for the versions it finds. How that works, and
+  what it leaves out, is in [`cicd/README.md`](../../../cicd/README.md#update-the-versions). Add a version that it can't find to `renovate.json5`.

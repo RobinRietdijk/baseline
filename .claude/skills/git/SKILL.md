@@ -21,6 +21,7 @@ Never name the owner or anyone else in files, commits, issues or pull requests. 
 
 No issue for the work yet? Create one first. A tiny fix that explains itself needs none, also in code: leave the code out, as in `<message>` and
 `bugfix/short-name`. The owner decides what is tiny. Without their word, Claude only leaves out the issue for a trivial change (see Merge).
+The pull requests of Renovate have no issue either.
 
 This is an agreement: nothing checks or blocks a name. So look at the names yourself before pushing.
 
