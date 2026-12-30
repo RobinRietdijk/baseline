@@ -24,6 +24,11 @@ skills have no such parts: what they need to know about the website is in `.clau
 
 The choices of the owner about the baseline itself are in [`cicd/setup/decisions.md`](cicd/setup/decisions.md). A new project doesn't get them.
 
+## License
+
+Everybody may use, change and share the baseline, under the [MIT license](LICENSE). A project that you make with it is yours: you choose its license, or none.
+The setup moves the license of the baseline to `cicd/LICENSE-baseline`. Keep that file when you share the project, because parts of the baseline are still in it.
+
 ## A new repo on GitHub
 
 Use [Use this template](https://github.com/RobinRietdijk/baseline/generate). Don't include other branches, and call the main branch `main`.
@@ -89,6 +94,7 @@ gitlab:end -->
 .github/                    the templates for issues and pull requests
 .github/workflows/          the pipeline: pipeline.yml starts everything, rules.yml says what runs when
 cicd/                       the scripts that check the specs, with their commands and versions
+cicd/LICENSE-baseline       the license of the parts that come from the baseline, not of this project
 cicd/hooks/                 the hook itself, and what it doesn't stop
 cicd/reviews/               the reviews by Claude on pull requests, which are optional
 cicd/spec-document/         script and styles that make the web page and the PDF

@@ -157,6 +157,9 @@ with its own colours, so that the owner picks them together.
   the kind of work: a license for software doesn't fit texts or images well. This isn't legal advice: say so when much depends on it.
 - Look up the official text on the page of the website, and never write it from memory. Put it in the file `LICENSE` in the main folder.
 - Many licenses have a line with a year and a name. Ask the owner which name to use. This is the one place where the owner is named.
+- The baseline has a license of its own, which the script of point 2 moved to `cicd/LICENSE-baseline`. It is only about the parts that come from the baseline.
+  Keep it, whatever the owner chooses, also without a license for the project. When the owner had already put a license of their own in `LICENSE`, the script
+  moved that one by mistake: put it back, and take the one of the baseline from its repo.
 - Fonts and other parts of somebody else keep their own license, such as `cicd/spec-document/fonts/LICENSE`.
 
 **Only when the project doesn't need a part**, remove it. Every part stays by default. Remove one only after the owner has said, in answer

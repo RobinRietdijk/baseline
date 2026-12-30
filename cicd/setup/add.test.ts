@@ -36,6 +36,18 @@ test('the added files are listed', () => {
   assert.deepEqual(add({ '.gitignore': 'out/\n' }).added, ['README.md', 'documents/rules.md']);
 });
 
+test('the license of the baseline does not become the license of the project', () => {
+  const project = createRepo({ 'app.txt': 'app\n' });
+  addBaseline(project, createRepo({ ...BASELINE_FILES, LICENSE: 'Everybody may use this.\n' }), NAMES);
+  assert.equal(existsSync(join(project, 'LICENSE')), false);
+});
+
+test('a license of the project is not listed as different from that of the baseline', () => {
+  const project = createRepo({ LICENSE: 'Nobody may use this.\n' });
+  const baseline = createRepo({ ...BASELINE_FILES, LICENSE: 'Everybody may use this.\n' });
+  assert.deepEqual(addBaseline(project, baseline, NAMES).different, []);
+});
+
 test('the setup is not added', () => {
   assert.equal(existsSync(join(add({ 'app.txt': 'app\n' }).project, 'cicd/setup')), false);
 });

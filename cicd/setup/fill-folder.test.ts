@@ -1,6 +1,6 @@
 /** Tests for fill-folder.ts, also with the files of the baseline itself. */
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fillFolder, SETUP_FOLDERS } from './fill-folder.ts';
@@ -86,3 +86,25 @@ for (const host of ['github', 'gitlab'] as const) {
     assert.deepEqual(fillBaseline(host).filter(line => /(?:github|gitlab):(?:start|end)/.test(line)), []);
   });
 }
+
+/** Makes a repo with only the license of the baseline, and fills it in. */
+function fillProjectWithLicense(): string {
+  const folder = createRepo({ LICENSE: 'Everybody may use this.\n' });
+  fillFolder(folder, NAMES);
+  return folder;
+}
+
+test('a project does not get the license of the baseline as its own', () => {
+  assert.equal(existsSync(join(fillProjectWithLicense(), 'LICENSE')), false);
+});
+
+test('a project keeps the license of the baseline for the parts that come from it', () => {
+  assert.match(readFileSync(join(fillProjectWithLicense(), 'cicd/LICENSE-baseline'), 'utf8'), /only for the parts .* baseline[\s\S]*\n\nEverybody may use this\.\n$/);
+});
+
+test('the license that a project chose stays when the names are filled in again', () => {
+  const folder = fillProjectWithLicense();
+  writeFileSync(join(folder, 'LICENSE'), 'Nobody may use this.\n');
+  fillFolder(folder, NAMES);
+  assert.equal(readFileSync(join(folder, 'LICENSE'), 'utf8'), 'Nobody may use this.\n');
+});

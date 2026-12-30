@@ -52,6 +52,21 @@ test('a new file gets the names of the project', () => {
   assert.equal(read(project, 'new.md'), 'SHOP.SEC.001 in my-account/web-shop\n');
 });
 
+test('a new license of the baseline does not change the license of the project', () => {
+  const baseline = createRepo({ 'rules.md': RULES });
+  const project = createProject(baseline, { 'rules.md': PROJECT_RULES, LICENSE: 'Nobody may use this.\n' });
+  commitFiles(baseline, { LICENSE: 'Everybody may use this.\n' });
+  updateProject(project, baseline);
+  assert.equal(read(project, 'LICENSE'), 'Nobody may use this.\n');
+});
+
+test('a project gets a new license of the baseline in cicd/', () => {
+  const { baseline, project } = createBoth();
+  commitFiles(baseline, { LICENSE: 'Everybody may use this.\n' });
+  updateProject(project, baseline);
+  assert.match(read(project, 'cicd/LICENSE-baseline'), /Everybody may use this/);
+});
+
 test('a project on GitLab gets a change in the words of GitLab', () => {
   const baseline = createRepo({ 'rules.md': RULES });
   const project = createProject(baseline, { 'rules.md': PROJECT_RULES }, { ...NAMES, host: 'gitlab' });

@@ -40,6 +40,7 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
 ## 3. Add the files
 
 1. Propose the names in the table of step 4 of the setup, and ask about the logo, the reviews and the parts. A repo that has a logo or a license keeps it.
+   The license of the baseline only comes in as `cicd/LICENSE-baseline`, for the files that are added.
 2. Make the issue `Add the baseline` and its branch, as step 4 of the setup says. The to-dos are the steps on this page, and the text says how to
    start again: with the sentence in the README of the baseline. When the repo doesn't use codes such as `GH-43` yet, tell the owner that new work
    gets them from now on. Old issues and commits stay as they are.
