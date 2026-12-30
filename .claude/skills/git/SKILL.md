@@ -113,6 +113,10 @@ Git LFS keeps large and binary files out of the normal history. The types are in
 - Before merging, bring the branch up to date with `main` (a stack with a rebase, see Stacks) and resolve every review conversation.
 - If a rule of the repo blocks a merge or push, stop and tell the owner what blocks it. Never work around it.
 - Delete the branch after the merge, unless that already happened.
+- Also delete the branch of a pull request that is closed without a merge, because nothing else does. Keep it when the owner wants to continue with
+  it, when another open pull request starts from it, or when it has commits that the pull request doesn't show. The closed pull request keeps
+  its commits, so the branch can come back.
+- When Claude isn't allowed to delete a branch, give the owner its name and the link to the list of branches.
 
 ## Version tags
 
@@ -129,4 +133,5 @@ Git LFS keeps large and binary files out of the normal history. The types are in
 ## Never without the owner's explicit OK
 
 - Force-push, except to rebase the branches of your own open stack. Never rewrite history that is already on `main`.
-- Delete unmerged work, or move or delete a tag.
+- Delete unmerged work, except the branch of a closed pull request, as described under Merge.
+- Move or delete a tag.
