@@ -14,7 +14,8 @@
   // Bring a branch up to date only when that is needed, because every time runs all checks.
   rebaseWhen: 'conflicted',
 
-  // Leaks: right away, each in its own pull request. The warnings come from GitHub and from osv.dev. The rules above don't apply to them.
+  // Leaks in packages: right away, each in its own pull request. The warnings come from GitHub and from osv.dev, which don't cover Node.js
+  // and the actions. The rules above don't apply to these pull requests.
   vulnerabilityAlerts: { enabled: true },
   osvVulnerabilityAlerts: true,
 
@@ -22,7 +23,7 @@
   lockFileMaintenance: {
     enabled: true,
     schedule: ['* * 1 * *'],
-    // The new lock file has no date of its own. pnpm itself skips versions that are too new.
+    // The new lock file has no date of its own. pnpm itself skips versions that are less than a day old.
     minimumReleaseAge: null,
   },
 
