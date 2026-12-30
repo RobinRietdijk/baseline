@@ -45,8 +45,12 @@ Then look for the open issue of the setup, with "Find the setup issue" on the pa
 - `git status` must be clean, and the default branch must be called `main`.
 - `node --version` must be 26 or higher, and `pnpm --version` must work. The check and the build of the specs need them, whatever the
   product is. `git lfs version` must work too, for large files, and `git --version` must be 2.54 or higher, for the hook that protects `main`.
-  If one is missing or too old, tell the owner how to install it. Only an older Git doesn't have to stop the setup, such as in a cloud
-  session, where the owner can't update it.
+  If one is missing or too old, tell the owner how to install it.
+- **In a cloud session**, the owner can't install anything. If Node.js is too old there, install version 26 from `nodejs.org` yourself, outside the
+  repo, and put it first in the `PATH` of every command. An older Git doesn't have to stop the setup there. Then run `pnpm -C cicd install` and
+  `pnpm -C cicd exec playwright install chromium`, which gets the browser for the pictures of the logo and the PDF. If its download is
+  refused, ask the owner to allow `cdn.playwright.dev` in the network settings of the cloud environment. That may only work in a new
+  session, so do it before the questions about the product.
 
 Change nothing in the repo before step 4.
 
