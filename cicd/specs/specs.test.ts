@@ -314,6 +314,11 @@ test('a demand with must only in its description is a problem', () => {
   assertProblem(SAFETY_PATH, 'The product *must* stop.\n\nThe reason for the spec.', newText, 'PRJ.SAFE.001: the demand must have the word');
 });
 
+test('a demand without must is also a problem when a list in its description has it', () => {
+  const newText = 'The product stops.\n\n* It *must* be safe.\n\nThe reason';
+  assertProblem(SAFETY_PATH, 'The product *must* stop.\n\nThe reason', newText, 'PRJ.SAFE.001: the demand must have the word');
+});
+
 test('a demand on more than one line is a problem', () => {
   assertProblem(SAFETY_PATH, 'The product *must* stop.', 'The product *must*\nstop.', 'PRJ.SAFE.001: the demand must be on one line');
 });

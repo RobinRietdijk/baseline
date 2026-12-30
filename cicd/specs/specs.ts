@@ -163,26 +163,27 @@ function isListItem(block: string): boolean {
   return /^\s*(?:[*-]+|\.+|\d+\.) \S|^\S.*:: ?/.test(block);
 }
 
-/** Finds a demand that is on more than one line, and a demand without *must* or *must not*, also in the list that is a part of it. */
-function checkDemand(specText: string): string[] {
-  const [demand = '', ...blocksBelow] = specText.trim().split(/\n{2,}/);
-  const messages: string[] = [];
-  if (demand.includes('\n')) messages.push('the demand must be on one line, with an empty line below it');
-  const endOfList = blocksBelow.findIndex(block => !isListItem(block));
-  const demandWithList = [demand, ...blocksBelow.slice(0, endOfList)].join('\n');
-  if (!/\*must(?: not)?\*/i.test(demandWithList)) messages.push('the demand must have the word *must* or *must not*, between stars');
-  return messages;
-}
-
-/** Finds a demand that ends with a colon but has no list below it, and a list of a demand without a description after it. */
-function checkListInDemand(specText: string): string[] {
+/** Returns the demand of a spec, the list that is a part of it when the demand ends with a colon, and the blocks below them. */
+function splitDemand(specText: string) {
   const [demand = '', ...blocksBelow] = specText.trim().split(/\n{2,}/);
   // The colon can be inside bold or italic text.
-  if (!/:[*_]*$/.test(demand)) return [];
-  const [blockBelow = ''] = blocksBelow;
-  if (!isListItem(blockBelow)) return ['a demand that ends with a colon must have a list below it'];
-  const blockAfterList = blocksBelow.find(block => !isListItem(block)) ?? '';
-  return blockAfterList.startsWith('.History') ? ['there is no description below the list of the demand'] : [];
+  const endsWithColon = /:[*_]*$/.test(demand);
+  // The history always ends the list, because it isn't an item.
+  const listLength = endsWithColon ? blocksBelow.findIndex(block => !isListItem(block)) : 0;
+  return { demand, endsWithColon, list: blocksBelow.slice(0, listLength), description: blocksBelow.slice(listLength) };
+}
+
+/** Finds a demand on more than one line, without *must* or *must not*, or with a colon but no list, and a list of a demand without a description below it. */
+function checkDemand(specText: string): string[] {
+  const { demand, endsWithColon, list, description } = splitDemand(specText);
+  const messages: string[] = [];
+  if (demand.includes('\n')) messages.push('the demand must be on one line, with an empty line below it');
+  if (!/\*must(?: not)?\*/i.test([demand, ...list].join('\n'))) {
+    messages.push('the demand must have the word *must* or *must not*, between stars');
+  }
+  if (endsWithColon && list.length === 0) messages.push('a demand that ends with a colon must have a list below it');
+  if (list.length > 0 && description[0]?.startsWith('.History')) messages.push('there is no description below the list of the demand');
+  return messages;
 }
 
 /** Finds text after the history of a spec, and headings below its start. The document shows both in the wrong place. */
@@ -191,7 +192,7 @@ function checkSpecContents(pageText: string): string[] {
   // The text of a spec ends at the next spec or chapter. A sub-chapter belongs above the first spec.
   const specTexts = pageText.matchAll(/^=== (PRJ\.[^:\s]+).*\n([\s\S]*?)(?=^\[id=|^(?:\[#.*\]\n)?== |(?![\s\S]))/gm);
   for (const [, specCode, specText = ''] of specTexts) {
-    messages.push(...[...checkDemand(specText), ...checkListInDemand(specText)].map(message => `${specCode}: ${message}`));
+    messages.push(...checkDemand(specText).map(message => `${specCode}: ${message}`));
     for (const heading of findFirstGroups(specText, /^={3,} (?!PRJ\.)(.+)/gm)) {
       messages.push(`${specCode}: the heading '${heading}' below the start of a spec is shown in the wrong place. Sub-chapters go above the first spec`);
     }
