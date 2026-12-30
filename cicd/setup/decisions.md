@@ -13,6 +13,8 @@ When the owner makes a new decision about the baseline, add it here in the pull 
   its own package manager.
 - It works on GitHub and GitLab, except for the pipeline. The first project on GitLab makes that one, and brings it back to the baseline.
 - The skills don't name a platform. What only counts for one is on the page `platform.md` next to the `git` skill. The setup may name platforms.
+- Everybody may use it, under the MIT license. A project doesn't get that license as its own. It only keeps the notice, in `cicd/LICENSE-baseline`, because the
+  license asks for that.
 
 ## How it is written
 

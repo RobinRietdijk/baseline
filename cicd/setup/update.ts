@@ -3,6 +3,7 @@ import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fillFolder, SETUP_FOLDERS } from './fill-folder.ts';
 import { listGitPaths, runGit, saveFiles, tryGit, withFilesOf } from './git.ts';
+import { readLicense } from './license.ts';
 import { type ProjectNames } from './names.ts';
 import { readRecord, RECORD_FILE, writeRecord } from './record.ts';
 
@@ -39,7 +40,7 @@ export interface UpdateResult {
 /** Makes a commit in the repo of the project with a version of the baseline as the project would have it, and returns that commit. No branch has it. */
 function commitFilledVersion(projectFolder: string, baselineFolder: string, version: string, names: ProjectNames, parents: string[]): string {
   const files = withFilesOf(baselineFolder, version, filesFolder => {
-    fillFolder(filesFolder, names);
+    fillFolder(filesFolder, names, readLicense(filesFolder));
     for (const path of [...SETUP_FOLDERS, ...PROJECT_FILES]) rmSync(join(filesFolder, path), { recursive: true, force: true });
     return saveFiles(projectFolder, filesFolder);
   });

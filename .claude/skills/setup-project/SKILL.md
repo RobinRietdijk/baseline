@@ -105,9 +105,10 @@ Then:
 
    Tick a to-do as soon as it is done and pushed, so that a later conversation knows where to continue.
 2. Run `node cicd/setup/fill-names.ts --code SHOP --name "Web shop" --repository my-account/web-shop --host github` with the chosen names,
-   and `--host gitlab` for GitLab. That also changes the words, commands and templates, and removes the pipeline of GitHub. It also writes
-   `.baseline.json`, which remembers the version of the baseline for later updates. When it warns that the version was chosen by its date, tell the
-   owner, and compare that version with the first commit of the project. Commit.
+   and `--host gitlab` for GitLab. That also changes the words, commands and templates, and removes the pipeline of GitHub. It moves the license of
+   the baseline to `cicd/LICENSE-baseline`: keep that file, also when the project gets no license, because the license asks for it. A `LICENSE` of the
+   project itself stays. It also writes `.baseline.json`, which remembers the version of the baseline for later updates. When it warns that the
+   version was chosen by its date, tell the owner, and compare that version with the first commit of the project. Commit.
 3. Run `git lfs install --local`. Only if the product will have types of large or binary files that aren't in `.gitattributes` yet, add them
    there and commit.
 4. Write the goal, in the style of the `docs` skill. Commit.

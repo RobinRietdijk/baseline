@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:
 import { dirname, join } from 'node:path';
 import { fillFolder, SETUP_FOLDERS } from './fill-folder.ts';
 import { listGitPaths, runGit, withFilesOf } from './git.ts';
+import { readLicense } from './license.ts';
 import { type ProjectNames } from './names.ts';
 import { type BaselineRecord, readRecord, RECORD_FILE, writeRecord } from './record.ts';
 
@@ -63,7 +64,7 @@ function compare(projectFolder: string, baselineFolder: string, { commit, names 
   rmSync(baselineVersions, { recursive: true, force: true });
 
   withFilesOf(baselineFolder, commit, filesFolder => {
-    fillFolder(filesFolder, names);
+    fillFolder(filesFolder, names, readLicense(filesFolder));
     for (const setupFolder of SETUP_FOLDERS) rmSync(join(filesFolder, setupFolder), { recursive: true, force: true });
     for (const path of listFiles(filesFolder).filter(filePath => existsSync(join(filesFolder, filePath)))) {
       const from = join(filesFolder, path);

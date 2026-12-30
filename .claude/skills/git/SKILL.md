@@ -20,7 +20,8 @@ Everything carries the code `GH-<issue number>`, such as `GH-43` for issue #43.
 - **Commit:** `GH-43: <message>`. The message says what the commit does, in a few words.
 - **Pull request title:** the same form as a commit.
 
-Never name the owner or anyone else in files, commits, issues or pull requests. Write "the owner" where it matters.
+Never name the owner or anyone else in files, commits, issues or pull requests. Write "the owner" where it matters. Only the copyright line of a license
+needs a name.
 
 No issue for the work yet? Create one first. A tiny fix that explains itself needs none, also in code: leave the code out, as in `<message>` and
 `bugfix/short-name`. The owner decides what is tiny. Without their word, Claude only leaves out the issue for a trivial change (see Merge).
