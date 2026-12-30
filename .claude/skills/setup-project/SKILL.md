@@ -34,7 +34,9 @@ with `Set up the project`, such as `GH-1: Set up the project`. An issue with ano
   the specs and the pull requests. Continue when the owner agrees, or has made the repo private.
 - `git status` must be clean, and the default branch must be called `main`.
 - `node --version` must be 26 or higher, and `pnpm --version` must work. The check and the build of the specs need them, whatever the
-  product is. `git lfs version` must work too, for large files. If one is missing, tell the owner how to install it.
+  product is. `git lfs version` must work too, for large files, and `git --version` must be 2.54 or higher, for the hook that protects `main`.
+  If one is missing or too old, tell the owner how to install it. Only an older Git doesn't have to stop the setup, such as in a cloud
+  session, where the owner can't update it.
 
 Change nothing in the repo before step 4.
 
@@ -186,7 +188,7 @@ give the owner the step to do by hand, and continue.
    `Validate / Result`, and is merged with a merge commit:
    `gh api repos/REPO/rulesets --input cicd/setup/ruleset.json`
    By hand: *Settings*, *Rules*, *Rulesets*, *Import a ruleset*. GitHub refuses it for a private repo on a free account. Then tell the owner
-   that only the `git` skill and [the hook](../../../cicd/hooks/README.md) keep Claude away from `main`, and that nothing stops anybody else.
+   that only [the hook](../../../cicd/hooks/README.md) protects `main`, and only in a clone where Claude Code ran.
 2. **Finished branches:** GitHub deletes the branch of a pull request after the merge:
    `gh api -X PATCH repos/REPO -F delete_branch_on_merge=true`
    By hand: *Settings*, *General*, *Automatically delete head branches*.

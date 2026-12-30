@@ -35,3 +35,7 @@
 *.zip filter=lfs diff=lfs merge=lfs -text
 *.7z filter=lfs diff=lfs merge=lfs -text
 *.gz filter=lfs diff=lfs merge=lfs -text
+
+# The shell can't read these with the line ends of Windows
+*.sh text eol=lf
+cicd/hooks/pre-push text eol=lf

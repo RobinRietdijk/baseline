@@ -15,7 +15,7 @@ This document records rejected approaches and known risks, in order to prevent m
 
 | Approach | Reason for rejection |
 |---|---|
-| A `pre-push` hook of git, in place of [the hook that reads the command](../../cicd/hooks/README.md) | It would also see a push inside a script. But through `core.hooksPath`, it replaces the other hooks of the repo, such as those of Git LFS, and large files then stay behind. A hook in the settings of git (`hook.<name>.command`) runs next to them, but needs Git 2.54 (2026) or newer: an older version ignores it without a message. |
+| Protecting `main` with a hook of Claude Code that reads the text of a command | The shell can write a push in too many ways. Two reviews found common forms that it missed, such as a push with a comment or a redirect. It also can't see a push inside a script. Git's own [`pre-push` hook](../../cicd/hooks/README.md) gets the exact branches. |
 
 ## 3. Points of attention
 

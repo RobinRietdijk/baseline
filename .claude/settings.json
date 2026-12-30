@@ -1,13 +1,11 @@
 {
   "hooks": {
-    "PreToolUse": [
+    "SessionStart": [
       {
-        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/cicd/hooks/protect-main.ts"]
+            "command": "sh \"$CLAUDE_PROJECT_DIR/cicd/hooks/turn-on.sh\""
           }
         ]
       }

@@ -1,26 +1,25 @@
 # The hook that protects main
 
 Every change goes to `main` through a pull request. The ruleset of the repo enforces that, but GitHub refuses a ruleset for a private repo on a free
-account. This hook stops Claude from pushing to `main` in every repo, also without a ruleset.
+account. This hook stops a push to `main` in every repo, also without a ruleset.
 
-Claude Code starts `protect-main.ts` before every command, as [`.claude/settings.json`](../../.claude/settings.json) says. The hook stops a command with a
-`git push` that goes to `main`, and Claude reads why. It knows:
+Git starts `pre-push` before every push, and tells it which branches will change. So it doesn't matter how the push was written, or whether it is in
+a script. Only the first push of `main` to an empty repo is allowed.
 
-- `main` by its name in every usual form, such as `git push origin main`, `HEAD:main` and `--delete main`
-- a push of every branch, such as `--all` and `--mirror`
-- a push without a branch, when git would send it to `main`
-- a push of only tags, which is allowed
-- a push behind other commands, such as `git checkout main && git push`
+Git doesn't take over hooks from a repo by itself. At the start of every session, Claude Code runs `turn-on.sh`, as
+[`.claude/settings.json`](../../.claude/settings.json) says. It adds the hook to the settings of this clone. From then on, it also stops a push by a person in the
+same clone. The other hooks, such as those of Git LFS, keep working.
+
+**It needs Git 2.54 or newer.** An older version ignores the hook, and then `turn-on.sh` tells Claude to warn the owner. To see whether it works, run
+`git hook list pre-push`: the list must have `protect-main`.
 
 ## What it doesn't stop
 
 It is a safety net against mistakes, not a lock. The ruleset is the only real lock. The hook doesn't stop:
 
-- a push by a person, or by any program other than Claude Code
-- a push inside a script or an alias, or a command that is itself in a variable
-- a push to `main` through a variable or another command, such as `git push origin $BRANCH`, from another branch. On `main`, the hook does stop it, because it
-  can't know the name. Write the name in full to push something else from there
+- a push with `--no-verify`
+- a push from a clone in which Claude Code never ran, or doesn't trust the folder
+- a push from an older branch that doesn't have the hook yet
 - a change of `main` without `git push`, such as through the API or the website of the host, or a merge of a pull request
-- anything in a folder that isn't trusted in Claude Code, or when Node.js can't start. Claude Code then runs the command without the hook
 
-`push-to-main.test.ts` has all forms that were tried.
+To turn it off in a clone, remove the section from its settings: `git config --remove-section hook.protect-main`. Claude Code adds it again in the next session.
