@@ -43,7 +43,7 @@ Change nothing in the repo before step 4.
 If there is no description yet, ask one open question: what do you want to make, who is it for, and what can they do with it when it
 is finished? Let the owner answer in their own words.
 
-Then ask about what is still unclear, at most four questions at a time, and only what the owner hasn't answered yet. Build on the
+Then ask about what is still unclear, and only what the owner hasn't answered yet. Ask in several rounds when there is a lot. Build on the
 answers, and keep asking until you can explain each of these without guessing:
 
 - the users, and the problem that the product solves for them
@@ -59,7 +59,7 @@ yet" is a good answer: remember it as an open point.
 ## 3. Confirm the understanding
 
 Write down in your own words what you understood: the goal, the users, the main things the product must do, what it will not do, the
-limits, and the open points. Keep it short enough to read in one minute.
+limits, and the open points. Keep it short.
 
 Ask whether this is correct. Correct it and ask again, until the owner says yes. **Don't continue without that yes.** Everything after
 this step is based on it.
@@ -91,7 +91,7 @@ Then:
 3. Run `git lfs install --local`. Only if the product will have types of large or binary files that aren't in `.gitattributes` yet, add them
    there and commit.
 4. Write the goal, in the style of the `docs` skill. Commit.
-   - `README.md`: what the project is, in one or two sentences.
+   - `README.md`: briefly what the project is, and who it is for.
    - `documents/project/roadmap.md`: the project goal, and in *Now*, *Next* and *Later* the order in which the owner wants to have
      things. Add what the product will not do, and the choices the owner made, under *Decisions*.
 5. Replace the logo, and match the colours to it, with the steps below. Commit.
@@ -187,9 +187,12 @@ give the owner the step to do by hand, and continue.
    `gh api repos/REPO/rulesets --input cicd/setup/ruleset.json`
    By hand: *Settings*, *Rules*, *Rulesets*, *Import a ruleset*. GitHub refuses it for a private repo on a free account. Then tell the owner
    that only the `git` skill protects `main`, and that GitHub doesn't enforce it.
-2. **Reviews by Claude**, only when chosen: follow the setup in `cicd/reviews/README.md`. The owner makes and saves the token. Never ask for
+2. **Finished branches:** GitHub deletes the branch of a pull request after the merge:
+   `gh api -X PATCH repos/REPO -F delete_branch_on_merge=true`
+   By hand: *Settings*, *General*, *Automatically delete head branches*.
+3. **Reviews by Claude**, only when chosen: follow the setup in `cicd/reviews/README.md`. The owner makes and saves the token. Never ask for
    it in the conversation.
-3. **Updates of versions:** the owner decides whether to use Renovate. Explain what it does, and follow the setup in
+4. **Updates of versions:** the owner decides whether to use Renovate. Explain what it does, and follow the setup in
    [`cicd/README.md`](../../../cicd/README.md#update-the-versions). Without it, nothing proposes updates.
 
 ## 7. Finish

@@ -24,6 +24,6 @@ it, is in [`cicd/reviews/README.md`](../../../cicd/reviews/README.md).
 - When it says that the goal is not reached, change the work. Change the goal only after the owner agrees.
 - **Must fix:** fix the points that are right. A point about the text of a spec goes to the owner, with a proposed fix.
 - **Optional:** follow a point only when it makes things simpler, or when the owner wants it.
-- Answer in one comment on the pull request: what is fixed, and for every point that is not, one line with the reason. The owner can
+- Answer in one comment on the pull request: what is fixed, and for every point that is not, briefly the reason. The owner can
   then decide otherwise.
 - Don't ask for a new review after the fixes. The owner starts one when they want it.
