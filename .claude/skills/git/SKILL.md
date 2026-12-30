@@ -97,8 +97,8 @@ In a stack:
 Git LFS keeps large and binary files out of the normal history. The types are in `.gitattributes`, so `git add` does it by itself.
 
 - Git LFS must be installed: `git lfs version`. Run `git lfs install --local` once in every clone, before adding a file.
-- Before adding a new type of binary file, or a file of more than 5 MB, run `git lfs track "*.<type>"`, and commit `.gitattributes` with it. Types are
-  sensitive to capitals: rename `PHOTO.JPG` to `photo.jpg`.
+- Before adding a new type of binary file, or a file of more than 5 MB, add its type to `.gitattributes`, and commit that with it. Write both small
+  letters and capitals in the pattern, as the lines there do, or `SCAN.RAW` stays out of Git LFS when only `*.raw` is there.
 - Text that people compare, such as code, SVG and CSV, stays in Git.
 - Before committing, `git lfs status` shows which files go to LFS. `git lfs fsck --pointers` finds files that should have gone there. A
   check of the repo looks at both the types and the size.
