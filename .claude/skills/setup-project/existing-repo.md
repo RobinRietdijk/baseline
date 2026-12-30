@@ -55,7 +55,8 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
 5. Write every file that the script didn't change in the issue, as a to-do of its own. Then commit and push the added files. Leave out a new
    `.gitattributes` until the owner has decided in point 8, and make it a to-do too. The versions of the baseline are only in the copy, so an
    interruption can lose them. A new copy shows them again with `node <copy>/cicd/setup/list-different.ts`. It must be complete, so don't clone it
-   with `--depth`.
+   with `--depth`. The new `.gitattributes` isn't in that list, but `git -C <copy> show <commit>:.gitattributes` shows it, with the commit in
+   `.baseline.json`.
 6. **Only for a project with npm or Yarn in the main folder:** move it to pnpm.
    - Look for `npm`, `npx`, `yarn` and the name of the lock file in workflows, Dockerfiles, scripts and documents, and change them too. A deployment
      that only runs on `main` or for a new version otherwise fails after the merge. Tell the owner what must change in other services, such as the one
@@ -89,7 +90,8 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
    The check *Large files* also refuses every file of more than 5 MB that isn't in Git LFS.
 9. Fit the existing checks in. A workflow of the project keeps running next to the pipeline, but only `Validate / Result` can block a merge. Propose
    to move its jobs to `pipeline-validate.yml` and to add them to the `needs` of the job `result`. Without a pipeline, name the checks in
-   `cicd/README.md`.
+   `cicd/README.md`. On GitHub, the pipeline also moves the tag `spec-latest` to the newest commit. When the project makes its version with `git
+   describe --tags`, limit that to its own tags, such as with `--match 'v*'`.
 10. Remove the parts that the owner doesn't need, as step 4 of the setup says. Write the goal and the logo with it too, but keep what the README
    already says.
 11. Run `pnpm install`, the tests of the baseline, `pnpm check-specs`, `pnpm build-spec`, `git lfs fsck --pointers HEAD` and all checks of the project
@@ -116,9 +118,13 @@ Do step 5 of the setup, in a pull request of its own on top of the first one. La
    block every other pull request. Pull requests that were already open need the newest `main` before they can be merged.
 
    First look at the existing rules and settings of the repo, and tell the owner which ones the new rules replace, repeat or contradict. The rules
-   only allow merge commits. On GitHub, no pull request can be merged when these are turned off, or when another rule asks for a linear history. Look
-   with `gh api repos/REPO --jq .allow_merge_commit`, and turn them on after the owner agrees:
+   only allow merge commits. On GitHub, no pull request can be merged when these are turned off, or when another rule asks for a linear history or a
+   merge queue. Look with `gh api repos/REPO --jq .allow_merge_commit`, and turn them on after the owner agrees:
    `gh api -X PATCH repos/REPO -F allow_merge_commit=true`.
+
+   Then look for workflows, scripts and bots that push to `main` themselves, such as `git push`, `semantic-release` or an action that commits the
+   version or generated files. The new rules refuse that, and a release then fails. Show each one to the owner, who chooses: it opens a pull request
+   instead, it gets an exception in the rules, or the rules wait.
 
    The setup also turns on that finished branches are deleted after a merge. When the repo has a branch that must stay, such as `develop`, protect it
    first with a rule against deletion, or leave this off.
