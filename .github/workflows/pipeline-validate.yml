@@ -19,11 +19,12 @@ permissions:
   contents: read
 
 jobs:
-  # Checks the structure of the pages with specs.
+  # Checks the structure of the pages with specs, and whether every active spec has a test or written check.
+  # It runs on every pull request, because a change in any file can remove a test.
   specs:
     name: Specs
     if: >-
-      fromJSON(inputs.rules).spec_change_on_pull_request == 'true' ||
+      fromJSON(inputs.rules).on_pull_request == 'true' ||
       fromJSON(inputs.rules).manual == 'All checks' ||
       fromJSON(inputs.rules).manual == 'Specs' ||
       fromJSON(inputs.rules).never == 'true'

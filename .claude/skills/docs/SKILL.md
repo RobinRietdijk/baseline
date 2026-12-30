@@ -14,7 +14,7 @@ same pull request.
 |---|---|
 | makes something in a README untrue | the README of that part, and the pages beside it |
 | adds a new part | a README next to its files, and a link in the main `README.md` |
-| meets a spec, with its test or check done | the status of the spec |
+| meets a spec, with its test or check done | the status of the spec, and `documents/project/checks.md` for a written check |
 | makes a new version of a part | `documents/project/history.md` |
 | fails, or shows a new risk | `documents/project/lessons.md` |
 | finishes or starts a roadmap item, or changes a decision | `documents/project/roadmap.md`, at most one page |
@@ -25,7 +25,7 @@ If the change doesn't do what a spec says, correct the change. Never change a sp
 
 - **README of a part:** only what exists now. No plans, open questions, history or failed ideas.
 - **`documents/spec/`:** what the finished product must do.
-- **`documents/project/`:** roadmap, history and lessons.
+- **`documents/project/`:** roadmap, history, lessons, and the written checks that prove specs.
 - **GitHub issue:** details, progress, to-dos and plans that end. Don't make a document for these.
 
 Never mix these kinds. Write each fact in one place, and link to it from the others.
@@ -99,22 +99,24 @@ Then match the first two colours in `colors.css`, in the same folder, to the new
 
 ## Check
 
-After a change in `documents/spec/`, run this from the main folder, and fix what it reports:
+After a change in `documents/spec/`, in the written checks, or in the tests that name specs, run this from the main folder, and fix what it reports:
 
 ```bash
 pnpm install
 pnpm check-specs
 ```
 
-It only checks the structure of the pages with specs. It finds:
+It checks the structure of the pages with specs, and looks in all files for the proof of active specs. It finds:
 
 - everything that doesn't follow the format in `documents/spec/README.adoc`, or that the build would leave out or show wrongly
 - broken links between the pages or to a spec, and images that don't exist or are outside `documents/spec/`
 - codes that are used twice, don't exist, or belong to another topic or project
 - overarching specs that lead back to the same spec
 - an active overarching spec with a spec below it that isn't active
+- an active spec without a test or written check, and a test or check of a spec that doesn't exist. The `specs` skill says how they name
+  a spec.
 
-GitHub runs the same check on a pull request that changes the specs or the check itself. To run it on any other branch, start the
+GitHub runs the same check on every pull request. To run it on any other branch, start the
 job *Specs* [by hand](../../../cicd/README.md#start-a-job-by-hand). The script is in [`cicd/`](../../../cicd/README.md). After changing it or the build of the
 spec document, also run the tests: `pnpm test`.
 

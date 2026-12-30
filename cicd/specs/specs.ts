@@ -3,6 +3,10 @@ import { posix } from 'node:path';
 import type { Pages } from './repository.ts';
 
 export const SPEC_FOLDER = 'documents/spec';
+/** The page with the checks that people do, for specs that no test can prove. */
+export const CHECKS_PATH = 'documents/project/checks.md';
+/** Folders and types of files that have no tests. A mark in them is only an example, such as in a README. */
+export const PLACES_WITHOUT_TESTS = ['documents', '.claude', 'cicd/specs', '*.md', '*.adoc'];
 /** The page with the table of all topics and the list of statuses. */
 export const INDEX_PATH = `${SPEC_FOLDER}/README.adoc`;
 const ALLOWED_STATUSES = ['new', 'active', 'changed', 'dropped'];
@@ -305,6 +309,37 @@ export function checkLinks(pagePath: string, pageText: string, fileExists: (file
     ...outsideImages.map(image => ({ pagePath, message: `image outside ${SPEC_FOLDER}, which the build cannot read: ${image}` })),
     ...missingImages.map(image => ({ pagePath, message: `missing image: ${image}` })),
     ...missingChapters.map(chapterName => ({ pagePath, message: `link to a missing chapter: ${chapterName}` })),
+  ];
+}
+
+/** Returns the codes of specs right after each mark. More codes can follow each other, also on the next lines, with only symbols in between. */
+function readTestedCodes(fileText: string, testMarks: string[]): string[] {
+  const textsAfterMarks = testMarks.flatMap(testMark => fileText.split(testMark).slice(1));
+  const codeLists = textsAfterMarks.map(textAfterMark => textAfterMark.match(/^(?:\W*PRJ\.\w+\.\w+)+/)?.[0] ?? '');
+  return codeLists.flatMap(codeList => findFirstGroups(codeList, /(PRJ\.\w+\.\w+)/g));
+}
+
+/** Returns the codes of specs in the headings of the written checks. */
+function readCheckedCodes(checksText: string): string[] {
+  return findFirstGroups(checksText, /^(#+ .*)$/gm).flatMap(heading => findFirstGroups(heading, /(PRJ\.\w+\.\w+)/g));
+}
+
+/** Finds active specs without a test or written check, and tests and checks of specs that do not exist. */
+export function checkProof(pages: Pages, checksText: string, testFiles: Pages, testMarks: string[]): Problem[] {
+  const existingCodes = [...pages.values()].flatMap(findSpecCodes);
+  const provenCodes = [
+    ...readCheckedCodes(checksText).map(specCode => ({ pagePath: CHECKS_PATH, specCode })),
+    ...[...testFiles].flatMap(([pagePath, fileText]) => readTestedCodes(fileText, testMarks).map(specCode => ({ pagePath, specCode }))),
+  ];
+  const activeSpecs = [...pages].flatMap(([pagePath, pageText]) => readSpecsOnPage(pagePath, pageText)).filter(spec => spec.status === 'active');
+  const specsWithoutProof = activeSpecs.filter(spec => !provenCodes.some(({ specCode }) => specCode === spec.code));
+  const unknownCodes = provenCodes.filter(({ specCode }) => !existingCodes.includes(specCode));
+  return [
+    ...specsWithoutProof.map(({ pagePath, code }) => ({
+      pagePath,
+      message: `${code}: is active, but has no test with a mark from cicd/specs/test-marks.ts, and no written check in ${CHECKS_PATH}`,
+    })),
+    ...unknownCodes.map(({ pagePath, specCode }) => ({ pagePath, message: `proves ${specCode}, which does not exist` })),
   ];
 }
 
