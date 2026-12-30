@@ -52,8 +52,10 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
 
 4. Fix what `.gitignore` leaves out. A line such as `build/` also hides `documents/spec/build/`. Add the exception `!/documents/spec/build/` at the
    end.
-5. Write every file that the script didn't change in the issue, as a to-do of its own. Then commit and push the added files. The versions of the
-   baseline are only in the copy, so an interruption can lose them. A new copy shows them again with `node <copy>/cicd/setup/list-different.ts`.
+5. Write every file that the script didn't change in the issue, as a to-do of its own. Then commit and push the added files. Leave out a new
+   `.gitattributes` until the owner has decided in point 8, and make it a to-do too. The versions of the baseline are only in the copy, so an
+   interruption can lose them. A new copy shows them again with `node <copy>/cicd/setup/list-different.ts`. It must be complete, so don't clone it
+   with `--depth`.
 6. **Only for a project with npm or Yarn in the main folder:** move it to pnpm.
    - Look for `npm`, `npx`, `yarn` and the name of the lock file in workflows, Dockerfiles, scripts and documents, and change them too. A deployment
      that only runs on `main` or for a new version otherwise fails after the merge. Tell the owner what must change in other services, such as the one
@@ -76,6 +78,9 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
 
 8. Decide about the large files. `git lfs ls-files` and `git ls-files` show which files of the types in `.gitattributes` aren't in Git LFS yet. Ask
    the owner, because everybody who uses the repo then needs Git LFS:
+   - **First look what reads these files:** workflows, Dockerfiles and services such as the one that hosts the product. Without a change, they can get
+     a small text file instead of the image, and publish it without an error. On GitHub, a checkout needs `lfs: true`, and Pages straight from a
+     branch doesn't support Git LFS. Tell the owner what must change, and propose to keep the files in Git when a service can't use Git LFS.
    - **They go to Git LFS:** `git lfs install --local`, and then `git add --renormalize .`, moves their current version. Without the first command,
      nothing moves and there is no error. The history stays as it is, so the repo doesn't get smaller. Never rewrite the history for this without a
      separate yes of the owner.
@@ -114,5 +119,8 @@ Do step 5 of the setup, in a pull request of its own on top of the first one. La
    only allow merge commits. On GitHub, no pull request can be merged when these are turned off, or when another rule asks for a linear history. Look
    with `gh api repos/REPO --jq .allow_merge_commit`, and turn them on after the owner agrees:
    `gh api -X PATCH repos/REPO -F allow_merge_commit=true`.
+
+   The setup also turns on that finished branches are deleted after a merge. When the repo has a branch that must stay, such as `develop`, protect it
+   first with a rule against deletion, or leave this off.
 2. Do the points of step 7 of the setup, except for deleting the setup: it was never in the repo.
 3. Delete the copy: `rm -rf <copy>`.
