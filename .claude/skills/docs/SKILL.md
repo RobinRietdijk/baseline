@@ -107,8 +107,9 @@ pnpm -C cicd check-specs
 It checks the structure of the pages with specs, and looks in all files for the proof of active specs. It finds:
 
 - everything that doesn't follow the format in `documents/spec/README.adoc`, or that the build would leave out or show wrongly
-- broken links between the pages or to a spec, and links and images to a file outside `documents/spec/`, which don't work in the built document
-- images that don't exist
+- broken links between the pages or to a spec, and links that don't work in the built document. There, only `xref:` to a page with specs and a
+  full web address work
+- images that don't exist or are outside `documents/spec/`
 - a demand without *must* or *must not*
 - codes that are used twice, don't exist, or belong to another topic or project
 - overarching specs that lead back to the same spec

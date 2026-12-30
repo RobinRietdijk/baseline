@@ -10,6 +10,8 @@ export const PLACES_WITHOUT_TESTS = ['documents', '.claude', 'cicd/specs', 'cicd
 /** The page with the table of all topics and the list of statuses. */
 export const INDEX_PATH = `${SPEC_FOLDER}/README.adoc`;
 const ALLOWED_STATUSES = ['new', 'active', 'changed', 'dropped'];
+/** The notes that only the website of GitHub or GitLab shows. The document leaves them out. */
+const HOST_NOTES = /^ifdef::.*?^endif::\[\]$/gms;
 const OVERVIEW_NAME = 'document-overview';
 const OVERVIEW_HEADING = `[#${OVERVIEW_NAME}]\n== Document Overview\n`;
 const OVERVIEW_SUBHEADINGS = ['=== Goal of this document', '=== Document structure'];
@@ -116,7 +118,7 @@ function checkSpec(spec: Spec): string[] {
 function checkStartOfPage(pageText: string): string[] {
   const messages: string[] = [];
   if (!/^= \S/.test(pageText)) messages.push('the first line must be the title of the page');
-  const textWithoutHostNotes = pageText.replace(/^ifdef::.*?^endif::\[\]$/gms, '');
+  const textWithoutHostNotes = pageText.replace(HOST_NOTES, '');
   const [textBeforeOverview = '', textAfterOverview] = textWithoutHostNotes.split(OVERVIEW_HEADING);
   if (textAfterOverview === undefined || /^==+ /m.test(textBeforeOverview)) {
     messages.push(`the Document Overview must be the first chapter, with the name [#${OVERVIEW_NAME}]`);
@@ -335,18 +337,22 @@ function checkParentLoops(specs: Spec[]): Problem[] {
 export function checkLinks(pagePath: string, pageText: string, fileExists: (filePath: string) => boolean): Problem[] {
   const isWebAddress = (link: string) => /^[a-z]+:/.test(link);
   const pathFromMainFolder = (link: string) => posix.join(posix.dirname(pagePath), link);
-  const fileLinks = findFirstGroups(pageText, /(?:xref|link):([^[\s]+)\[/g).filter(link => !isWebAddress(link));
+  const findFileLinks = (text: string) => findFirstGroups(text, /((?:xref|link):[^[\s]+)\[/g)
+    .map(link => ({ isPageLink: /^xref:.*\.adoc$/.test(link), path: link.replace(/^(?:xref|link):/, '') }))
+    .filter(({ path }) => !isWebAddress(path));
   const isInSpecFolder = (link: string) => pathFromMainFolder(link).startsWith(`${SPEC_FOLDER}/`);
-  const outsideLinks = fileLinks.filter(link => !isInSpecFolder(link));
-  const brokenLinks = fileLinks.filter(link => isInSpecFolder(link) && !fileExists(pathFromMainFolder(link)));
+  const brokenLinks = findFileLinks(pageText).filter(({ path }) => !fileExists(pathFromMainFolder(path)));
+  // The document is one file, so only links to the pages in it work there.
+  const linksInDocument = findFileLinks(pageText.replace(HOST_NOTES, '')).filter(({ path }) => fileExists(pathFromMainFolder(path)));
+  const deadLinks = linksInDocument.filter(({ isPageLink, path }) => !isPageLink || !isInSpecFolder(path));
   const images = findFirstGroups(pageText, /image::?([^:[\s](?:[^[\n]*[^[\s])?)\[/g).filter(image => !isWebAddress(image));
   const outsideImages = images.filter(image => !isInSpecFolder(image));
   const missingImages = images.filter(image => isInSpecFolder(image) && !fileExists(pathFromMainFolder(image)));
   const linkedChapters = findFirstGroups(pageText, /<<(?!PRJ\.)([^,>]+)/g);
   const missingChapters = linkedChapters.filter(chapterName => !pageText.includes(`[#${chapterName}]\n`));
   return [
-    ...outsideLinks.map(link => ({ pagePath, message: `link to a file outside ${SPEC_FOLDER}, which does not work in the document: ${link}` })),
-    ...brokenLinks.map(link => ({ pagePath, message: `broken link: ${link}` })),
+    ...brokenLinks.map(({ path }) => ({ pagePath, message: `broken link: ${path}` })),
+    ...deadLinks.map(({ path }) => ({ pagePath, message: `link that does not work in the document, which needs xref: to a page with specs, or a web address: ${path}` })),
     ...outsideImages.map(image => ({ pagePath, message: `image outside ${SPEC_FOLDER}, which the build cannot read: ${image}` })),
     ...missingImages.map(image => ({ pagePath, message: `missing image: ${image}` })),
     ...missingChapters.map(chapterName => ({ pagePath, message: `link to a missing chapter: ${chapterName}` })),

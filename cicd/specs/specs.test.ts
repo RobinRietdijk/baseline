@@ -361,9 +361,10 @@ test('a chapter after a spec is not a problem', () => {
   assert.deepEqual(checkSpecs(replaceOnPage(createCorrectPages(), SAFETY_PATH, 'First version\n====\n', newText)), []);
 });
 
-/** Returns the messages about the links on a page with the given text, when README.adoc is the only file that exists. */
+/** Returns the messages about the links on a page with the given text, when only README.adoc, a drawing next to it and the roadmap exist. */
 function checkPageLinks(pageText: string): string[] {
-  return checkLinks(SAFETY_PATH, pageText, filePath => filePath === INDEX_PATH).map(problem => problem.message);
+  const existingPaths = [INDEX_PATH, `${SPEC_FOLDER}/drawing.pdf`, 'documents/project/roadmap.md'];
+  return checkLinks(SAFETY_PATH, pageText, filePath => existingPaths.includes(filePath)).map(problem => problem.message);
 }
 
 test('a link to a file that exists is not a problem', () => {
@@ -374,9 +375,26 @@ test('a link to a missing file is a problem', () => {
   assert.deepEqual(checkPageLinks('xref:b.adoc[b]'), ['broken link: b.adoc']);
 });
 
+const DEAD_LINK = 'link that does not work in the document, which needs xref: to a page with specs, or a web address';
+
 test('a link to a file outside the folder of the specs is a problem', () => {
-  const message = 'link to a file outside documents/spec, which does not work in the document: ../project/roadmap.md';
-  assert.deepEqual(checkPageLinks('link:../project/roadmap.md[c]'), [message]);
+  assert.deepEqual(checkPageLinks('link:../project/roadmap.md[c]'), [`${DEAD_LINK}: ../project/roadmap.md`]);
+});
+
+test('a link to a file that is not a page is a problem', () => {
+  assert.deepEqual(checkPageLinks('link:drawing.pdf[c]'), [`${DEAD_LINK}: drawing.pdf`]);
+});
+
+test('a link to a page with link instead of xref is a problem', () => {
+  assert.deepEqual(checkPageLinks('link:README.adoc[c]'), [`${DEAD_LINK}: README.adoc`]);
+});
+
+test('a link to any file is not a problem in a note that the document leaves out', () => {
+  assert.deepEqual(checkPageLinks('ifdef::env-github[]\nSee link:../project/roadmap.md[c].\nendif::[]'), []);
+});
+
+test('a link to a missing file is also a problem in a note that the document leaves out', () => {
+  assert.deepEqual(checkPageLinks('ifdef::env-github[]\nSee link:b.md[b].\nendif::[]'), ['broken link: b.md']);
 });
 
 test('a link to a web address is not checked', () => {
