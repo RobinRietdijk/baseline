@@ -20,23 +20,31 @@ const PUSH_EVERYTHING = /^--(?:all|branches|mirror)$/;
 
 /** A redirect, such as '2>&1' or '>'. The file of the second kind is the next word. */
 const REDIRECT = /(?:\d+|&)?(?:[<>]&(?:\d+|-)|<<<|>>|>\||<>|>&|[<>])/;
+/** A comment, up to the end of the line. Inside a word, '#' is a normal character. */
+const COMMENT = /(?<=^|[\s;|&()])#[^\n]*/;
+/** A line that continues on the next one. */
+const CONTINUATION = /\\\r?\n/;
 /** A word, of which parts can be between quotes. */
-const WORD = /(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s;|&(){}`"'\\<>])+/;
+const WORD = /(?:"(?:\\[\s\S]|[^"\\])*"|'[^']*'|\\.|[^\s;|&(){}`"'\\<>])+/;
 /** What separates two commands. */
 const SEPARATOR = /[;|&(){}`\n]/;
-const SHELL_PARTS = new RegExp(`(?<redirect>${REDIRECT.source})|(?<word>${WORD.source})|(?<separator>${SEPARATOR.source})`, 'g');
+const SHELL_PARTS = new RegExp(
+  `(?<skipped>${COMMENT.source}|${CONTINUATION.source})|(?<redirect>${REDIRECT.source})|(?<word>${WORD.source})|(?<separator>${SEPARATOR.source})`,
+  'g',
+);
 
-/** Splits a text of the shell into commands, and each command into words. Text between quotes stays one word, and redirects are left out. */
+/** Splits a text of the shell into commands, and each command into words. Text between quotes stays one word. Redirects and comments are left out. */
 function splitCommands(shellText: string): string[][] {
   // The lines of a here-document are text, not commands.
-  const text = shellText.replace(/<<-?\s*(['"]?)(\w+)\1(.*)\n[\s\S]*?^\s*\2[ \t]*$/gm, '$3').replace(/\\\r?\n/g, ' ');
+  const text = shellText.replace(/<<-?\s*(['"]?)(\w+)\1(.*)\n[\s\S]*?^\s*\2[ \t]*$/gm, '$3');
   const commands: string[][] = [[]];
   let isRedirectFile = false;
   for (const { groups = {} } of text.matchAll(SHELL_PARTS)) {
-    const { redirect, word } = groups;
-    if (word === undefined && redirect === undefined) commands.push([]);
+    const { redirect, word, separator } = groups;
+    if (groups.skipped !== undefined) continue;
+    if (separator !== undefined) commands.push([]);
     if (word !== undefined && !isRedirectFile) {
-      commands.at(-1)?.push(word.replace(/"((?:\\.|[^"\\])*)"|'([^']*)'|\\(.)/g, (_, double, single, other) => double ?? single ?? other));
+      commands.at(-1)?.push(word.replace(/"((?:\\[\s\S]|[^"\\])*)"|'([^']*)'|\\(.)/g, (_, double, single, other) => double ?? single ?? other));
     }
     isRedirectFile = redirect !== undefined && !/&(?:\d+|-)$/.test(redirect);
   }
@@ -68,6 +76,9 @@ function goesToMain(pushWords: string[], defaultTarget: string): boolean {
     // 'a:b' pushes the branch a to b, and ':' pushes every branch that is on both sides.
     const target = branch.replace(/^\+/, '').split(':').at(-1)?.replace(/^refs\/heads\//, '') ?? '';
     if (target === 'HEAD' || target === '@') return defaultTarget === 'main';
+    // A name from a variable or another command isn't known. It is most often the current branch, unless it starts in another way than main.
+    const [knownStart = '', ...unknown] = target.split(/[$`]/);
+    if (unknown.length > 0) return defaultTarget === 'main' && 'main'.startsWith(knownStart);
     return target === 'main' || target === '*' || branch === ':' || branch === '+:';
   });
 }

@@ -51,6 +51,10 @@ const STOPPED_ON_A_BRANCH = [
   'git push origin main 2>&1 | tail -5',
   'git push origin main>push.log',
   'git push --tags origin main',
+  "# Let's publish\ngit push origin main\ngit log -1 --format='%h'",
+  '# publish the work \\\ngit push origin main',
+  'git push origin main # publish',
+  "echo '# text' && git push origin main",
 ];
 for (const command of STOPPED_ON_A_BRANCH) {
   test(`on a branch, this pushes to main: ${JSON.stringify(command)}`, () => {
@@ -72,6 +76,12 @@ const STOPPED_ON_MAIN = [
   'git checkout package.json && git push',
   'git checkout . && git push',
   'git checkout -- feature/a && git push',
+  'git push # publish the work',
+  'git push -u origin "$(git branch --show-current)"',
+  'git push -u origin $(git branch --show-current)',
+  'git push origin "`git branch --show-current`"',
+  'git push origin $BRANCH',
+  'git push origin HEAD:$BRANCH',
 ];
 for (const command of STOPPED_ON_MAIN) {
   test(`on main, this pushes to main: ${command}`, () => {
@@ -93,6 +103,9 @@ const ALLOWED_ON_A_BRANCH = [
   "echo 'git push origin main'",
   'cat > notes.md <<EOF\ngit push origin main\nEOF',
   'grep "git push" main',
+  'git push origin feature/a # not main',
+  'git push -u origin "$(git branch --show-current)"',
+  '# git push origin main',
 ];
 for (const command of ALLOWED_ON_A_BRANCH) {
   test(`on a branch, this doesn't push to main: ${JSON.stringify(command)}`, () => {
@@ -108,6 +121,7 @@ const ALLOWED_ON_MAIN = [
   'git checkout feature/a && git push',
   'git push --tags',
   'git push origin --tags',
+  'git push origin feature/$NAME',
 ];
 for (const command of ALLOWED_ON_MAIN) {
   test(`on main, this doesn't push to main: ${command}`, () => {
