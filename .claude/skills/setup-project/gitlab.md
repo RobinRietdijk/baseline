@@ -52,8 +52,8 @@ Use the number that the first command shows. After `fill-names.ts`, read the `gi
    ```
 
    Nothing protects `main` until the second one has worked. When the first one says that it is not found, `main` had no protection: go on with the second one.
-   By hand: *Settings*, *Repository*, *Branch rules*, *View details* of `main`. Set *Allowed to push and merge* to *No one*, and *Allowed to merge* to
-   *Maintainers*.
+   By hand: *Settings*, *Repository*, *Branch rules*. Choose *View details* of `main`, or, when `main` isn't in the list any more, *Add branch rule* for the
+   branch `main`. Set *Allowed to push and merge* to *No one*, and *Allowed to merge* to *Maintainers*.
 2. **Merges and finished branches:** a merge commit without squash, only after all conversations are resolved. GitLab deletes the branch after the merge:
 
    ```bash

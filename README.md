@@ -7,7 +7,7 @@ do, and all work follows them.
 1. Make a repo from this one, on GitHub or GitLab, with the steps below.
 2. Open the new repo in Claude Code. You need Node.js 26 and pnpm, which check the specs and build their document,
    Git 2.54 or newer with Git LFS for large files, and a sign-in that lets Claude write to the repo: `gh auth login` for GitHub, or `glab auth login` for
-   GitLab.
+   GitLab, which the steps below already do.
 3. Run one command. Claude asks about the product until it is clear, confirms that with you, writes the first specs with you from broad
    to detailed, and opens a pull request:
 
@@ -27,9 +27,11 @@ Use [Use this template](https://github.com/RobinRietdijk/baseline/generate). Don
 
 ## A new repo on GitLab
 
-Copy the files to a new project. The last command makes the project, which is private. For the GitLab of a company or school, use its own address:
+Install [`glab`](https://docs.gitlab.com/cli/), the program of GitLab, and copy the files to a new project. The first command signs you in, also for Git, and
+the last one makes the project, which is private. For the GitLab of a company or school, use its own address in both:
 
 ```bash
+glab auth login --hostname gitlab.com --setup-git-credential-helper
 git clone https://github.com/RobinRietdijk/baseline web-shop
 cd web-shop
 rm -rf .git
