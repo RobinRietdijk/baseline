@@ -101,7 +101,7 @@ Git LFS keeps large and binary files out of the normal history. The types are in
   shows up as one group in the history.
 - Before merging, bring the branch up to date with `main` (a stack with a rebase, see Stacks) and resolve every review conversation.
 - If the ruleset blocks a merge or push, stop and tell the owner what blocks it. Never work around it.
-- Delete the branch after the merge, unless GitHub already did.
+- Delete the branch after the merge, unless that already happened.
 
 ## Version tags
 
