@@ -3,13 +3,14 @@
 # when both add a spec with the same code.
 #
 # All checks are steps of one job, because GitHub rounds the time of every job up to a whole minute. Together they take about one.
-# - Every check has its own rules: it runs when at least one of them applies. The rules are the inputs below, and the steps with the id 'changes'
-#   say which files changed.
+# - Every check has its own rules: it runs when at least one of them applies. The rules are the inputs below, and the step with the id
+#   'changes' says which files changed.
 # - The last rule of a check is always 'never'. It shows that the check does not run when no other rule applies.
 # - Every check starts with '!cancelled()', so that it also runs when an earlier one failed. One run then shows all problems.
 #
-# A check that takes minutes, such as a large test of the product, can get a job of its own here. It uses the same rules. Add it to the needs of the
-# job 'result', which then fails with it.
+# The job uses ubuntu-slim: a machine with one processor, for a third of the price of the normal one. It stops after 15 minutes and can't start containers.
+# A check that takes longer or needs more, such as a large test of the product, gets a job of its own here, on a normal machine. It uses the same
+# rules. Add it to the needs of the job 'result', which then fails with it.
 name: Validate
 
 on:

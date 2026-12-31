@@ -38,6 +38,7 @@ When the owner makes a new decision about the baseline, add it here in the pull 
 
 ## Pipeline and reviews
 
+- Use as few minutes as possible: small checks share one job on the cheapest machine, and only run when they can have another result.
 - Labels never start a job. Jobs by hand start from one list, under *Run workflow*.
 - A review by Claude is optional and advice. It never blocks a merge, and only starts when somebody asks for it.
 - A new review first checks the open points of all earlier ones.

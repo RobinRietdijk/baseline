@@ -3,7 +3,7 @@
 # A child pipeline is a file named pipeline-*.yml in this folder. GitHub does not allow another folder.
 #
 # GitHub rounds the time of every job up to a whole minute, and a private repo has a limited number of minutes. So small checks are steps of one
-# job, and a job of its own is only for work that takes minutes or needs other permissions.
+# job, and a job of its own is only for work that takes minutes or needs other permissions. ubuntu-slim is the cheapest machine.
 name: Pipeline
 # The name of a run by hand says which job it is. Other runs get their usual name.
 run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} on {1}', inputs.job, github.ref_name) || '' }}
