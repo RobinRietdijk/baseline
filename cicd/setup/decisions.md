@@ -41,7 +41,8 @@ When the owner makes a new decision about the baseline, add it here in the pull 
 - Labels never start a job. Jobs by hand start from one list, under *Run workflow*.
 - A review by Claude is optional and advice. It never blocks a merge, and only starts when somebody asks for it.
 - A new review first checks the open points of all earlier ones.
-- Renovate proposes the updates: leaks right away, the rest together and later.
+- Renovate proposes the updates: leaks right away, the rest together and later. It runs every day in a workflow of the repo, with a GitHub App of the owner, so that
+  no outside company needs access.
 
 ## Work on the baseline
 

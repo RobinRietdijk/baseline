@@ -1,4 +1,4 @@
-// Renovate opens pull requests with updates of the pinned versions. It works after its app is installed: see cicd/README.md.
+// Renovate opens pull requests with updates of the pinned versions. It works after the owner sets it up: see cicd/README.md.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: ['config:recommended', ':semanticCommitsDisabled'],
@@ -14,7 +14,7 @@
   // Bring a branch up to date only when that is needed, because every time runs all checks.
   rebaseWhen: 'conflicted',
 
-  // Leaks in packages: right away, each in its own pull request. The warnings come from osv.dev, which doesn't cover Node.js.
+  // Leaks in packages: at the next run, each in its own pull request. The warnings come from osv.dev, which doesn't cover Node.js.
   // The rules above don't apply to these pull requests.
   // github:start
   // The warnings of GitHub count too. Neither of the two covers the actions.
@@ -51,6 +51,15 @@
       matchUpdateTypes: ['major'],
       groupName: 'Node.js',
     },
+    // github:start
+    {
+      description: 'Renovate itself, in its workflow. Its container has no date, so the date of the same version on npm says whether it is a week old',
+      matchPackageNames: ['ghcr.io/renovatebot/renovate'],
+      overrideDatasource: 'npm',
+      overridePackageName: 'renovate',
+      versioning: 'npm',
+    },
+    // github:end
   ],
   // github:start
 

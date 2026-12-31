@@ -1,4 +1,4 @@
-# The main pipeline. It has no checks of its own: it only decides which child pipelines run.
+# The main pipeline. It has no checks of its own: it only decides which child pipelines run. Only renovate.yml has a schedule of its own.
 #
 # A child pipeline is a file named pipeline-*.yml in this folder. GitHub does not allow another folder.
 # The rules that a child pipeline follows are explained in rules.yml.
@@ -27,6 +27,7 @@ on:
           - Script tests
           - Large files
           - Review by Claude
+          - Look for updates
   # Add schedule here for the first scheduled job.
 
 permissions:
@@ -45,7 +46,7 @@ jobs:
     if: >-
       needs.rules.outputs.on_pull_request == 'true' ||
       needs.rules.outputs.on_main == 'true' ||
-      needs.rules.outputs.manual != '' ||
+      (needs.rules.outputs.manual != '' && inputs.job != 'Look for updates') ||
       needs.rules.outputs.never == 'true'
     # Reviews by Claude: only that job uses the last two permissions and the token. The other checks can only read the files.
     permissions:
@@ -57,6 +58,15 @@ jobs:
       rules: ${{ toJSON(needs.rules.outputs) }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+  # Starts Renovate by hand, such as after ticking a box in the issue 'Updates of versions'. It doesn't wait for the rules, to save time.
+  updates:
+    name: Updates
+    if: inputs.job == 'Look for updates'
+    permissions: {}
+    uses: ./.github/workflows/renovate.yml
+    secrets:
+      RENOVATE_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
 
   # Publishes what is built from the newest version of main.
   publish:

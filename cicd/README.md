@@ -32,7 +32,7 @@ The rule of a job says where it may run by hand:
 
 | Rule | Where | Used by |
 | --- | --- | --- |
-| `manual` | `main` and every other branch | all checks |
+| `manual` | `main` and every other branch | all checks. *Look for updates* can also start on every branch, but doesn't need the rule |
 | `manual_on_branch` | every branch except `main` | the review by Claude |
 | `manual_on_main` | only `main` | the message that `main` can't be reviewed |
 
@@ -43,28 +43,53 @@ with that name to the job. The top of [`rules.yml`](../.github/workflows/rules.y
 
 ## Update the versions
 
-[Renovate](https://docs.renovatebot.com) looks for new versions of the packages, the actions, Node.js, pnpm, the computers of GitHub and Claude
-Code for the reviews. It opens the pull requests, and the owner merges them. The settings are in [`renovate.json5`](../renovate.json5).
+[Renovate](https://docs.renovatebot.com) looks for new versions of the packages, the actions, Node.js, pnpm, the computers of GitHub, Claude Code for the
+reviews and Renovate itself. It opens the pull requests, and the owner merges them. The settings are in [`renovate.json5`](../renovate.json5).
+
+[`renovate.yml`](../.github/workflows/renovate.yml) starts it every day, with a GitHub App that only the owner controls. That is one job. In a public
+repo it is free, and in a private repo its minutes count for the limit of the account. To use fewer, change `cron` there to once a week. The fix of a
+leak then also waits up to a week.
 
 | Kind of update | When |
 | --- | --- |
-| The fix of a known leak in a package that the project uses itself | right away, in a pull request of its own |
+| The fix of a known leak in a package that the project uses itself | within about a day, in a pull request of its own |
 | Small updates | on the first day of the month, together in one pull request, and only versions that are at least a week old |
 | Packages that other packages use | on the same day, in a second pull request. Renovate can't combine the two. The versions in it are at least a day old, which is the rule of pnpm |
 | A new main version, which can break something | only after the owner ticks its box in the issue *Updates of versions* |
 
-That issue lists everything that waits, and a box in it starts an update without waiting. Without new versions there are no pull requests.
+That issue lists everything that waits. Tick a box in it to get an update without waiting for its day. Renovate sees the box at its next run, or right away when you
+[start](#start-a-job-by-hand) *Look for updates*. Without new versions there are no pull requests.
 Its pull requests have no issue or code. Their branches start with `feature/renovate-`, and Renovate manages every branch with that name.
 
 Merge a pull request when its checks pass and the notes in its description show nothing that breaks. The checks don't try the
-workflow of the reviews: when a pull request changes `claude-review.yml`, start a review on it before merging.
+workflow of the reviews: when a pull request changes `claude-review.yml`, start a review on it before merging. When it
+changes `renovate.yml`, start *Look for updates* on its branch.
 
 **Set up.** Nothing happens until the owner does this:
 
-1. Install the [Renovate app](https://github.com/apps/renovate) for this repo only. It is free, and the company Mend runs it. It can read and
-   change the repo. The rules for `main` also apply to it, but GitHub doesn't have those for a private repo on a free account.
-2. Turn on *Dependabot alerts* in the settings of the repo, under *Advanced Security*. GitHub then finds the leaks, and Renovate fixes them. Leave
+1. Make a [new GitHub App](https://github.com/settings/apps/new?public=false&webhook_active=false&url=https://github.com/OWNER/REPOSITORY&checks=read&contents=write&issues=write&pull_requests=write&statuses=write&vulnerability_alerts=read&workflows=write),
+   only for this repo. This link fills in most of the page. An organization makes the app in its own settings. Check that the page says this:
+   - **Name:** one that nobody on GitHub uses yet, such as `web-shop-renovate`. The homepage is the address of the repo.
+   - **Webhook:** turn off *Active*.
+   - **Repository permissions:** *Read and write* for *Commit statuses*, *Contents*, *Issues*, *Pull requests* and *Workflows*. *Read-only* for *Checks* and
+     *Dependabot alerts*. GitHub adds *Metadata* itself.
+   - **Where can this app be installed:** *Only on this account*.
+2. On the page of the app, choose *Install App*, and install it for this repo only. The rules for `main` also apply to it, but GitHub doesn't have
+   those for a private repo on a free account.
+3. In the settings of the repo, under *Secrets and variables*, *Actions*, add the *Client ID* of the app as the **variable** `RENOVATE_APP_CLIENT_ID`.
+4. On the page of the app, choose *Generate a private key*. Add the whole text of the file as the **secret** `RENOVATE_APP_PRIVATE_KEY`, on the same page as
+   the variable. Never as a variable, because GitHub doesn't hide those. Then delete the file. The key stays valid until you delete it
+   on the page of the app.
+5. Turn on *Dependabot alerts* in the settings of the repo, under *Advanced Security*. GitHub then finds the leaks, and Renovate fixes them. Leave
    *Dependabot security updates* off, because it opens the same pull requests.
+6. When the repo used the [Renovate app of the company Mend](https://github.com/apps/renovate) before, uninstall that one, and close its issue
+   *Updates of versions*. The new app makes its own.
+7. [Start](#start-a-job-by-hand) *Look for updates*. The issue *Updates of versions* must appear.
+
+In a public repo, GitHub turns off the schedule when nothing happened in the repo for 60 days. Turn it on again under *Actions*, *Updates*.
+
+When the project doesn't use Renovate, delete `renovate.json5` and `renovate.yml`, and in [`pipeline.yml`](../.github/workflows/pipeline.yml) the job `updates` and its
+name in the list.
 
 Two kinds of leaks don't get a pull request right away:
 

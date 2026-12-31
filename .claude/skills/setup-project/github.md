@@ -30,4 +30,5 @@ Then, and for another license such as one of Creative Commons, use the official 
 3. **Reviews by Claude**, only when chosen: follow the setup in `cicd/reviews/README.md`. The owner makes and saves the token. Never ask for
    it in the conversation.
 4. **Updates of versions:** the owner decides whether to use Renovate. Explain what it does, and follow the setup in
-   [`cicd/README.md`](../../../cicd/README.md#update-the-versions). Without it, nothing proposes updates.
+   [`cicd/README.md`](../../../cicd/README.md#update-the-versions). The owner makes the app and saves its key. Never ask for the key in the conversation.
+   Without Renovate, nothing proposes updates. Then remove it, as described there.
