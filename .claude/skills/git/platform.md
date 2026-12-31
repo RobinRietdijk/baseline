@@ -34,7 +34,8 @@ The button for the right kind of merge is *Create a merge commit*.
 
 The pipeline runs the checks on every pull request, also those for large files. After every merge to `main`, it checks the specs again, and the
 scripts when a file that they use has changed, because two pull requests can each pass and be wrong together. Repair a failure there in a
-new pull request. To run a check on any other branch, start it [by hand](../../../cicd/README.md#start-a-job-by-hand).
+new pull request. When only a download failed, open the run and choose *Re-run jobs*: a later merge doesn't repeat it, and starting *Spec document* by
+hand doesn't publish. To run a check on any other branch, start it [by hand](../../../cicd/README.md#start-a-job-by-hand).
 
 ## The spec document
 

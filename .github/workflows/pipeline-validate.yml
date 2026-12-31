@@ -2,7 +2,7 @@
 # The checks of the specs and the scripts also run after a merge to main. Two pull requests can each pass, and be wrong together, such as
 # when both add a spec with the same code.
 #
-# All checks are steps of one job, because GitHub rounds the time of every job up to a whole minute. Together they take about one.
+# All checks are steps of one job, because GitHub rounds the time of every job up to a whole minute. Together they take two or three on this machine.
 # - Every check has its own rules: it runs when at least one of them applies. The rules are the inputs below, and the step with the id
 #   'changes' says which files changed.
 # - The last rule of a check is always 'never'. It shows that the check does not run when no other rule applies.
@@ -70,7 +70,11 @@ env:
     cicd/
     *.adoc
     *.md
-    .github/workflows/
+    .claude/
+    .github/
+    .gitattributes
+    .gitignore
+    LICENSE
     renovate.json5
 
 jobs:
@@ -88,7 +92,9 @@ jobs:
     outputs:
       new_spec_document: ${{ inputs.on_main && steps.attach-spec-document.outcome == 'success' }}
     steps:
+      # A review by Claude has a job of its own, so this job then has nothing to prepare.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.manual != 'Review by Claude'
         with:
           # The version before a merge shows what changed. GitHub also merges a pull request with main to test it.
           fetch-depth: 2
@@ -131,13 +137,16 @@ jobs:
           persist-credentials: false
           lfs: true
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        if: inputs.manual != 'Review by Claude'
         with:
           # The version of pnpm is in this file.
           package_json_file: cicd/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: inputs.manual != 'Review by Claude'
         with:
           node-version: 26.15.1
       - run: pnpm -C cicd install --frozen-lockfile
+        if: inputs.manual != 'Review by Claude'
 
       # Checks that large and binary files are in Git LFS.
       - name: Large files

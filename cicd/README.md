@@ -47,6 +47,7 @@ A public repo uses GitHub Actions for free. A private one has a limited amount e
 [rounds every job up to a whole minute](https://docs.github.com/en/billing/reference/actions-runner-pricing). So the pipeline saves where it can:
 
 - All checks are steps of one job, on the cheapest machine, `ubuntu-slim`. A failed step doesn't stop the other checks.
+  This machine is the exception to the rule that every version is pinned: GitHub offers it without a version, and decides when it gets a newer Ubuntu.
 - The scripts are only tested, and the spec document is only built, when a file that they use has changed. This also counts after a merge to `main`.
 - A new push to a pull request stops the checks of the version before it.
 
@@ -54,8 +55,8 @@ Keep small checks in that job. Only give a check a job of its own when it takes 
 
 ## Update the versions
 
-[Renovate](https://docs.renovatebot.com) looks for new versions of the packages, the actions, Node.js, pnpm, the computers of GitHub and Claude
-Code for the reviews. It opens the pull requests, and the owner merges them. The settings are in [`renovate.json5`](../renovate.json5).
+[Renovate](https://docs.renovatebot.com) looks for new versions of the packages, the actions, Node.js, pnpm, the computer for the reviews and Claude
+Code on it. It opens the pull requests, and the owner merges them. The settings are in [`renovate.json5`](../renovate.json5).
 
 | Kind of update | When |
 | --- | --- |
