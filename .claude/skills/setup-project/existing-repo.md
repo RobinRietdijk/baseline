@@ -88,9 +88,10 @@ and the newest commits. Then do steps 2 and 3 of the setup, with these differenc
      `awk '$4 > 5000000 && !/\tmedia\/intro\.raw$/'`, with the reason in a comment. The check is in `pipeline-validate.yml` on GitHub, and in
      `cicd/README.md` on GitLab.
 9. Fit the existing checks in. A workflow of the project keeps running next to the pipeline, but only `Validate / Result` can block a merge. Propose
-   to move its jobs to `pipeline-validate.yml` and to add them to the `needs` of the job `result`. Without a pipeline, name the checks in
-   `cicd/README.md`. On GitHub, the pipeline also moves the tag `spec-latest` to the newest commit. When the project makes its version with `git
-   describe --tags`, limit that to its own tags, such as with `--match 'v*'`.
+   to move them to `pipeline-validate.yml`: a small check as a step of the job `result`, and a large one as a job of its own in the
+   `needs` of that job. Without a pipeline, name the checks in `cicd/README.md`. On GitHub, the pipeline also moves the
+   tag `spec-latest` to newer commits. When the project makes its version with `git describe --tags`, limit that to its own tags, such as with
+   `--match 'v*'`.
 10. Remove the parts that the owner doesn't need, as step 4 of the setup says. Write the goal and the logo with it too, but keep what the README
    already says.
 11. Run `pnpm -C cicd install`, `pnpm -C cicd test`, `pnpm -C cicd check-specs`, `pnpm -C cicd build-spec`, `git lfs fsck --pointers HEAD` and all

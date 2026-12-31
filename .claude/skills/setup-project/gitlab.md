@@ -90,8 +90,10 @@ of Creative Commons, use the official text in the list of SPDX, with the name of
 
 - On every merge request: the check of the specs, the tests of the scripts, and the check of large files. When the specs change, also build the
   web page and the PDF, and attach them.
-- After every merge to `main`: publish the web page and the PDF at an address that stays the same. Also run the check of the specs and the tests of the
-  scripts again, because two merge requests can each pass and be wrong together.
+- After every merge to `main`: run the check of the specs again, because two merge requests can each pass and be wrong together. When their files
+  changed, also run the tests of the scripts, and publish the web page and the PDF at an address that stays the same.
+- Use as few minutes as possible, because a private project has a limited number. Look up how GitLab counts them. A new push to a merge request stops the
+  checks of the version before it.
 - By hand: somebody chooses one job from a list, on any branch. A review by Claude only starts that way, and never blocks a merge. Labels never start a job.
 - With a schedule, only when the owner wants it: start Renovate.
 
